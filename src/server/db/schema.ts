@@ -11,12 +11,31 @@ import {
   date,
   tinyint,
   bigint,
+  check,
+  index,
+  foreignKey,
+  uniqueIndex,
 } from 'drizzle-orm/mysql-core';
+import { sql } from 'drizzle-orm';
+import {
+  aviationAirframes,
+  aviationAircraftVariants,
+  aviationBrokers,
+  aviationCabinConfigurations,
+  aviationMarketPrices,
+  aviationParties,
+  aviationSpecificationRevisions,
+  aviationVerificationRecords,
+} from './aviation-schema';
+
+export * from './aviation-schema';
 
 // ─── Aircraft Listings ────────────────────────────────────────────────────────
 
 export const aircraft = mysqlTable('aircraft', {
   id: int('id').primaryKey().autoincrement(),
+  airframeId: bigint('airframe_id', { mode: 'number' })
+    .references(() => aviationAirframes.id),
 
   // Identity
   manufacturer: varchar('manufacturer', { length: 100 }).notNull(),
@@ -355,6 +374,8 @@ export const exchangeSellers = mysqlTable('exchange_sellers', {
 // Exchange aircraft listings (distinct from the main aircraft catalog)
 export const exchangeListings = mysqlTable('exchange_listings', {
   id: int('id').primaryKey().autoincrement(),
+  airframeId: bigint('airframe_id', { mode: 'number' })
+    .references(() => aviationAirframes.id),
   sellerId: int('seller_id').references(() => exchangeSellers.id).notNull(),
 
   // Aircraft identity (MSN used for dedup)
@@ -403,7 +424,9 @@ export const exchangeListings = mysqlTable('exchange_listings', {
 
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
-});
+}, (table) => [
+  uniqueIndex('exl_id_airframe_uq').on(table.id, table.airframeId),
+]);
 
 // Transactions (buyer ↔ seller introductions)
 export const exchangeTransactions = mysqlTable('exchange_txns', {
@@ -713,6 +736,8 @@ export const verification = mysqlTable('verification', {
 
 export const mediaAssets = mysqlTable('media_assets', {
   id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  airframeId: bigint('airframe_id', { mode: 'number' })
+    .references(() => aviationAirframes.id),
 
   // Aircraft identity
   aircraftId: varchar('aircraft_id', { length: 100 }).notNull(),
@@ -727,6 +752,14 @@ export const mediaAssets = mysqlTable('media_assets', {
   originalSourceUrl: varchar('original_source_url', { length: 1000 }),
   copyrightHolder: varchar('copyright_holder', { length: 500 }),
   usageRights: text('usage_rights'),
+  publicationRightsStatus: mysqlEnum('publication_rights_status', [
+    'unknown', 'review-required', 'approved', 'restricted', 'expired', 'revoked',
+  ]).notNull().default('unknown'),
+  publicationScope: varchar('publication_scope', { length: 120 }),
+  rightsValidUntil: timestamp('rights_valid_until'),
+  attributionRequired: boolean('attribution_required').notNull().default(false),
+  rightsEvidenceReference: varchar('rights_evidence_reference', { length: 500 }),
+  rightsVerificationId: bigint('rights_verification_id', { mode: 'number' }),
 
   // Model verification
   confirmedModel: varchar('confirmed_model', { length: 200 }),
@@ -751,7 +784,13 @@ export const mediaAssets = mysqlTable('media_assets', {
   submittedBy: varchar('submitted_by', { length: 255 }),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
-});
+}, (table) => [
+  foreignKey({
+    name: 'media_rights_verify_fk',
+    columns: [table.rightsVerificationId],
+    foreignColumns: [aviationVerificationRecords.id],
+  }),
+]);
 
 // ─── Media Asset Approval History ─────────────────────────────────────────────
 
@@ -763,3 +802,190 @@ export const mediaApprovalHistory = mysqlTable('media_approval_history', {
   note: text('note'),
   createdAt: timestamp('created_at').defaultNow(),
 });
+
+export const aviationFloorPlans = mysqlTable('av_floor_plans', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  variantId: bigint('variant_id', { mode: 'number' }).notNull()
+    .references(() => aviationAircraftVariants.id),
+  cabinConfigurationId: bigint('cabin_configuration_id', { mode: 'number' }),
+  mediaAssetId: bigint('media_asset_id', { mode: 'number' }).notNull()
+    .references(() => mediaAssets.id),
+  title: varchar('title', { length: 160 }).notNull(),
+  isManufacturerPublished: boolean('is_manufacturer_published').notNull().default(false),
+  sourceRevisionId: bigint('source_revision_id', { mode: 'number' })
+    .references(() => aviationSpecificationRevisions.id),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex('av_floor_plan_media_uq').on(table.variantId, table.mediaAssetId),
+  index('av_floor_plan_cabin_idx').on(table.cabinConfigurationId),
+  foreignKey({
+    name: 'av_floor_plan_cabin_fk',
+    columns: [table.cabinConfigurationId],
+    foreignColumns: [aviationCabinConfigurations.id],
+  }),
+]);
+
+export const aviationAircraftAvailability = mysqlTable('av_listing_availability', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  airframeId: bigint('airframe_id', { mode: 'number' }).notNull()
+    .references(() => aviationAirframes.id),
+  exchangeListingId: int('exchange_listing_id').notNull(),
+  availabilityType: mysqlEnum('availability_type', ['sale', 'charter', 'lease']).notNull(),
+  status: mysqlEnum('status', ['available', 'under_offer', 'unavailable', 'withdrawn'])
+    .notNull().default('available'),
+  availableFrom: date('available_from').notNull(),
+  availableTo: date('available_to'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+}, (table) => [
+  uniqueIndex('av_avail_listing_type_from_uq').on(
+    table.exchangeListingId, table.availabilityType, table.availableFrom,
+  ),
+  foreignKey({
+    name: 'av_availability_listing_airframe_fk',
+    columns: [table.exchangeListingId, table.airframeId],
+    foreignColumns: [exchangeListings.id, exchangeListings.airframeId],
+  }),
+  index('av_avail_airframe_status_idx').on(table.airframeId, table.status),
+  index('av_avail_type_dates_idx').on(table.availabilityType, table.availableFrom, table.availableTo),
+  check(
+    'av_availability_date_range_ck',
+    sql.raw('available_to IS NULL OR available_from <= available_to'),
+  ),
+]);
+
+export const aviationBuyerPartyLinks = mysqlTable('av_buyer_parties', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  buyerId: int('buyer_id').notNull().references(() => exchangeBuyers.id),
+  partyId: bigint('party_id', { mode: 'number' }).notNull()
+    .references(() => aviationParties.id),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex('av_buyer_party_uq').on(table.buyerId, table.partyId),
+  index('av_buyer_party_party_idx').on(table.partyId),
+]);
+
+export const aviationSellerPartyLinks = mysqlTable('av_seller_parties', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  sellerId: int('seller_id').notNull().references(() => exchangeSellers.id),
+  partyId: bigint('party_id', { mode: 'number' }).notNull()
+    .references(() => aviationParties.id),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex('av_seller_party_uq').on(table.sellerId, table.partyId),
+  index('av_seller_party_party_idx').on(table.partyId),
+]);
+
+export const aviationBuyerBrokerAuthorizations = mysqlTable('av_buyer_brokers', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  buyerId: int('buyer_id').notNull().references(() => exchangeBuyers.id),
+  brokerId: bigint('broker_id', { mode: 'number' }).notNull()
+    .references(() => aviationBrokers.id),
+  authorizationReference: varchar('authorization_reference', { length: 500 }),
+  validFrom: date('valid_from').notNull(),
+  validTo: date('valid_to'),
+}, (table) => [
+  uniqueIndex('av_buyer_broker_period_uq').on(table.buyerId, table.brokerId, table.validFrom),
+  index('av_buyer_broker_broker_idx').on(table.brokerId, table.validTo),
+]);
+
+export const aviationSellerBrokerAuthorizations = mysqlTable('av_seller_brokers', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  sellerId: int('seller_id').notNull().references(() => exchangeSellers.id),
+  brokerId: bigint('broker_id', { mode: 'number' }).notNull()
+    .references(() => aviationBrokers.id),
+  authorizationReference: varchar('authorization_reference', { length: 500 }),
+  validFrom: date('valid_from').notNull(),
+  validTo: date('valid_to'),
+}, (table) => [
+  uniqueIndex('av_seller_broker_period_uq').on(table.sellerId, table.brokerId, table.validFrom),
+  index('av_seller_broker_broker_idx').on(table.brokerId, table.validTo),
+]);
+
+export const aviationMandateModelPreferences = mysqlTable('av_mandate_models', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  mandateId: int('mandate_id').notNull().references(() => exchangeMandates.id),
+  variantId: bigint('variant_id', { mode: 'number' }).notNull()
+    .references(() => aviationAircraftVariants.id),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex('av_mandate_variant_uq').on(table.mandateId, table.variantId),
+  index('av_mandate_variant_variant_idx').on(table.variantId),
+]);
+
+export const aviationProtectedIntroductions = mysqlTable('av_protected_introductions', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  transactionId: int('transaction_id').notNull().references(() => exchangeTransactions.id),
+  initiatedAt: timestamp('initiated_at').notNull().defaultNow(),
+  acceptedAt: timestamp('accepted_at'),
+  expiresAt: timestamp('expires_at'),
+  status: mysqlEnum('status', [
+    'pending', 'accepted', 'declined', 'expired', 'completed', 'revoked',
+  ]).notNull().default('pending'),
+  termsReference: varchar('terms_reference', { length: 500 }),
+}, (table) => [
+  uniqueIndex('av_intro_transaction_uq').on(table.transactionId),
+  index('av_intro_status_expiry_idx').on(table.status, table.expiresAt),
+]);
+
+export const aviationTransactionRooms = mysqlTable('av_transaction_rooms', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  transactionId: int('transaction_id').notNull().references(() => exchangeTransactions.id),
+  status: mysqlEnum('status', ['open', 'restricted', 'closed']).notNull().default('open'),
+  openedAt: timestamp('opened_at').notNull().defaultNow(),
+  closedAt: timestamp('closed_at'),
+}, (table) => [
+  uniqueIndex('av_room_transaction_uq').on(table.transactionId),
+  index('av_room_status_idx').on(table.status),
+]);
+
+export const aviationTransactionRoomMembers = mysqlTable('av_transaction_room_members', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  roomId: bigint('room_id', { mode: 'number' }).notNull()
+    .references(() => aviationTransactionRooms.id),
+  participantType: mysqlEnum('participant_type', ['buyer', 'seller', 'broker', 'administrator'])
+    .notNull(),
+  partyId: bigint('party_id', { mode: 'number' }).notNull()
+    .references(() => aviationParties.id),
+  grantedAt: timestamp('granted_at').notNull().defaultNow(),
+  revokedAt: timestamp('revoked_at'),
+}, (table) => [
+  uniqueIndex('av_room_member_uq').on(table.roomId, table.participantType, table.partyId),
+  index('av_room_member_party_idx').on(table.partyId, table.revokedAt),
+]);
+
+export const aviationAuditLogs = mysqlTable('av_audit_logs', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  actorUserId: varchar('actor_user_id', { length: 36 }).references(() => user.id),
+  actorType: mysqlEnum('actor_type', ['user', 'system', 'service']).notNull(),
+  action: varchar('action', { length: 100 }).notNull(),
+  entityType: varchar('entity_type', { length: 100 }).notNull(),
+  entityId: varchar('entity_id', { length: 100 }).notNull(),
+  correlationId: varchar('correlation_id', { length: 100 }),
+  summary: varchar('summary', { length: 500 }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [
+  index('av_audit_entity_idx').on(table.entityType, table.entityId, table.createdAt),
+  index('av_audit_actor_idx').on(table.actorUserId, table.createdAt),
+  uniqueIndex('av_audit_correlation_uq').on(table.correlationId),
+  check(
+    'av_audit_user_actor_ck',
+    sql.raw("actor_type <> 'user' OR actor_user_id IS NOT NULL"),
+  ),
+]);
+
+export const aviationMarketPriceTransactions = mysqlTable('av_market_price_transactions', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  marketPriceId: bigint('market_price_id', { mode: 'number' }).notNull(),
+  transactionId: int('transaction_id').notNull()
+    .references(() => exchangeTransactions.id),
+  linkedAt: timestamp('linked_at').notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex('av_market_price_one_txn_uq').on(table.marketPriceId),
+  uniqueIndex('av_market_price_txn_uq').on(table.transactionId),
+  foreignKey({
+    name: 'av_mpt_price_fk',
+    columns: [table.marketPriceId],
+    foreignColumns: [aviationMarketPrices.id],
+  }),
+]);

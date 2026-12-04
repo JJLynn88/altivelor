@@ -16,6 +16,31 @@ Browser
                   └─ Drizzle ORM ── MySQL
 ```
 
+## Aviation intelligence data boundary
+
+- `src/server/db/aviation-schema.ts` owns normalized manufacturer, family,
+  model, variant, source-revision, individual-airframe, registration,
+  verification, maintenance, ownership, engine/avionics, cabin, airport/FBO,
+  cost, price, and transaction-room structures. It extends existing aircraft,
+  listing, media, mandate, and transaction tables rather than replacing them.
+  Existing `media_assets` and approval-history tables retain publication-rights
+  state and media provenance.
+- Model specifications requiring field-level provenance are stored in
+  `av_specification_values`: each field value has its own source revision,
+  revision number, verification state, and optional verifier attribution.
+  `av_required_spec_fields` defines completeness expectations per variant.
+- `scripts/import-aviation-specifications.ts` is the repeatable import entry
+  point. It validates HTTPS citation metadata and verifies the local source-file
+  SHA-256 before writing in a transaction. The batch's local file path is not
+  persisted. See [AVIATION_DATA_PIPELINE.md](./AVIATION_DATA_PIPELINE.md).
+- The admin completeness page/API is protected by `requireAdminKey`. It reports
+  model-level technical-field states only and does not expose private
+  airframe, owner, seller, listing, or transaction records.
+- `src/lib/showroom-data.ts` remains the customer-facing static showcase source.
+  The aviation tables do not silently replace it or fabricate listings. A
+  rights-approved database media adapter still needs to be connected to the
+  customer resolver.
+
 ## Application layers
 
 ### Frontend

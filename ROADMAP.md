@@ -1,6 +1,44 @@
 # Altivelor roadmap
 
-## Infrastructure handoff — 2026-12-04
+## CTO Directive 027 — infrastructure status
+
+Completed on the database feature branch:
+
+- Added the normalized MySQL/Drizzle aviation catalog and field-level source
+  revision tables; existing listing and showroom sources remain separate.
+- Added an evidence-hash-checked, transactional JSON import command and an
+  `X-Admin-Key`-protected completeness dashboard. No aircraft data was imported.
+- Added GitHub Actions for fresh-MySQL migrations, tests, type-check, ESLint,
+  and client/SSR builds. PR #1 now requires caller-provided local DB passwords;
+  the branch has not been merged.
+- Reviewed PR #2 against the shared base. Its static customer-facing resolver
+  is compatible with the database model but is not yet connected to the
+  persistent media registry.
+
+Prioritized work remaining:
+
+1. **P0 — Founder review:** review PR #1 and the database follow-up CI runs;
+   do not merge without founder approval.
+2. **P1 — Verified flagship catalog:** use the importer with approved
+   manufacturer/regulator evidence for King Air 360, Citation Latitude, and
+   G700. Keep unsupported fields pending and import no live listings.
+3. **P1 — Secure verification operations:** add authenticated curator actions,
+   immutable review attribution, and dispute resolution beyond the current
+   ingestion command and read-only dashboard.
+4. **P1 — Media registry integration:** connect rights-approved database media
+   records to the PR #2 resolver and preserve exact-model, category, source,
+   and publication-scope checks (#6).
+5. **P1 — Importer CI coverage:** add disposable-MySQL integration tests for
+   idempotency, source revisions, conflict rollback, and evidence validation (#7).
+6. **P2 — Source connectors and coverage:** add approved source adapters and
+   expand model coverage only after flagship identity, provenance, and QA gates
+   (#4).
+
+Track product handoff and database integration in GitHub Issues #4–#7. Preserve
+the existing design, keep source evidence private, and do not fabricate aircraft
+information or publish unapproved media.
+
+## Initial migration baseline — 2026-12-04
 
 Completed locally and validated:
 

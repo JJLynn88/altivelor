@@ -24,6 +24,17 @@
 - Treat vendor media URLs containing customer/session identifiers as internal
   metadata. Do not copy those identifiers into logs, documentation examples, or
   newly authored source.
+- Import technical specifications only through `npm run db:aviation-import`
+  with the exact source document staged outside Git. The importer validates the
+  document hash and records one source revision per field value; leave new
+  values pending until an accountable verifier and verification time are
+  provided.
+- `av_required_spec_fields` defines completeness denominators. The admin
+  completeness page and API require `X-Admin-Key`; do not add public routes that
+  expose owners, seller data, listing details, or transaction prices.
+- Keep database-backed catalog/media publication separate from the static
+  showroom until an approved resolver adapter is implemented. Do not seed
+  sample aircraft or represent test fixtures as real inventory.
 
 ## Changes and validation
 
