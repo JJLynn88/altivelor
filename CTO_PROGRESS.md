@@ -63,9 +63,18 @@
 | 29 | Resolve Issue #6 with browser evidence | blocked | No approved registry records or media permissions; QA screenshots only confirm the current pending-media state |
 | 30 | Close CTO release gate with evidenced scores | blocked | No unsupported 98+ claim will be made |
 
+## Directive 032 — visible showroom imagery
+
+- Added a Vite virtual media-manifest module so the showroom can load the existing local/generated cabin assets without importing `/airo-media.json` as browser JavaScript.
+- Added exact-model illustrated cabin coverage for all 25 showroom aircraft.
+- Strengthened the card provenance badge to state “Illustrative cabin / Not verified photography.”
+- Added priority-turboprop coverage assertions for King Air 260, King Air 360, King Air 360ER, Pilatus PC-12 NGX, TBM 960, and Piper M600/SLS.
+- Captured 27 route/viewport showroom screenshots covering the catalog plus six priority turboprops and three flagship models. All passed HTTP, horizontal overflow, broken-image, broken-link, form-label, and illustration-count checks.
+- The catalog acceptance check proves 25/25 illustration images loaded at desktop, tablet, and mobile. This is original/local generated imagery, not commercially authorized aircraft photography.
+
 ## Exact next assignment
 
-Review the hosted checks after updating PR #9, then continue the accessibility/keyboard audit and outstanding product backlog. Do not claim the 98/100 release gate: approved OEM media and accountable technical-source verification remain blockers. Do not submit live customer data.
+Continue the remaining 19 showroom aircraft through model-specific exterior and interior media review. Replace or add only assets with exact-model provenance or clearly labeled original visualization. Do not claim OEM authorization or 98/100 visual acceptance until source rights are documented.
 
 ## Test and validation record
 
@@ -75,3 +84,4 @@ Review the hosted checks after updating PR #9, then continue the accessibility/k
 - 2026-12-04: browser and SSR builds passed.
 - 2026-12-04: disposable-MySQL importer integration passed.
 - 2026-12-04: Final `npm run lint`, `npm run type-check`, `npm test -- --run` (351 tests), and `npm run build` passed.
+- 2026-12-04: Directive 032 resolver suite passed 10 tests. Browser captured 27 showroom route/viewport views with zero failures.

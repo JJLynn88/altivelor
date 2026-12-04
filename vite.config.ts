@@ -14,6 +14,22 @@ import { URL } from "node:url";
 import { formatOverridesPlugin } from "./export-plugins/format-overrides-plugin.ts";
 import { contentPlugin } from "./export-plugins/content-plugin/index.ts";import { mediaAssetsPlugin } from "./export-plugins/media-assets-plugin.ts";
 
+function aircraftMediaManifestPlugin(): Plugin {
+  const moduleId = "virtual:aircraft-media";
+  const resolvedModuleId = "\0" + moduleId;
+  return {
+    name: "aircraft-media-manifest",
+    resolveId(id: string) {
+      return id === moduleId ? resolvedModuleId : null;
+    },
+    async load(id: string) {
+      if (id !== resolvedModuleId) return null;
+      const manifest = await readFile(path.resolve(__dirname, "airo-media.json"), "utf8");
+      return `export default ${manifest};`;
+    }
+  };
+}
+
 function extractHostname(value: string): string {
   try {
     if (value.includes("://")) {
@@ -331,7 +347,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   }),
   ssrDevPlugin(),
   worktreePreviewPlugin(),
-  apiDevPlugin(), mediaAssetsPlugin(),
+  apiDevPlugin(), mediaAssetsPlugin(), aircraftMediaManifestPlugin(),
   formatOverridesPlugin(__dirname),
   contentPlugin()],
 

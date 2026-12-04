@@ -33,6 +33,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      'virtual:aircraft-media': path.resolve(__dirname, './src/test/aircraft-media-module.ts'),
       'virtual:format-overrides': path.resolve(__dirname, './src/test/format-overrides-module.ts'),
       'virtual:content-runtime': contentRuntimeAlias,
       '@airo/content': path.resolve(__dirname, './content-lib/src/index.ts'),

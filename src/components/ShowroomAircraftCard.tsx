@@ -4,7 +4,7 @@ import {
   type ShowroomAircraft,
   inchesToFtIn,
 } from '@/lib/showroom-data';
-import { resolveAircraftMediaUrl } from '@/lib/aircraft-media-resolver';
+import { resolveAircraftMediaUrl, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
 
 interface Props {
   aircraft: ShowroomAircraft;
@@ -28,6 +28,9 @@ export default function ShowroomAircraftCard({
   // D019 P0: use universal resolver — no inline .available/.slot construction
   const cabinSrc = resolveAircraftMediaUrl(aircraft, 'Cabin');
   const extSrc   = resolveAircraftMediaUrl(aircraft, 'Exterior');
+  const cabinIllustration = resolveIllustrativeCabinMedia(aircraft);
+  const useIllustration = !cabinSrc || cabinError;
+  const cabinDisplaySrc = useIllustration ? cabinIllustration?.url ?? null : cabinSrc;
 
   const fits = personHeightIn <= aircraft.cabinHeightIn;
   const clearanceIn = aircraft.cabinHeightIn - personHeightIn;
@@ -78,10 +81,13 @@ export default function ShowroomAircraftCard({
       {/* Photo area — cabin primary, exterior secondary */}
       <div className="relative w-full overflow-hidden" style={{ aspectRatio: '4/3' }}>
         {/* Cabin photo (primary) */}
-        {cabinSrc && !cabinError ? (
+        {cabinDisplaySrc ? (
           <img
-            src={cabinSrc}
-            alt={`${aircraft.fullName} cabin interior`}
+            src={cabinDisplaySrc}
+            alt={useIllustration
+              ? `${aircraft.fullName} illustrative cabin concept, not aircraft photography`
+              : `${aircraft.fullName} verified cabin photography`}
+            data-showroom-illustration={useIllustration ? 'true' : undefined}
             className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${showExterior ? 'opacity-0' : 'opacity-100'}`}
             loading="lazy"
             width={480}
@@ -93,6 +99,12 @@ export default function ShowroomAircraftCard({
             <p className="text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.3)]" style={{ fontFamily: 'var(--font-sans)' }}>
               Photography pending
             </p>
+          </div>
+        )}
+        {useIllustration && cabinDisplaySrc && (
+          <div className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] border border-[hsl(var(--gold)/0.55)] bg-[hsl(var(--navy-deep)/0.92)] px-2.5 py-1.5 text-[7px] leading-4 tracking-[0.1em] uppercase text-[hsl(var(--ivory))]" style={{ borderRadius: '1px' }}>
+            <span className="block">Illustrative cabin</span>
+            <span className="block text-[hsl(var(--ivory)/0.55)]">Not verified photography</span>
           </div>
         )}
 

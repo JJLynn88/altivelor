@@ -27,6 +27,11 @@ const routes = [
   ['virtual-showroom', '/virtual-showroom'],
   ['virtual-showroom-compare', '/virtual-showroom/compare?ids=king-air-360,g700'],
   ['king-air-cabin', '/virtual-showroom/king-air-360'],
+  ['king-air-260-cabin', '/virtual-showroom/king-air-260'],
+  ['king-air-360er-cabin', '/virtual-showroom/king-air-360er'],
+  ['pc-12-ngx-cabin', '/virtual-showroom/pc-12-ngx'],
+  ['tbm-960-cabin', '/virtual-showroom/tbm-960'],
+  ['piper-m600-cabin', '/virtual-showroom/piper-m600'],
   ['citation-latitude-cabin', '/virtual-showroom/citation-latitude'],
   ['g700-cabin', '/virtual-showroom/g700'],
   ['login', '/login'],
@@ -128,6 +133,11 @@ for (const [name, path] of selectedRoutes) {
           ...(fields.length > 0 && !hasSubmit ? [{ form: index, issue: 'missing-submit-control' }] : []),
         ];
       });
+      const showroomIllustrations = [...document.querySelectorAll('img[data-showroom-illustration="true"]')];
+      const illustrationCoverage = {
+        count: showroomIllustrations.length,
+        loaded: showroomIllustrations.filter((image) => image.complete && image.naturalWidth > 0).length,
+      };
       const viewportWidth = document.documentElement.clientWidth;
       const offendingElements = [...document.querySelectorAll('*')]
         .map((element) => {
@@ -150,6 +160,7 @@ for (const [name, path] of selectedRoutes) {
         brokenImages,
         brokenLinks,
         formIssues,
+        illustrationCoverage,
         offendingElements,
       };
     }, routePatterns.map((pattern) => pattern.source));
@@ -175,7 +186,9 @@ await writeFile(`${outputDir}/capture-summary.json`, JSON.stringify(results, nul
 
 const failures = results.filter((result) =>
   result.status !== 200 || result.horizontalOverflow || result.brokenImages.length > 0 ||
-  result.brokenLinks.length > 0 || result.formIssues.length > 0 || result.pageErrors.length > 0
+  result.brokenLinks.length > 0 || result.formIssues.length > 0 || result.pageErrors.length > 0 ||
+  (result.name === 'virtual-showroom' &&
+    (result.illustrationCoverage.count !== 25 || result.illustrationCoverage.loaded !== 25))
 );
 console.log(JSON.stringify({ captures: results.length, failures: failures.length, failures }, null, 2));
 if (failures.length > 0) process.exitCode = 1;

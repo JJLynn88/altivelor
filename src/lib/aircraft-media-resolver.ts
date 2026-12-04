@@ -1,4 +1,5 @@
 import type { ShowroomAircraft, MediaZone, FloorPlanConfig } from './showroom-data';
+import mediaManifest from 'virtual:aircraft-media';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -79,6 +80,28 @@ export function resolveFloorPlanUrl(aircraft: ShowroomAircraft, config: FloorPla
   if (!config.available || !aircraft.floorPlanConfigs.includes(config)) return null;
   const zone = aircraft.mediaZones.find((item) => item.zone === 'Floor Plan' && item.slot === config.slot);
   return zone ? resolveAircraftMediaZone(aircraft, zone)?.url ?? null : null;
+}
+
+/** Resolve only the aircraft's own local generated cabin illustration. */
+export function resolveIllustrativeCabinMedia(
+  aircraft: Pick<ShowroomAircraft, 'id' | 'cabinEnvSlot'>,
+): ResolvedMedia | null {
+  const expectedSlot = aircraft.id === 'king-air-360'
+    ? 'showroom/king-air-360-interior'
+    : `showroom/${aircraft.id}-cabin-env`;
+  const slot = aircraft.cabinEnvSlot;
+  if (!slot || slot !== expectedSlot) return null;
+
+  const media = (mediaManifest as Record<string, { mediaType?: string; currentUrl?: string }>)[slot];
+  if (media?.mediaType !== 'generated' || !media.currentUrl?.startsWith('/airo-assets/uploads/')) {
+    return null;
+  }
+
+  return {
+    url: media.currentUrl,
+    label: 'ai-generated',
+    provenanceNote: 'Original generated cabin illustration; not verified aircraft photography or listing imagery.',
+  };
 }
 
 /**

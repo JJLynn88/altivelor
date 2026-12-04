@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveAircraftMediaUrl, resolveAircraftMediaZone, resolveFloorPlanUrl } from '../aircraft-media-resolver';
+import { resolveAircraftMediaUrl, resolveAircraftMediaZone, resolveFloorPlanUrl, resolveIllustrativeCabinMedia } from '../aircraft-media-resolver';
 import { SHOWROOM_AIRCRAFT, type MediaZone } from '../showroom-data';
 
 const kingAir = SHOWROOM_AIRCRAFT.find((aircraft) => aircraft.id === 'king-air-360')!;
@@ -49,5 +49,39 @@ describe('public aircraft media', () => {
     for (const config of kingAir.floorPlanConfigs) {
       expect(resolveFloorPlanUrl(kingAir, config)).toBeNull();
     }
+  });
+
+  it('resolves exact-model local cabin illustrations for all 25 showroom records', () => {
+    expect(SHOWROOM_AIRCRAFT).toHaveLength(25);
+    for (const aircraft of SHOWROOM_AIRCRAFT) {
+      const illustration = resolveIllustrativeCabinMedia(aircraft);
+      expect(illustration?.url).toMatch(/^\/airo-assets\/uploads\//);
+      expect(illustration?.label).toBe('ai-generated');
+      expect(illustration?.provenanceNote).toContain('not verified aircraft photography');
+    }
+  });
+
+  it('provides exact priority turboprop cabin slots beginning with the six launch models', () => {
+    const priorityIds = [
+      'king-air-260',
+      'king-air-360',
+      'king-air-360er',
+      'pc-12-ngx',
+      'tbm-960',
+      'piper-m600',
+    ];
+
+    for (const id of priorityIds) {
+      const aircraft = SHOWROOM_AIRCRAFT.find((entry) => entry.id === id);
+      expect(aircraft, `missing priority catalog record ${id}`).toBeDefined();
+      expect(resolveIllustrativeCabinMedia(aircraft!), `missing exact cabin illustration for ${id}`).not.toBeNull();
+    }
+  });
+
+  it('rejects a cabin slot mapped to a different aircraft', () => {
+    expect(resolveIllustrativeCabinMedia({
+      ...kingAir,
+      cabinEnvSlot: 'showroom/g700-cabin-env',
+    })).toBeNull();
   });
 });
