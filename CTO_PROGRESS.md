@@ -71,10 +71,11 @@
 - Added priority-turboprop coverage assertions for King Air 260, King Air 360, King Air 360ER, Pilatus PC-12 NGX, TBM 960, and Piper M600/SLS.
 - Captured 27 route/viewport showroom screenshots covering the catalog plus six priority turboprops and three flagship models. All passed HTTP, horizontal overflow, broken-image, broken-link, form-label, and illustration-count checks.
 - The catalog acceptance check proves 25/25 illustration images loaded at desktop, tablet, and mobile. This is original/local generated imagery, not commercially authorized aircraft photography.
+- Extended the remaining 19-model route matrix and captured 54 desktop/tablet/mobile detail views; all passed with no broken images or horizontal overflow.
 
 ## Exact next assignment
 
-Continue the remaining 19 showroom aircraft through model-specific exterior and interior media review. Replace or add only assets with exact-model provenance or clearly labeled original visualization. Do not claim OEM authorization or 98/100 visual acceptance until source rights are documented.
+Advance aircraft-specific exterior imagery and publication-rights verification. Keep the complete 25-model illustrated cabin fallback active. Replace only with exact-model manufacturer or commercially authorized photography once rights evidence is documented.
 
 ## Test and validation record
 
