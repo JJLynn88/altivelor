@@ -1,0 +1,101 @@
+# Altivelor application architecture
+
+## Overview
+
+Altivelor is a Vite-built React/TypeScript web application with a client-side
+site, server-rendered production pages, Express API routes, and a MySQL-backed
+data layer. The exported Airo content and media plugins are included in this
+repository as local source; they are not installed as external packages.
+
+```text
+Browser
+  ├─ React 19 + React Router pages and shared layouts
+  ├─ static content, showroom catalogue, and public media
+  └─ /api/* ── Vite development middleware / Express production server
+                  ├─ auth, inquiries, exchange, escrow, charter, and admin APIs
+                  └─ Drizzle ORM ── MySQL
+```
+
+## Application layers
+
+### Frontend
+
+- `src/main.tsx`, `src/App.tsx`, `src/router.ts`, and `src/routes.tsx` bootstrap
+  React and define navigation.
+- `src/pages/` contains the home page and product surfaces: aircraft exchange,
+  virtual showroom, mission studio, ownership and market intelligence, charter,
+  escrow, private office, account, and admin media management.
+- `src/layouts/` and `src/layouts/parts/` provide shared site, dashboard, header,
+  and footer structures.
+- `src/components/` contains product components and the reusable UI primitives.
+- `src/styles/globals.css`, Tailwind, and the PostCSS configuration provide the
+  design system.
+
+### Content, aircraft data, and media
+
+- `src/content/pages/*.json` holds authored page content, with shared definitions
+  in `src/content/schemas.ts`.
+- `export-plugins/content-plugin/` and `export-plugins/format-overrides-plugin.ts`
+  load and transform that content at build/development time.
+- `src/lib/showroom-data.ts` is the static aircraft-intelligence/showroom
+  catalogue (25 aircraft records in this export). Its model, provenance, and
+  media-zone data are separate from transactional aircraft listings.
+- `src/server/api/admin/seed/POST.ts` contains ten explicitly labelled demo
+  aircraft used to seed an empty listings table. Do not treat those as live
+  customer inventory.
+- `public/assets/` contains the imported images, media, and uploads;
+  `public/data/world-110m.json` supports map views.
+- Root `airo-media.json` is the media-slot manifest used by
+  `export-plugins/media-assets-plugin.ts`. The manifest resolves image slots to
+  local uploads, data URIs, or allowlisted HTTPS media redirects. The public
+  copy is also shipped as a static asset.
+
+### Server and persistence
+
+- `src/server/entry.ts` registers Express API routes, request limits, security
+  middleware, SSR, and SEO endpoints. In development, `apiDevPlugin` in
+  `vite.config.ts` loads that server entry for `/api/*`; the production build
+  emits an SSR server bundle.
+- `src/server/api/` contains endpoint handlers. Administrative migration and
+  seed endpoints require `ADMIN_API_KEY`; auth uses Better Auth.
+- `src/server/db/schema.ts` defines the MySQL schema. `src/server/db/client.ts`
+  connects with `mysql2` and Drizzle ORM.
+- `src/server/db/config.ts` reads credentials from
+  `$NOMAD_TASK_DIR/config.json` (default `/local/config.json`), under the
+  `DATABASE.VALUE` object. The database is not included in this repository.
+- `src/server/lib/emailProvider.ts` supports Resend, SendGrid, and Postmark;
+  without a configured provider it reports that email was not sent.
+- `export-plugins/airo-secrets.ts` is a local adapter that reads server secrets
+  from `process.env`; it does not provision secrets or a database.
+
+### Build and checks
+
+- npm is the package manager; `package-lock.json` is the dependency lockfile.
+- Vite builds the browser bundle and SSR bundle (`npm run build`).
+- Vitest runs unit/component tests (`npm test -- --run`); ESLint and TypeScript
+  are available as `npm run lint` and `npm run type-check`.
+- Node.js `>=22.22.0` is required.
+
+## Portability and external services
+
+- No GoDaddy Commerce SDK/package or GoDaddy API request is required by the
+  source. GoDaddy-specific Commerce environment-variable normalization is
+  dormant compatibility code; the `@godaddy` npm scope configuration was
+  removed because there are no packages in that scope.
+- Some image/logo slots and the cookie-consent script still use GoDaddy
+  `wsimg.com` hosts. Those assets/scripts need network access and remain an
+  external presentation dependency. Logo media URLs include vendor
+  customer/session identifiers; these are URL metadata, not API credentials.
+  Review or replace them before making the repository or manifest public.
+- The server is not fully portable without a MySQL service plus its external
+  config file. Authentication additionally requires `BETTER_AUTH_SECRET`, and
+  admin/email functions require their respective server-only secrets.
+- Better Auth currently trusts localhost and Airo preview origins in its
+  origin callback. Validate/update that allowlist for a separately hosted
+  production domain before enabling sign-in there.
+- `npm run preview` is Vite's production asset preview, not a configured
+  standalone production process manager. The built SSR entry starts its own
+  Express listener when run under production mode.
+
+See [QA_REPORT.md](./QA_REPORT.md) for the import/security scan and validation
+results.

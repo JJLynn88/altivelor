@@ -1,0 +1,15 @@
+{
+  "breadcrumb": "Virtual Showroom",
+  "heading": "Cabin Comparison",
+  "heightLabel": "Your height:",
+  "noSelectionText": "No aircraft selected for comparison.",
+  "browseLabel": "Browse the Showroom",
+  "specificationLabel": "Specification",
+  "featuresLabel": "Cabin Features",
+  "fullProfileLabel": "Full Profile",
+  "addAircraftLabel": "+ Add Aircraft",
+  "legendStandard": "Standard",
+  "legendAvailable": "Available as option",
+  "legendNotAvailable": "Not available",
+  "disclaimer": "All dimensions sourced from manufacturer published specifications. Provided for reference only. Not to scale. Consult your Altivelor advisor for configuration-specific specifications."
+}

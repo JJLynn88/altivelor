@@ -1,0 +1,14 @@
+{
+  "eyebrow": "Altivelor Virtual Showroom",
+  "heading": "Walk through the world's finest aircraft cabins.",
+  "description": "Compare 24 aircraft across five cabin categories. Enter your height and see exactly how you fit inside each cabin. Explore dimensions, features, and floor plans — the experience of a private aviation showroom, from anywhere in the world.",
+  "statsAircraft": "24",
+  "statsCabinCategories": "5",
+  "statsManufacturers": "9",
+  "statsDimensionsVerified": "Sourced",
+  "heightToolLabel": "Your height — used to show how you fit inside each cabin",
+  "heightToolDisclaimer": "The silhouette and headroom figures are illustrative. Actual standing comfort depends on hat height, posture, and specific cabin location.",
+  "noResultsText": "No aircraft match your current filters.",
+  "disclaimer": "All cabin dimensions are sourced from manufacturer published specifications and are provided for reference and comparison purposes only. Dimensions are approximate and subject to change based on customer configuration, interior options, and manufacturing tolerances. The human silhouette tool is illustrative only — actual standing comfort depends on individual posture, hat height, and specific location within the cabin. This information does not constitute a guarantee of fit, performance, or suitability for any particular mission. Consult your Altivelor advisor and the relevant manufacturer for current, configuration-specific specifications before making any acquisition decision.",
+  "disclaimerLabel": "Dimension disclaimer:"
+}
