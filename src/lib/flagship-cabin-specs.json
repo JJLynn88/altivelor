@@ -1,0 +1,30 @@
+{
+  "plate": {
+    "width": 1380,
+    "height": 1110,
+    "floorY": 990,
+    "unitsPerInch": 10,
+    "seatOffsetFraction": 0.247,
+    "illustrativeCushionTopIn": 19.1
+  },
+  "models": {
+    "king-air-360": {
+      "widthIn": 54,
+      "heightIn": 57,
+      "lengthIn": 234,
+      "source": "https://beechcraft.txtav.com/en/king-air-360"
+    },
+    "citation-latitude": {
+      "widthIn": 77,
+      "heightIn": 72,
+      "lengthIn": 261,
+      "source": "https://cessna.txtav.com/en/citation/latitude"
+    },
+    "g700": {
+      "widthIn": 98,
+      "heightIn": 75,
+      "lengthIn": 683,
+      "source": "https://www.gulfstream.com/en/aircraft/gulfstream-g700/"
+    }
+  }
+}

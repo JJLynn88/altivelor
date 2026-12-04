@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import FlagshipCabinPlate, { FLAGSHIP_CABINS } from './FlagshipCabinPlate';
 /**
  * AircraftCabinCutaway — D023C
  *
@@ -629,7 +630,13 @@ export interface AircraftCabinCutawayProps {
   instanceId?: string;
 }
 
-export default function AircraftCabinCutaway({
+export default function AircraftCabinCutaway(props: AircraftCabinCutawayProps) {
+  return FLAGSHIP_CABINS.has(props.aircraft.id)
+    ? <FlagshipCabinPlate {...props} />
+    : <IllustrativeCabinCutaway {...props} />;
+}
+
+function IllustrativeCabinCutaway({
   aircraft,
   passengerHeightIn,
   gender,

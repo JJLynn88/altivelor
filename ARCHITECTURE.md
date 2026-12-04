@@ -128,3 +128,27 @@ aircraft model or listing ID and exact media category, with source, rights, and
 verification metadata. The resolver is the customer-side integration point.
 The legacy Airo slot adapter remains the delivery mechanism for approved catalog
 records until the registry integration is available.
+
+## Flagship cabin rendering
+
+Directive 026 uses an offline Blender orthographic render for the finished
+fuselage, windows, upholstery and floor. SVG registers the aircraft plate,
+independent passenger image and live measurements. All three illustrations use
+the same camera, floor origin and 10 plate units per inch. The shared render
+input in `src/lib/flagship-cabin-specs.json` is checked against the public catalog
+by tests. The Blender source is in `scripts/cabin-render/render.py`.
+
+An evaluated alternative was a runtime Three.js scene with physically based
+materials, light maps, and rigged characters. The fixed orthographic experience
+uses offline rendering to retain image quality and measurement scale with four
+shared WebP requests across the three profiles and without requiring WebGL.
+The approved reference informs the front-facing section and dimension brackets.
+The model-specific cabin height and width come from the OEM specifications.
+The fuselage contour, upholstery, seat position and portrait assets are
+illustrative. Generated passengers are registered at the same scale, with
+standing height used for the calibration and seated pose registration used for
+visual alignment. An over-height standing figure appears beside the cabin.
+
+`MEDIA_ACQUISITION.md` records candidate photos and OEM plans awaiting license
+and registry approval. Cabin artwork is identified as illustration and is
+independent of gallery photography.

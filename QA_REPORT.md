@@ -92,3 +92,27 @@ The exported local media directory contains 66 raster images. A decoder
 integrity check found zero unreadable files and SHA-256 grouping found zero
 identical copies. This check covers local raster bytes. Remote assets and
 visually similar images require registry review.
+
+## Directive 026 flagship cabin review
+
+- Chromium exercised King Air 360, Citation Latitude, and G700 at 1440 × 1000
+  desktop, 834 × 1112 tablet, and 390 × 844 mobile. Tablet and mobile
+  captures used 2× device resolution.
+- Desktop coverage included 5 ft 4 in, 5 ft 10 in, and 6 ft 2 in in each
+  model, both passenger figures, both postures, and both unit systems. The
+  tablet and mobile runs repeated both figures, postures, and units at 5 ft
+  10 in. A standing subject who exceeds the published cabin height moved
+  beside the section while retaining the requested height.
+- Validated the common SVG viewport and equal rendered scale across the
+  comparison columns. Verified metric height, width, and cabin length,
+  pose selection, asset decoding, fullscreen exit, and page overflow.
+- Captured 18 original-resolution PNGs for private review, covering a seated
+  and standing view for each model and breakpoint. The review index and
+  screenshots live in the ignored Cloud workspace QA directory.
+- Vitest passed 321 tests, including three checks that the offline render
+  inputs match the public aircraft dimension catalog. Type checking, lint,
+  and the production build passed.
+- The seat placement, interior finishes, and passenger images are
+  illustrative. The feature reports the published centerline dimension
+  and does not certify seated headroom. See `MEDIA_ACQUISITION.md` for the
+  rights hold and unresolved G700 source files.
