@@ -64,3 +64,31 @@
 - Aircraft photography, Virtual Showroom, Cabin Dimensions, and Mission Studio
   work is handed off in [ROADMAP.md](./ROADMAP.md); this infrastructure task did
   not redesign those surfaces.
+
+## Directive 025 showroom feature branch
+
+Base revision `786d1e8` on `fix/local-mysql-migrations` contains the imported and
+validated application. The default `main` branch contains the initial README.
+
+Headless Chromium exercised the King Air 360, Citation Latitude, and G700
+at 1440 × 1000, 834 × 1112, and 390 × 844. It verified model headings, passenger
+selection, metric units, incrementing height, entering and exiting fullscreen,
+and horizontal fit. The comparison diagrams shared one viewBox for the flagship
+models. Map zoom controls and the Ownership Intelligence route rendered at
+each viewport. A New York to Miami trip returned Mission Studio results.
+Nine cabin screenshots were captured in the task workspace.
+
+Manufacturer references for cabin dimensions and G700 range are available on
+the [King Air 360](https://beechcraft.txtav.com/en/king-air-360),
+[Citation Latitude](https://cessna.txtav.com/en/citation/latitude), and
+[G700](https://www.gulfstream.com/en/aircraft/gulfstream-g700/) product pages.
+The cabin rendering remains illustrative. It does not establish installed seat
+geometry or operational clearances. Authentic gallery and floor-plan content
+depends on approved registry records. Production-backed buyer workflows,
+complete media provenance and integrity, and exhaustive navigation coverage
+remain unverified.
+
+The exported local media directory contains 66 raster images. A decoder
+integrity check found zero unreadable files and SHA-256 grouping found zero
+identical copies. This check covers local raster bytes. Remote assets and
+visually similar images require registry review.

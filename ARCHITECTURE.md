@@ -111,3 +111,20 @@ Browser
 
 See [QA_REPORT.md](./QA_REPORT.md) for the import/security scan and validation
 results.
+
+## Directive 025 customer media interface
+
+Customer model photography resolves through `src/lib/aircraft-media-resolver.ts`.
+The current catalog adapter requires an available slot, exact aircraft model,
+matching category, verified classification, confirmed usage rights, a source
+URL, copyright holder, and verification date. A floor plan must also match the
+configuration slot. Customer components display a pending state when no asset
+passes the resolver. Exchange pages require listing-specific approval and display
+a pending state until that interface exists.
+
+Copilot owns the persistent registry, approval workflow, listing identity, and
+storage. Its public read interface should supply approved assets keyed by
+aircraft model or listing ID and exact media category, with source, rights, and
+verification metadata. The resolver is the customer-side integration point.
+The legacy Airo slot adapter remains the delivery mechanism for approved catalog
+records until the registry integration is available.

@@ -1,22 +1,6 @@
-/**
- * AltivelorCabinExperience — Directive 018
- *
- * Side-by-side luxury cabin experience:
- *   Left  — Photorealistic AI passenger inside aircraft cabin photography
- *   Right — Curved fuselage cross-section with dimensional annotations
- *
- * Rules (D018):
- * - Cabin height < 72 in → default seated; standing toggle suppressed.
- * - Passenger height > cabin height → seated only; standing toggle hidden.
- * - Never claim "fits comfortably" or guarantee seated comfort.
- * - All dimensions from OEM published specifications.
- * - AI passenger images clearly labeled illustrative.
- */
-
 import { useState, useCallback } from 'react';
 import { Maximize2, Minimize2, Info } from 'lucide-react';
 import type { ShowroomAircraft } from '@/lib/showroom-data';
-import { resolvePassengerScene, resolveCabinEnv } from '@/lib/aircraft-media-resolver';
 import AircraftCabinCutaway from '@/components/AircraftCabinCutaway';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -76,14 +60,6 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
   const clearanceIn = cabinH - heightIn;
   const isOverHeight = heightIn > cabinH;
 
-  // ── Unified scene resolution (D019 P0/P1) ────────────────────────────────
-  // Use the universal resolver. No inline URL construction, no composite fallback.
-  // If no aircraft-specific unified scene exists → show MediaPending, not a
-  // generic cabin from a different aircraft.
-  const unifiedSceneSrc: string | null = resolvePassengerScene(aircraft, gender, effectivePosition);
-  const cabinEnvSrc: string | null = resolveCabinEnv(aircraft);
-  const hasUnifiedScene = unifiedSceneSrc != null;
-
   return (
     <div
       className={[
@@ -119,6 +95,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
             <button
               key={g}
               onClick={() => setGender(g)}
+              aria-pressed={gender === g}
               className={[
                 'px-3 py-1.5 text-[8px] tracking-[0.12em] uppercase transition-colors',
                 gender === g
@@ -139,6 +116,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
               <button
                 key={p}
                 onClick={() => setPosition(p)}
+                aria-pressed={effectivePosition === p}
                 className={[
                   'px-3 py-1.5 text-[8px] tracking-[0.12em] uppercase transition-colors',
                   effectivePosition === p
@@ -159,6 +137,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
             <button
               key={u}
               onClick={() => setUnit(u)}
+              aria-pressed={unit === u}
               className={[
                 'px-3 py-1.5 text-[8px] tracking-[0.12em] uppercase transition-colors',
                 unit === u
@@ -176,43 +155,14 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
       {/* ── Main: side-by-side ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
 
-        {/* LEFT — Passenger experience scene */}
-        <div className="relative overflow-hidden border-r border-[hsl(var(--gold)/0.08)]" style={{ minHeight: '380px' }}>
-
-          {hasUnifiedScene ? (
-            /* ── Unified scene: single photograph, passenger already in correct cabin ── */
-            <>
-              <img
-                src={unifiedSceneSrc}
-                alt={`${gender === 'female' ? 'Female' : 'Male'} passenger ${effectivePosition} in ${aircraft.fullName} cabin — illustrative`}
-                className="absolute inset-0 w-full h-full object-cover object-center"
-                loading="lazy"
-              />
-              {/* Subtle gradient at bottom for badge legibility only */}
-              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/50 to-transparent pointer-events-none" />
-            </>
-          ) : cabinEnvSrc ? (
-            /* ── Cabin environment: empty cabin photo, no passenger composite ── */
-            <>
-              <img
-                src={cabinEnvSrc}
-                alt={`${aircraft.fullName} cabin interior — illustrative`}
-                className="absolute inset-0 w-full h-full object-cover object-center"
-                loading="lazy"
-              />
-              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/50 to-transparent pointer-events-none" />
-            </>
-          ) : (
-            /* ── No scene or env yet — show pending state, never a wrong aircraft ── */
-            <div className="absolute inset-0 bg-[hsl(var(--navy-deep))] flex flex-col items-center justify-center gap-3">
-              <p className="text-[9px] tracking-[0.2em] uppercase text-[hsl(var(--gold)/0.5)]" style={{ fontFamily: 'var(--font-sans)' }}>
-                Cabin photography
-              </p>
-              <p className="text-[8px] text-[hsl(var(--ivory)/0.3)] text-center px-8" style={{ fontFamily: 'var(--font-sans)' }}>
-                Aircraft-specific passenger experience pending
-              </p>
-            </div>
-          )}
+        <div className="relative flex min-h-[340px] items-center justify-center border-b border-[hsl(var(--gold)/0.12)] px-4 pb-8 pt-16 lg:border-b-0 lg:border-r">
+          <AircraftCabinCutaway
+            aircraft={aircraft}
+            passengerHeightIn={heightIn}
+            gender={gender}
+            position={effectivePosition}
+            unit={unit}
+          />
 
           {/* Height badge */}
           <div className="absolute top-4 left-4 pointer-events-none">
@@ -241,9 +191,9 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
                 style={{ fontFamily: 'var(--font-sans)' }}
               >
                 {isOverHeight
-                  ? `${inToFtIn(Math.abs(clearanceIn))} over cabin height`
+                  ? `${fmt(Math.abs(clearanceIn), unit)} over cabin height`
                   : effectivePosition === 'standing'
-                    ? `${inToFtIn(clearanceIn)} standing clearance`
+                    ? `${fmt(clearanceIn, unit)} standing clearance`
                     : 'Seated cabin'}
               </p>
             </div>
@@ -253,25 +203,13 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
           <div className="absolute bottom-3 left-0 right-0 flex justify-center pointer-events-none">
             <p className="text-[7px] text-[hsl(var(--ivory)/0.3)] flex items-center gap-1" style={{ fontFamily: 'var(--font-sans)' }}>
               <Info className="w-2.5 h-2.5" />
-              Passenger visualization is AI-generated — illustrative only
+              Illustrative cabin profile, seats and passenger proportions
             </p>
           </div>
         </div>
 
         {/* RIGHT — Cross-section + controls */}
         <div className="flex flex-col">
-          {/* Cross-section diagram */}
-          <div className="flex-1 flex items-center justify-center p-4 bg-[hsl(var(--navy-deep)/0.5)]">
-            <AircraftCabinCutaway
-              aircraft={aircraft}
-              passengerHeightIn={heightIn}
-              gender={gender}
-              position={effectivePosition}
-              unit={unit}
-              instanceId={`ace-${aircraft.id}`}
-            />
-          </div>
-
           {/* Height selector */}
           <div className="px-5 py-4 border-t border-[hsl(var(--gold)/0.1)]">
             <div className="flex items-center justify-between mb-3">
@@ -324,7 +262,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
                   ].join(' ')}
                   style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                 >
-                  {inToFtIn(h)}
+                  {fmt(h, unit)}
                 </button>
               ))}
             </div>
@@ -337,12 +275,10 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
               {[
-                { label: 'Cabin height', value: `${fmt(aircraft.cabinHeightIn, unit)} (${aircraft.cabinHeightIn} in)` },
-                { label: 'Cabin width', value: `${fmt(aircraft.cabinWidthIn, unit)} (${aircraft.cabinWidthIn} in)` },
-                { label: 'Cabin length', value: `${fmt(aircraft.cabinLengthIn, unit)} (${aircraft.cabinLengthIn} in)` },
-                ...(aircraft.aisleHeightIn != null ? [{ label: 'Aisle height', value: `${fmt(aircraft.aisleHeightIn, unit)} (${aircraft.aisleHeightIn} in)` }] : []),
-                ...(aircraft.aisleWidthIn != null ? [{ label: 'Aisle width', value: `${fmt(aircraft.aisleWidthIn, unit)} (${aircraft.aisleWidthIn} in)` }] : []),
-                { label: 'Baggage volume', value: `${aircraft.baggageVolumeCuFt} cu ft` },
+                { label: 'Cabin height', value: `${fmt(aircraft.cabinHeightIn, unit)}` },
+                { label: 'Cabin width', value: `${fmt(aircraft.cabinWidthIn, unit)}` },
+                { label: 'Cabin length', value: `${fmt(aircraft.cabinLengthIn, unit)}` },
+                { label: 'Baggage volume', value: unit === 'metric' ? `${(aircraft.baggageVolumeCuFt * 0.028316846592).toFixed(2)} m³` : `${aircraft.baggageVolumeCuFt} cu ft` },
               ].map((row) => (
                 <div key={row.label} className="flex flex-col gap-0.5">
                   <span className="text-[8px] text-[hsl(var(--ivory)/0.4)]" style={{ fontFamily: 'var(--font-sans)' }}>{row.label}</span>

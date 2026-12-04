@@ -1,3 +1,4 @@
+import AircraftPhoto from '@/components/AircraftPhoto';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useLoaderData } from 'react-router';
 import { ArrowLeft, CheckCircle, X } from 'lucide-react';
@@ -44,11 +45,7 @@ const COMPARE_ROWS: CompareRow[] = [
   { label: 'Est. Net Annual Cost', getValue: a => a.estimatedNetAnnualCost ? `$${parseFloat(a.estimatedNetAnnualCost).toLocaleString()}` : '—', highlight: true },
 ];
 
-const DEMO_IMAGES = [
-  '/airo-assets/images/pages/home/aircraft-1',
-  '/airo-assets/images/pages/home/aircraft-2',
-  '/airo-assets/images/pages/home/aircraft-3',
-];
+
 
 export default function AircraftComparePage() {
   const { aircraft } = useLoaderData() as { aircraft: Aircraft[] };
@@ -109,17 +106,10 @@ export default function AircraftComparePage() {
                         {aircraft_compare.specificationLabel}
                       </span>
                     </th>
-                    {aircraft.map((a, i) => (
+                    {aircraft.map((a) => (
                       <th key={a.id} className="text-left py-3 px-4 align-bottom border-l border-[hsl(var(--gold)/0.3)]">
                         <div className="relative overflow-hidden aspect-video mb-3 w-full max-w-[200px]" style={{ borderRadius: '2px' }}>
-                          <img
-                            src={DEMO_IMAGES[i % DEMO_IMAGES.length]}
-                            alt={`${a.manufacturer} ${a.model}`}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                            width={200}
-                            height={112}
-                          />
+                          <AircraftPhoto alt="" pendingLabel="Listing photography pending" />
                         </div>
                         <div className="flex items-center gap-1.5 mb-1">
                           {a.altivelorVerified && <CheckCircle className="w-3 h-3 text-[hsl(var(--gold))]" />}

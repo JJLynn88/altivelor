@@ -1,3 +1,4 @@
+import AircraftPhoto from '@/components/AircraftPhoto';
 import { useState, useEffect, useCallback } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useParams, useNavigate } from 'react-router';
@@ -19,7 +20,7 @@ import {
 import AltivelorCabinExperience from '@/components/AltivelorCabinExperience';
 import AircraftGallery from '@/components/AircraftGallery';
 import FloorPlanViewer from '@/components/FloorPlanViewer';
-import { resolveAircraftMediaUrl } from '@/lib/aircraft-media-resolver';
+import { resolveAircraftMediaUrl, resolveFloorPlanUrl } from '@/lib/aircraft-media-resolver';
 import AircraftRangeMap from '@/components/AircraftRangeMap';
 import RangeIntelligencePanel from '@/components/RangeIntelligencePanel';
 import { showroom_detail } from 'virtual:content';
@@ -255,7 +256,7 @@ export default function ShowroomDetailPage() {
                   const extSrc = resolveAircraftMediaUrl(aircraft, 'Exterior');
                   return extSrc ? (
                     <div className="aspect-video bg-[hsl(var(--navy-deep))] border border-[hsl(var(--gold)/0.15)] overflow-hidden" style={{ borderRadius: '2px' }}>
-                      <img
+                      <AircraftPhoto
                         src={extSrc}
                         alt={aircraft.fullName + ' exterior'}
                         className="w-full h-full object-cover"
@@ -384,7 +385,7 @@ export default function ShowroomDetailPage() {
             {(() => {
               const heroSrc = resolveAircraftMediaUrl(aircraft, 'Exterior');
               return heroSrc ? (
-                <img
+                <AircraftPhoto
                   src={heroSrc}
                   alt={`${aircraft.fullName} exterior`}
                   className="w-full h-full object-cover"
@@ -469,45 +470,14 @@ export default function ShowroomDetailPage() {
           {/* 2×2 media preview grid */}
           <div className="max-w-[1440px] mx-auto px-6 lg:px-12 pb-10">
             {(() => {
-              const walkthroughZone = aircraft.mediaZones.find((z) => z.zone === 'Cabin' || z.zone === 'Forward Cabin' || z.zone === 'Main Cabin' || z.zone === 'Aft Cabin');
-              const cockpitZone = aircraft.mediaZones.find((z) => z.zone === 'Flight Deck' || z.zone === 'Cockpit');
-              const passengerZone = aircraft.mediaZones.find((z) => z.zone === 'Passenger Experience' || z.zone === 'Cabin');
-              const floorPlanConfig = aircraft.floorPlanConfigs[0];
-
-              const panels: { label: string; slot: string | null; available: boolean; description: string; onClick: () => void }[] = [
-                {
-                  label: 'Cabin walkthrough',
-                  slot: walkthroughZone?.slot ?? null,
-                  available: walkthroughZone?.available ?? false,
-                  description: walkthroughZone?.description ?? `${aircraft.fullName} cabin interior`,
-                  onClick: () => setActiveTab('walkthrough'),
-                },
-                {
-                  label: 'Flight deck',
-                  slot: cockpitZone?.slot ?? null,
-                  available: cockpitZone?.available ?? false,
-                  description: cockpitZone?.description ?? `${aircraft.fullName} flight deck`,
-                  onClick: () => setActiveTab('walkthrough'),
-                },
-                {
-                  label: 'Passenger experience',
-                  slot: passengerZone?.slot ?? null,
-                  available: passengerZone?.available ?? false,
-                  description: passengerZone?.description ?? `${aircraft.fullName} passenger experience`,
-                  onClick: () => setActiveTab('passenger'),
-                },
-                {
-                  label: 'Cabin configurations',
-                  slot: null,
-                  available: aircraft.floorPlanConfigs.length > 0,
-                  description: floorPlanConfig ? floorPlanConfig.label : `${aircraft.fullName} floor plans`,
-                  onClick: () => setActiveTab('floorplans'),
-                },
+              const panels = [
+                { label: 'Cabin walkthrough', url: resolveAircraftMediaUrl(aircraft, 'Cabin'), onClick: () => setActiveTab('walkthrough') },
+                { label: 'Flight deck', url: resolveAircraftMediaUrl(aircraft, 'Flight Deck'), onClick: () => setActiveTab('walkthrough') },
+                { label: 'Cabin configurations', url: aircraft.floorPlanConfigs.map((config) => resolveFloorPlanUrl(aircraft, config)).find(Boolean), onClick: () => setActiveTab('floorplans') },
               ];
 
-              // D017: only render the grid when at least one panel has approved media.
               // When all panels are unavailable, show a compact manufacturer resource block instead.
-              const anyPanelAvailable = panels.some((p) => p.available && p.slot);
+              const anyPanelAvailable = panels.some((p) => p.url);
 
               if (!anyPanelAvailable) {
                 return <ManufacturerResourceBlock aircraft={aircraft} />;
@@ -523,10 +493,10 @@ export default function ShowroomDetailPage() {
                       style={{ borderRadius: '4px', aspectRatio: '16/9' }}
                       aria-label={`View ${panel.label}`}
                     >
-                      {panel.available && panel.slot ? (
-                        <img
-                          src={`/airo-assets/images/${panel.slot}`}
-                          alt={panel.description}
+                      {panel.url ? (
+                        <AircraftPhoto
+                          src={panel.url}
+                          alt={`${aircraft.fullName} ${panel.label}`}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           loading="lazy"
                           width={700}
@@ -719,53 +689,6 @@ export default function ShowroomDetailPage() {
                 {activeTab === 'passenger' && (
                   <div>
                     <h2 className="text-xl font-normal text-[hsl(var(--navy))] mb-2" style={{ fontFamily: 'var(--font-heading)' }}>Passenger Experience</h2>
-                    <p className="text-xs text-[hsl(var(--navy)/0.5)] mb-6 leading-relaxed" style={{ fontFamily: 'var(--font-sans)' }}>
-                      Passenger imagery is illustrative. Realistic passenger imagery supplements accurate dimensional comparisons — it does not replace them.
-                    </p>
-
-                    {/* Lifestyle photography grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                      <div className="relative overflow-hidden" style={{ borderRadius: '2px', aspectRatio: '4/3' }}>
-                        <img
-                          src="/airo-assets/images/showroom/passenger-lifestyle-1"
-                          alt="Passenger relaxing in private jet cabin"
-                          className="w-full h-full object-cover"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
-                        <p className="absolute bottom-3 left-3 text-white/80 text-[10px]" style={{ fontFamily: 'var(--font-sans)' }}>
-                          Cabin comfort — illustrative
-                        </p>
-                      </div>
-                      <div className="grid grid-rows-2 gap-4">
-                        <div className="relative overflow-hidden" style={{ borderRadius: '2px' }}>
-                          <img
-                            src="/airo-assets/images/showroom/passenger-lifestyle-2"
-                            alt="Passenger dining and working in private jet"
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
-                          <p className="absolute bottom-2 left-2 text-white/80 text-[10px]" style={{ fontFamily: 'var(--font-sans)' }}>
-                            Dining service — illustrative
-                          </p>
-                        </div>
-                        <div className="relative overflow-hidden" style={{ borderRadius: '2px' }}>
-                          <img
-                            src="/airo-assets/images/showroom/passenger-lifestyle-3"
-                            alt="Passengers in private jet stateroom"
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
-                          <p className="absolute bottom-2 left-2 text-white/80 text-[10px]" style={{ fontFamily: 'var(--font-sans)' }}>
-                            Stateroom — illustrative
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Dimensional cross-section — no cartoon figure */}
                     <div className="bg-[hsl(var(--navy))] p-6" style={{ borderRadius: '2px' }}>
                       <p className="text-[10px] tracking-[0.2em] uppercase text-[hsl(var(--gold))] mb-4" style={{ fontFamily: 'var(--font-sans)' }}>
                         Cabin Cross-Section — Dimensional Reference

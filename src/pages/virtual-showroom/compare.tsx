@@ -47,9 +47,12 @@ const COMPARE_ROWS: CompareRow[] = [
 export default function ShowroomComparePage() {
   const [searchParams] = useSearchParams();
   const [personHeightIn, setPersonHeightIn] = useState(DEFAULT_HEIGHT_IN);
+  const [gender, setGender] = useState<'female' | 'male'>('female');
+  const [unit, setUnit] = useState<'imperial' | 'metric'>('imperial');
+  const [posture, setPosture] = useState<'auto' | 'seated'>('auto');
 
   const idsParam = searchParams.get('ids') || '';
-  const ids = idsParam.split(',').filter(Boolean).slice(0, 4);
+  const ids = [...new Set(idsParam.split(',').filter(Boolean))].slice(0, 4);
   const aircraft = ids
     .map((id) => SHOWROOM_AIRCRAFT.find((a) => a.id === id))
     .filter((a): a is (typeof SHOWROOM_AIRCRAFT)[0] => Boolean(a));
@@ -109,6 +112,31 @@ export default function ShowroomComparePage() {
                 = {inchesToFtIn(personHeightIn)}
               </span>
             </div>
+            {aircraft.length > 0 && (
+              <div className="flex flex-wrap gap-4 mt-4 text-xs text-[hsl(var(--ivory))]">
+                <label className="flex items-center gap-2">
+                  Passenger
+                  <select value={gender} onChange={(event) => setGender(event.target.value === 'male' ? 'male' : 'female')} className="bg-[hsl(var(--navy))] p-2">
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                  </select>
+                </label>
+                <label className="flex items-center gap-2">
+                  Posture
+                  <select value={posture} onChange={(event) => setPosture(event.target.value === 'seated' ? 'seated' : 'auto')} className="bg-[hsl(var(--navy))] p-2">
+                    <option value="auto">Stand where possible</option>
+                    <option value="seated">Seated</option>
+                  </select>
+                </label>
+                <label className="flex items-center gap-2">
+                  Units
+                  <select value={unit} onChange={(event) => setUnit(event.target.value === 'metric' ? 'metric' : 'imperial')} className="bg-[hsl(var(--navy))] p-2">
+                    <option value="imperial">Feet and inches</option>
+                    <option value="metric">Centimeters</option>
+                  </select>
+                </label>
+              </div>
+            )}
           </div>
         </section>
 
@@ -130,7 +158,7 @@ export default function ShowroomComparePage() {
         ) : (
           <section className="bg-[hsl(var(--ivory))] py-10 overflow-x-auto">
             <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-              <table className="w-full border-collapse" style={{ minWidth: `${180 + aircraft.length * 240}px` }}>
+              <table className="w-full border-collapse" style={{ minWidth: `${180 + aircraft.length * 240}px`, tableLayout: 'fixed' }}>
                 <thead>
                   <tr>
                     <th className="w-44 text-left py-3 pr-4 align-bottom">
@@ -153,9 +181,9 @@ export default function ShowroomComparePage() {
                         <AircraftCabinCutaway
                           aircraft={a}
                           passengerHeightIn={personHeightIn}
-                          gender="male"
-                          position={personHeightIn <= a.cabinHeightIn && a.cabinHeightIn >= 72 ? 'standing' : 'seated'}
-                          unit="imperial"
+                          gender={gender}
+                          position={posture === 'auto' && personHeightIn <= a.cabinHeightIn && a.cabinHeightIn >= 72 ? 'standing' : 'seated'}
+                          unit={unit}
                           instanceId={`cmp-${a.id}`}
                         />
                         <Link

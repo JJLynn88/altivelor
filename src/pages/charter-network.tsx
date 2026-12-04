@@ -1,3 +1,5 @@
+import AircraftPhoto from '@/components/AircraftPhoto';
+import { resolveAircraftMediaUrl } from '@/lib/aircraft-media-resolver';
 import { useState, useMemo, useCallback, useId } from 'react';
 import { useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
@@ -175,28 +177,15 @@ export default function CharterNetworkPage() {
         <section className="relative bg-[hsl(var(--navy-deep))] pt-16 overflow-hidden">
           {/* Full-bleed aircraft photograph */}
           <div className="relative w-full" style={{ aspectRatio: '16/7', maxHeight: '520px' }}>
-            {/* Selected aircraft exterior if available, else generic charter hero */}
             {(() => {
-              const showroomAircraft = SHOWROOM_AIRCRAFT.find((a) => a.id === profileId);
-              const imgSrc = showroomAircraft
-                ? `/airo-assets/images/${showroomAircraft.heroSlot}`
-                : '/airo-assets/images/charter-network/hero';
+              const aircraft = SHOWROOM_AIRCRAFT.find((entry) => entry.id === profileId);
               return (
-                <img
-                  src={imgSrc}
-                  alt={showroomAircraft ? `${showroomAircraft.fullName} exterior` : 'Private jet aircraft'}
+                <AircraftPhoto
+                  src={aircraft ? resolveAircraftMediaUrl(aircraft, 'Exterior') : null}
+                  alt={aircraft ? `${aircraft.fullName} exterior` : ''}
                   className="w-full h-full object-cover"
-                  loading="eager"
-                  fetchPriority="high"
                   width={1440}
                   height={630}
-                  onError={(e) => {
-                    // Fallback to generic charter hero if aircraft slot missing
-                    const t = e.currentTarget;
-                    if (t.src !== window.location.origin + '/airo-assets/images/charter-network/hero') {
-                      t.src = '/airo-assets/images/charter-network/hero';
-                    }
-                  }}
                 />
               );
             })()}

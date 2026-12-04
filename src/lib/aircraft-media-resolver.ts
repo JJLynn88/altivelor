@@ -1,26 +1,4 @@
-/**
- * Universal Aircraft Media Resolver — Directive 019 / D022 P1
- *
- * Single source of truth for every aircraft image URL on the platform.
- *
- * Enforcement rules (D022 P1):
- * 1. Exact aircraft identity — zone must belong to the aircraft being resolved.
- * 2. Correct media category — zone name must match the requested category.
- * 3. Authentic source documentation — photoClassification must be present.
- * 4. Appropriate usage rights — usagePermission must be 'confirmed'.
- * 5. Availability flag — zone.available must be true.
- * 6. Explicit media type label — resolver returns the asset label alongside the URL
- *    so components can display the correct provenance badge.
- *
- * Legacy slot fallbacks (heroSlot / interiorSlot) are retained ONLY when the slot
- * name contains the aircraft's own ID — preventing cross-aircraft contamination.
- * They are classified as 'unclassified' and must be displayed with a pending badge.
- *
- * A null result MUST render a MediaPending placeholder — never a generic
- * aviation stock photo from a different aircraft.
- */
-
-import type { ShowroomAircraft, MediaZone, PhotoTier } from './showroom-data';
+import type { ShowroomAircraft, MediaZone, FloorPlanConfig } from './showroom-data';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -69,67 +47,39 @@ const CATEGORY_ZONE_NAMES: Record<MediaCategory, string[]> = {
   'Cargo Door':    ['Cargo Door'],
   Galley:          ['Galley'],
   Lavatory:        ['Lavatory'],
-  Seating:         ['Seating', 'Cabin', 'Main Cabin'],
+  Seating:         ['Seating'],
   Baggage:         ['Baggage'],
-  'Forward Cabin': ['Forward Cabin', 'Cabin'],
-  'Aft Cabin':     ['Aft Cabin', 'Cabin'],
-  'Main Cabin':    ['Main Cabin', 'Cabin'],
-  'Private Suite': ['Private Suite', 'Aft Cabin'],
-  Dining:          ['Dining', 'Cabin'],
+  'Forward Cabin': ['Forward Cabin'],
+  'Aft Cabin':     ['Aft Cabin'],
+  'Main Cabin':    ['Main Cabin'],
+  'Private Suite': ['Private Suite'],
+  Dining:          ['Dining'],
   Hero:            ['Exterior'],
   Interior:        ['Cabin', 'Main Cabin', 'Forward Cabin'],
 };
 
-// ─── Internal helpers ─────────────────────────────────────────────────────────
+/** Public aircraft media requires exact identity, provenance and confirmed rights. */
+export function resolveAircraftMediaZone(aircraft: ShowroomAircraft, zone: MediaZone): ResolvedMedia | null {
+  const classification = zone.photoClassification;
+  if (
+    !aircraft.mediaZones.includes(zone) || !zone.available || !zone.slot ||
+    classification?.tier !== 'verified' || classification.usagePermission !== 'confirmed' ||
+    classification.confirmedModel !== aircraft.fullName || !classification.sourceUrl ||
+    !classification.copyrightHolder || !classification.verifiedAt
+  ) return null;
 
-function tierToLabel(tier: PhotoTier): MediaAssetLabel {
-  if (tier === 'verified')  return 'manufacturer-verified';
-  if (tier === 'reference') return 'manufacturer-reference';
-  return 'generic-stock';
-}
-
-function provenanceNoteFor(label: MediaAssetLabel, source?: string): string {
-  switch (label) {
-    case 'manufacturer-verified':  return `Manufacturer-authorized photography${source ? ` — ${source}` : ''}`;
-    case 'manufacturer-reference': return `Model-specific reference image${source ? ` — ${source}` : ''} — usage rights pending`;
-    case 'ai-generated':           return 'AI-generated illustration — not an authentic photograph';
-    case 'generic-stock':          return `Generic aviation stock photography${source ? ` — ${source}` : ''} — not model-specific`;
-    case 'unclassified':           return 'Provenance unverified — pending classification';
-  }
-}
-
-/**
- * Validate a zone against D022 P1 enforcement rules.
- * Returns a ResolvedMedia when the zone passes all checks, or null.
- *
- * Enforcement:
- * - zone.available must be true
- * - zone.slot must be present
- * - photoClassification must be present
- * - usagePermission must be 'confirmed'
- */
-function validateZone(zone: MediaZone): ResolvedMedia | null {
-  if (!zone.available || !zone.slot) return null;
-
-  const pc = zone.photoClassification;
-  if (!pc) {
-    // No classification — cannot confirm identity or rights. Reject.
-    return null;
-  }
-  if (pc.usagePermission !== 'confirmed') {
-    // Usage rights not confirmed — do not serve to customer-facing surfaces.
-    return null;
-  }
-
-  const label = tierToLabel(pc.tier);
   return {
     url: `/airo-assets/images/${zone.slot}`,
-    label,
-    provenanceNote: provenanceNoteFor(label, pc.source),
+    label: 'manufacturer-verified',
+    provenanceNote: classification.source,
   };
 }
 
-// ─── Core resolver ────────────────────────────────────────────────────────────
+export function resolveFloorPlanUrl(aircraft: ShowroomAircraft, config: FloorPlanConfig): string | null {
+  if (!config.available || !aircraft.floorPlanConfigs.includes(config)) return null;
+  const zone = aircraft.mediaZones.find((item) => item.zone === 'Floor Plan' && item.slot === config.slot);
+  return zone ? resolveAircraftMediaZone(aircraft, zone)?.url ?? null : null;
+}
 
 /**
  * Resolve a verified, available media slot URL for the given aircraft and
@@ -147,28 +97,11 @@ export function resolveAircraftMedia(
   const zoneNames = CATEGORY_ZONE_NAMES[category] ?? [category];
 
   for (const name of zoneNames) {
-    const zone = aircraft.mediaZones.find((z: MediaZone) => z.zone === name);
-    if (!zone) continue;
-    const resolved = validateZone(zone);
-    if (resolved) return resolved;
-  }
-
-  // Legacy slot fallback — only for Hero and Interior, only when the slot name
-  // contains the aircraft's own ID (prevents cross-aircraft contamination).
-  // Classified as 'unclassified' — must display a pending badge.
-  if (category === 'Hero' && aircraft.heroSlot?.includes(aircraft.id)) {
-    return {
-      url: `/airo-assets/images/${aircraft.heroSlot}`,
-      label: 'unclassified',
-      provenanceNote: provenanceNoteFor('unclassified'),
-    };
-  }
-  if (category === 'Interior' && aircraft.interiorSlot?.includes(aircraft.id)) {
-    return {
-      url: `/airo-assets/images/${aircraft.interiorSlot}`,
-      label: 'unclassified',
-      provenanceNote: provenanceNoteFor('unclassified'),
-    };
+    for (const zone of aircraft.mediaZones) {
+      if (zone.zone !== name) continue;
+      const resolved = resolveAircraftMediaZone(aircraft, zone);
+      if (resolved) return resolved;
+    }
   }
 
   return null;
@@ -183,59 +116,4 @@ export function resolveAircraftMediaUrl(
   category: MediaCategory,
 ): string | null {
   return resolveAircraftMedia(aircraft, category)?.url ?? null;
-}
-
-/**
- * Resolve the cabin passenger experience image for a specific gender/position.
- * Uses the aircraft-specific unified scene (passenger already inside the correct
- * cabin) when available. Returns null when not yet generated — callers MUST
- * render a placeholder.
- *
- * Passenger scenes are AI-generated illustrations and are labeled accordingly.
- */
-export function resolvePassengerScene(
-  aircraft: ShowroomAircraft,
-  gender: 'female' | 'male',
-  position: 'seated' | 'standing',
-): string | null {
-  const ps = aircraft.cabinPassengerSlots;
-  if (!ps) return null;
-
-  let slot: string | null | undefined;
-  if (gender === 'female' && position === 'seated')   slot = ps.femaleSeated;
-  if (gender === 'male'   && position === 'seated')   slot = ps.maleSeated;
-  if (gender === 'female' && position === 'standing') slot = ps.femaleStanding;
-  if (gender === 'male'   && position === 'standing') slot = ps.maleStanding;
-
-  return slot ? `/airo-assets/images/${slot}` : null;
-}
-
-/**
- * Resolve the cabin environment background (empty cabin, no passenger).
- * Used as the cross-section diagram background and as a fallback when no
- * unified passenger scene is available.
- */
-export function resolveCabinEnv(aircraft: ShowroomAircraft): string | null {
-  if (aircraft.cabinEnvSlot) {
-    return `/airo-assets/images/${aircraft.cabinEnvSlot}`;
-  }
-  return resolveAircraftMediaUrl(aircraft, 'Cabin');
-}
-
-/**
- * Check whether a media zone has a verified, available image that passes
- * D022 P1 enforcement (classification present + usage confirmed).
- */
-export function isZoneAvailable(zone: MediaZone | undefined): zone is MediaZone & { slot: string } {
-  if (!zone || !zone.available || !zone.slot) return false;
-  const pc = zone.photoClassification;
-  if (!pc) return false;
-  return pc.usagePermission === 'confirmed';
-}
-
-/**
- * Find a zone by name from an aircraft's mediaZones array.
- */
-export function findZone(aircraft: ShowroomAircraft, zoneName: string): MediaZone | undefined {
-  return aircraft.mediaZones.find((z: MediaZone) => z.zone === zoneName);
 }
