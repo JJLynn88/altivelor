@@ -10,6 +10,7 @@ import {
   AIRCRAFT_PROFILES,
   fmtUsd,
   fmtPct,
+  OWNERSHIP_VALUE_STATUS,
 } from '../ownership-model';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -77,6 +78,20 @@ describe('defaultInputsForProfile', () => {
 });
 
 // ─── calculateOwnership — acquisition costs ───────────────────────────────────
+
+describe('ownership value provenance', () => {
+  it('keeps verified, user, estimate, and profile values distinct', () => {
+    expect(OWNERSHIP_VALUE_STATUS.verified).toBe('Verified quotation');
+    expect(OWNERSHIP_VALUE_STATUS.user).toBe('Customer-entered assumption');
+    expect(OWNERSHIP_VALUE_STATUS.estimate).toBe('Illustrative estimate');
+    expect(OWNERSHIP_VALUE_STATUS.profile).toBe('Profile default — not manufacturer-verified');
+  });
+
+  it('does not label profile defaults or estimates as verified', () => {
+    expect(OWNERSHIP_VALUE_STATUS.profile).not.toContain('Verified');
+    expect(OWNERSHIP_VALUE_STATUS.estimate).not.toContain('Verified');
+  });
+});
 
 describe('calculateOwnership — acquisition costs', () => {
   it('total acquisition cost includes purchase price, commission, taxes, and fees', () => {

@@ -5,6 +5,15 @@
  * or investment returns.
  */
 
+export const OWNERSHIP_VALUE_STATUS = {
+  verified: 'Verified quotation',
+  user: 'Customer-entered assumption',
+  estimate: 'Illustrative estimate',
+  profile: 'Profile default — not manufacturer-verified',
+} as const;
+
+export type OwnershipValueStatus = keyof typeof OWNERSHIP_VALUE_STATUS;
+
 // ─── Aircraft type profiles ───────────────────────────────────────────────────
 
 export type AircraftCategory =

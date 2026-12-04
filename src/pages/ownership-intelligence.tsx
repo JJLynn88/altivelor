@@ -14,6 +14,7 @@ import {
   defaultInputsForProfile,
   calculateOwnership,
   fmtUsd,
+  OWNERSHIP_VALUE_STATUS,
   type OwnershipInputs,
 } from '@/lib/ownership-model';
 import InputField from '@/components/ownership/InputField';
@@ -138,6 +139,13 @@ export default function OwnershipIntelligencePage() {
             <div className="mt-4 flex items-center gap-2 text-[10px] text-[hsl(var(--ivory)/0.4)]" style={{ fontFamily: 'var(--font-sans)' }}>
               <Info className="w-3.5 h-3.5 flex-shrink-0" />
               {ownership_intelligence.advisoryDisclaimer}
+            </div>
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" aria-label="Ownership report value status">
+              {(['verified', 'user', 'estimate', 'profile'] as const).map((status) => (
+                <div key={status} className="border border-[hsl(var(--gold)/0.18)] px-3 py-2 text-[9px] text-[hsl(var(--ivory)/0.55)]" style={{ borderRadius: '2px', fontFamily: 'var(--font-sans)' }}>
+                  {OWNERSHIP_VALUE_STATUS[status]}
+                </div>
+              ))}
             </div>
           </div>
         </section>
