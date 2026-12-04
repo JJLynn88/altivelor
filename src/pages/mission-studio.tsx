@@ -573,7 +573,7 @@ export default function MissionStudioPage() {
         {/* ── Acquisition Journey Progress ───────────────────────────── */}
         <section style={{ background: 'hsl(var(--navy-deep))', borderBottom: '1px solid hsl(var(--gold)/0.12)' }}>
           <div className="max-w-[1440px] mx-auto px-6 lg:px-12 py-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-0">
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-1 items-center">
               {([ 
                 { n: 1, label: 'Travel Profile',      active: true  },
                 { n: 2, label: 'Aircraft Selection',  active: false },
@@ -598,8 +598,7 @@ export default function MissionStudioPage() {
                     </span>
                   </div>
                   {i < 4 && (
-                    <div className="hidden sm:block mx-3 h-px w-8 lg:w-12 shrink-0"
-                      style={{ background: 'hsl(var(--gold)/0.2)' }} />
+                    <div className="hidden" aria-hidden="true" />
                   )}
                 </div>
               ))}

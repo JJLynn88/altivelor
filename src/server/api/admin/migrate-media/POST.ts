@@ -45,6 +45,30 @@ export default async function handler(_req: Request, res: Response): Promise<voi
       )
     `);
 
+    const upgrades = [
+      "ALTER TABLE `media_assets` ADD COLUMN `airframe_id` bigint NULL",
+      "ALTER TABLE `media_assets` ADD COLUMN `publication_rights_status` enum('unknown','review-required','approved','restricted','expired','revoked') NOT NULL DEFAULT 'unknown'",
+      "ALTER TABLE `media_assets` ADD COLUMN `publication_scope` varchar(120) NULL",
+      "ALTER TABLE `media_assets` ADD COLUMN `rights_valid_until` timestamp NULL",
+      "ALTER TABLE `media_assets` ADD COLUMN `attribution_required` boolean NOT NULL DEFAULT false",
+      "ALTER TABLE `media_assets` ADD COLUMN `rights_evidence_reference` varchar(500) NULL",
+      "ALTER TABLE `media_assets` ADD COLUMN `rights_verification_id` bigint NULL",
+    ];
+
+    for (const upgrade of upgrades) {
+      try {
+        await db.execute(sql.raw(upgrade));
+      } catch (error) {
+        const findMysqlError = (value: unknown): { errno?: unknown; code?: unknown } | null => {
+          if (typeof value !== 'object' || value === null) return null;
+          const record = value as { errno?: unknown; code?: unknown; cause?: unknown };
+          if (record.errno === 1060 || record.code === 'ER_DUP_FIELDNAME') return record;
+          return findMysqlError(record.cause);
+        };
+        if (!findMysqlError(error)) throw error;
+      }
+    }
+
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS \`media_approval_history\` (
         \`id\`           bigint       NOT NULL AUTO_INCREMENT,

@@ -561,15 +561,8 @@ export default function HomePage() {
         </section>
 
         {/* PRIVATE OFFICE CTA */}
-        <section className="relative py-32 lg:py-40 overflow-hidden">
-          <img
-            src="/airo-assets/images/pages/home/private-office"
-            alt="Private jet cabin interior"
-            className="absolute inset-0 w-full h-full object-cover"
-            loading="lazy"
-            width={1920}
-            height={1080}
-          />
+        <section className="relative py-32 lg:py-40 overflow-hidden bg-[hsl(var(--navy-deep))]">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_50%,hsl(var(--gold)/0.12),transparent_42%)] pointer-events-none" />
           <div className="absolute inset-0 bg-gradient-to-r from-[hsl(var(--navy)/0.92)] via-[hsl(var(--navy)/0.75)] to-[hsl(var(--navy)/0.4)] pointer-events-none" />
 
           <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-12">
