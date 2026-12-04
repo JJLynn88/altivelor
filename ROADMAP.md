@@ -97,8 +97,8 @@ and tests before changing behavior.
 
 ## Separate follow-ups
 
-- Address the oversized browser bundle and deprecated Vitest `poolOptions`
-  configuration without weakening checks or changing the site architecture.
+- Address the oversized browser bundle. The deprecated Vitest `poolOptions`
+  configuration was migrated to Vitest 4 top-level worker settings.
 - Review external GoDaddy-hosted media and consent resources before any public
   release.
 - Populate a development aircraft inventory only from explicitly authorized,

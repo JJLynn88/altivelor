@@ -151,8 +151,12 @@ Copilot owns the persistent registry, approval workflow, listing identity, and
 storage. Its public read interface should supply approved assets keyed by
 aircraft model or listing ID and exact media category, with source, rights, and
 verification metadata. The resolver is the customer-side integration point.
-The legacy Airo slot adapter remains the delivery mechanism for approved catalog
-records until the registry integration is available.
+The legacy Airo slot adapter remains the static-shop delivery mechanism for
+records that already pass the customer resolver. A separate database-backed
+public projection is available at `/api/media/catalog/:aircraftId`; it requires
+exact model/category identity and approved, attributed, in-scope, unexpired
+publication rights before returning an approved storage path. It does not fall
+back across aircraft or categories and does not replace static showroom records.
 
 ## Flagship cabin rendering
 

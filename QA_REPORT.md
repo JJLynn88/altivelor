@@ -128,6 +128,28 @@
 - No production deployment, DNS change, paid service, or external database was
   used.
 
+## Directive 028 — database media adapter resume
+
+- Added a public, non-admin `/api/media/catalog/:aircraftId` projection that
+  requires exact aircraft ID and confirmed model, exact category, approved workflow
+  status, approved publication rights, showroom/public scope, territory coverage,
+  a current rights window, source URL, copyright holder, and an approved storage
+  path. It returns no asset for missing or invalid metadata and never uses a
+  staging/private path or a different aircraft as fallback.
+- Added 10 focused Vitest cases for exact identity/category and rejection of
+  wrong model, unverified model, pending/restricted rights, expired rights,
+  wrong scope/territory, missing provenance, and cross-aircraft fallback.
+- Updated Vitest worker configuration from the removed `poolOptions` shape to
+  Vitest 4 top-level `pool`, `minWorkers`, `maxWorkers`, and `isolate` settings.
+- Validation on 2026-12-04: lint passed; 343 tests across 20 files passed;
+  type-check passed; browser and SSR production builds passed; the disposable
+  MySQL aviation importer integration passed. The build retains the existing
+  oversized client-chunk advisory and Zod Rollup comment advisories.
+- Desktop/tablet/mobile screenshots for this new API projection are not yet
+  added because it does not add public media to the static showroom: its public
+  result remains empty without approved database records, and no approved OEM
+  media or screenshot evidence was fabricated.
+
 ## Outstanding items
 
 - The local transactional aircraft table has no listings. The public listing

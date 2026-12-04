@@ -45,6 +45,7 @@ import market_intelligence__reference_data__get from "./api/market-intelligence/
 import market_intelligence__subscription__post from "./api/market-intelligence/subscription/POST";
 import market_intelligence__value_estimate__post from "./api/market-intelligence/value-estimate/POST";
 import mission__match__post from "./api/mission/match/POST";
+import media_catalog__aircraftId__get from "./api/media/catalog/[aircraftId]/GET";
 import private_office__consultation__post from "./api/private-office/consultation/POST";
 import private_office__provider_application__post from "./api/private-office/provider-application/POST";
 import private_office__quote__post from "./api/private-office/quote/POST";
@@ -343,6 +344,7 @@ app.get("/api/market-intelligence/reference-data", market_intelligence__referenc
 app.post("/api/market-intelligence/subscription", market_intelligence__subscription__post);
 app.post("/api/market-intelligence/value-estimate", market_intelligence__value_estimate__post);
 app.post("/api/mission/match", mission__match__post);
+app.get("/api/media/catalog/:aircraftId", media_catalog__aircraftId__get);
 app.post("/api/private-office/consultation", private_office__consultation__post);
 app.post("/api/private-office/provider-application", private_office__provider_application__post);
 app.post("/api/private-office/quote", private_office__quote__post);
