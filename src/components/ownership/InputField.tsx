@@ -1,4 +1,4 @@
-import { type ChangeEvent } from 'react';
+import { useId, type ChangeEvent } from 'react';
 
 interface Props {
   label: string;
@@ -25,6 +25,7 @@ export default function InputField({
   note,
   compact = false,
 }: Props) {
+  const fieldId = useId();
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const v = parseFloat(e.target.value);
     if (!isNaN(v)) onChange(v);
@@ -32,7 +33,7 @@ export default function InputField({
 
   return (
     <div className={compact ? 'mb-2' : 'mb-3'}>
-      <label className="block text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
+      <label htmlFor={fieldId} className="block text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
         {label}
       </label>
       <div className="flex items-center border border-[hsl(var(--gold)/0.4)] bg-white focus-within:border-[hsl(var(--navy))] transition-colors" style={{ borderRadius: '1px' }}>
@@ -42,13 +43,14 @@ export default function InputField({
           </span>
         )}
         <input
+          id={fieldId}
           type="number"
           value={value}
           onChange={handleChange}
           step={step}
           min={min}
           max={max}
-          className="flex-1 px-2 py-1.5 text-xs text-[hsl(var(--navy))] bg-transparent focus:outline-none tabular-nums"
+          className="min-w-0 flex-1 px-2 py-1.5 text-xs text-[hsl(var(--navy))] bg-transparent focus:outline-none tabular-nums"
           style={{ fontFamily: 'var(--font-sans)' }}
         />
         {suffix && (

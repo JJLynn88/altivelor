@@ -163,6 +163,7 @@ export default function OwnershipIntelligencePage() {
                     Aircraft
                   </p>
                   <select
+                    aria-label="Aircraft profile"
                     value={selectedProfileId}
                     onChange={(e) => handleProfileChange(e.target.value)}
                     className="w-full bg-white/10 border border-[hsl(var(--gold)/0.4)] text-[hsl(var(--ivory))] px-3 py-2 text-sm focus:outline-none focus:border-[hsl(var(--gold))]"
@@ -339,7 +340,7 @@ export default function OwnershipIntelligencePage() {
               {/* ── RIGHT: Results ── */}
               <div>
                 {/* Results tab nav */}
-                <div className="flex gap-0 border-b border-[hsl(var(--gold)/0.4)] mb-6 overflow-x-auto">
+                <div className="flex min-w-0 max-w-full gap-0 border-b border-[hsl(var(--gold)/0.4)] mb-6 overflow-x-auto">
                   {(['summary', 'acquisition', 'annual', 'projection', 'comparison'] as const).map((tab) => (
                     <button
                       key={tab}

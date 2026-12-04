@@ -411,6 +411,7 @@ export default function ExchangeSellerPage() {
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         multiple
+                        aria-label="Select aircraft photos"
                         className="hidden"
                         onChange={handlePhotoSelect}
                       />

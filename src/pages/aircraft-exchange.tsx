@@ -85,6 +85,7 @@ export default function AircraftExchangePage() {
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
+                aria-label={aircraft_exchange.searchPlaceholder}
                 placeholder={aircraft_exchange.searchPlaceholder}
                 className="flex-1 px-4 py-3 text-sm bg-white/10 border border-[hsl(var(--gold)/0.3)] text-[hsl(var(--ivory))] placeholder-[hsl(var(--ivory)/0.4)] focus:outline-none focus:border-[hsl(var(--gold))]"
                 style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px 0 0 1px' }}

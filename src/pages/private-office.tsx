@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -102,12 +102,14 @@ function FieldInput({
   label: string; value: string; onChange: (v: string) => void;
   type?: string; placeholder?: string; required?: boolean; className?: string;
 }) {
+  const fieldId = useId();
   return (
     <div className={className}>
-      <label className="block text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.5)] mb-1.5" style={{ fontFamily: 'var(--font-sans)' }}>
+      <label htmlFor={fieldId} className="block text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.5)] mb-1.5" style={{ fontFamily: 'var(--font-sans)' }}>
         {label}{required && <span className="text-[hsl(var(--gold)/0.7)] ml-0.5">*</span>}
       </label>
       <input
+        id={fieldId}
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -126,12 +128,14 @@ function FieldTextarea({
   label: string; value: string; onChange: (v: string) => void;
   placeholder?: string; rows?: number; className?: string;
 }) {
+  const fieldId = useId();
   return (
     <div className={className}>
-      <label className="block text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.5)] mb-1.5" style={{ fontFamily: 'var(--font-sans)' }}>
+      <label htmlFor={fieldId} className="block text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.5)] mb-1.5" style={{ fontFamily: 'var(--font-sans)' }}>
         {label}
       </label>
       <textarea
+        id={fieldId}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

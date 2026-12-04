@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 interface BaseProps {
   label: string;
   required?: boolean;
@@ -43,11 +45,13 @@ const fieldBase =
 
 export default function ExchangeFormField(props: Props) {
   const { label, required, note, error, className = '' } = props;
+  const fieldId = useId();
 
   return (
     <div className={className}>
       {props.type !== 'checkbox' && (
         <label
+          htmlFor={fieldId}
           className="block text-[10px] tracking-[0.12em] uppercase text-[hsl(var(--navy)/0.5)] mb-1.5"
           style={{ fontFamily: 'var(--font-sans)' }}
         >
@@ -64,6 +68,7 @@ export default function ExchangeFormField(props: Props) {
             </span>
           )}
           <input
+            id={fieldId}
             type={props.type ?? 'text'}
             required={required}
             value={(props as InputProps).value}
@@ -82,6 +87,7 @@ export default function ExchangeFormField(props: Props) {
 
       {props.type === 'textarea' && (
         <textarea
+          id={fieldId}
           required={required}
           value={(props as TextareaProps).value}
           onChange={(e) => (props as TextareaProps).onChange(e.target.value)}
@@ -94,6 +100,7 @@ export default function ExchangeFormField(props: Props) {
 
       {props.type === 'select' && (
         <select
+          id={fieldId}
           required={required}
           value={(props as SelectProps).value}
           onChange={(e) => (props as SelectProps).onChange(e.target.value)}

@@ -1,11 +1,12 @@
-# CTO Progress - Directive 029
+# CTO Progress - Directive 031
 
 ## Resume point
 
 - Branch: `integration/directive-029`
-- Base: `e9e450c` (`Add rights-gated aviation media catalog`)
-- Open PRs: #1, #2, #8
-- Open issues: #3, #4, #5, #6
+- Head before this QA update: `a6b2bca` (`Clarify Ownership Intelligence value provenance`)
+- Open PRs: #1, #2, #8, #9; PR #9 targets `main` and currently has no reported checks.
+- Open issues: #3, #4, #5, #6. Issue #7 is closed.
+- The database and showroom branches are already integrated in this branch's ancestry. No separate Directive 031 document was found during this resume.
 - No public deployment, DNS change, spending, credential exposure, or regulated financial activation authorized.
 
 ## Completed
@@ -21,6 +22,11 @@
 - 2026-12-04: Post-split validation passed lint, 343 tests, type-check, and all 15 desktop/tablet/mobile captures.
 - 2026-12-04: Mission and city edge suites passed 62 tests across 2 files.
 - 2026-12-04: Ownership model provenance labels were added and 171 ownership fixtures passed across 4 suites.
+- 2026-12-04: Captured 81 pre-fix route/viewport screenshots. The browser audit found two mobile horizontal-overflow cases and 18 route/viewport form-label findings; no broken images, broken links, non-200 page responses, or page exceptions.
+- 2026-12-04: Fixed mobile overflow on Ownership Intelligence and Charter Network; associated shared and page-specific form controls with accessible labels.
+- 2026-12-04: Updated the Playwright capture harness to scroll through lazy content without smooth-scroll delays, stabilize unauthenticated auth routes, and support targeted routes and output directories.
+- 2026-12-04: Captured the post-fix site across 84 desktop/tablet/mobile route views. All 84 passed HTTP, overflow, broken-image, broken-link, form-label, and page-exception checks. The summary still records expected console noise from unavailable auth services and deliberately nonexistent QA routes.
+- 2026-12-04: Final lint, type-check, 351 tests, client build, and SSR build passed. Build retains dependency annotation and existing route-chunk warnings.
 
 ## Rolling backlog
 
@@ -30,7 +36,7 @@
 | 2 | Verify branch ancestry and conflicts | completed | Both database branches are ancestors of the showroom branch |
 | 3 | Capture PR and issue review state | completed | PR #1/#2/#8 and issues #3–#6 reviewed |
 | 4 | Install Playwright/Chromium development tooling | completed | Playwright 1.65.2 and Chromium 159 installed; 0 npm vulnerabilities |
-| 5 | Capture desktop/tablet/mobile QA screenshots | completed | 15 public-page captures at desktop, tablet, and mobile; private repository confirmed |
+| 5 | Capture desktop/tablet/mobile QA screenshots | completed | 81 pre-fix and 84 post-fix route/viewport captures in `qa/screenshots/directive-031/{before,after}` |
 | 6 | Improve cabin passenger proportions and lighting | pending | Current geometry remains explicitly illustrative |
 | 7 | Improve aircraft-specific cabin seating/materials | pending | Requires approved geometry or clearly labeled illustration |
 | 8 | Audit cabin dimensions against public catalog | pending | Existing cabin spec tests provide a baseline |
@@ -44,22 +50,22 @@
 | 16 | Complete private transaction rooms | pending | Keep financial/escrow actions inactive |
 | 17 | Resolve oversized client bundle | completed | Main client chunk reduced from 1.46 MB to 474.65 kB |
 | 18 | Resolve Zod Rollup annotation warnings | pending | Warnings originate in Zod 4 dependency comments; no application behavior issue confirmed |
-| 19 | Improve accessibility and keyboard states | pending | Run browser accessibility checks |
-| 20 | Improve responsive layout coverage | pending | Desktop/tablet/mobile checks required |
+| 19 | Improve accessibility and keyboard states | in progress | Form labels and searchable/upload/calendar controls are now accessible; deeper keyboard and screen-reader review remains |
+| 20 | Improve responsive layout coverage | completed | All 84 post-fix viewport captures passed the horizontal-overflow check |
 | 21 | Review security headers and public projections | pending | Preserve private listing boundaries |
 | 22 | Resolve remaining TypeScript editor diagnostics | pending | Workspace diagnostics currently clean |
 | 23 | Expand comprehensive regression coverage | pending | 343 tests currently pass |
 | 24 | Run migration and fresh-MySQL regressions | pending | Local integration passed previously |
-| 25 | Prepare reviewed integration pull request | pending | Requires passing checks and CTO evidence |
+| 25 | Prepare reviewed integration pull request | in progress | PR #9 is open; this update is intended for that branch. Hosted checks have not yet reported |
 | 26 | Obtain and document approved OEM media permissions | blocked | No verified media permissions available |
 | 27 | Import 150+ aircraft records from approved sources | blocked | No source documents or accountable verifiers staged |
-| 28 | Resolve Issue #7 with hosted CI evidence | pending | Implementation exists; hosted PR status remains open |
-| 29 | Resolve Issue #6 with browser evidence | blocked | Approved registry records and screenshots required |
+| 28 | Resolve Issue #7 with hosted CI evidence | completed | Issue #7 is closed; PR #9 currently reports no checks |
+| 29 | Resolve Issue #6 with browser evidence | blocked | No approved registry records or media permissions; QA screenshots only confirm the current pending-media state |
 | 30 | Close CTO release gate with evidenced scores | blocked | No unsupported 98+ claim will be made |
 
 ## Exact next assignment
 
-Expand the Playwright route audit to every public and protected-page route, report broken links/forms/images and capture desktop/tablet/mobile evidence; do not submit live customer data.
+Review the hosted checks after updating PR #9, then continue the accessibility/keyboard audit and outstanding product backlog. Do not claim the 98/100 release gate: approved OEM media and accountable technical-source verification remain blockers. Do not submit live customer data.
 
 ## Test and validation record
 
@@ -68,3 +74,4 @@ Expand the Playwright route audit to every public and protected-page route, repo
 - 2026-12-04: TypeScript passed.
 - 2026-12-04: browser and SSR builds passed.
 - 2026-12-04: disposable-MySQL importer integration passed.
+- 2026-12-04: Final `npm run lint`, `npm run type-check`, `npm test -- --run` (351 tests), and `npm run build` passed.

@@ -215,7 +215,7 @@ export default function CharterNetworkPage() {
         {/* Tab nav */}
         <div className="bg-[hsl(var(--navy)/0.97)] border-b border-[hsl(var(--gold)/0.2)] sticky top-0 z-20">
           <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-            <div className="flex gap-0">
+            <div className="flex min-w-0 max-w-full gap-0 overflow-x-auto">
               {([
                 { id: 'calculator', label: 'Revenue Calculator' },
                 { id: 'calendar', label: 'Availability Calendar' },
@@ -255,13 +255,14 @@ export default function CharterNetworkPage() {
                   <div className="grid grid-cols-1 xl:grid-cols-[360px_1fr] gap-6">
 
                     {/* Inputs */}
-                    <div>
+                    <div className="min-w-0">
                       {/* Aircraft selector */}
                       <div className="bg-[hsl(var(--navy))] p-4 mb-4" style={{ borderRadius: '2px' }}>
                         <p className="text-[9px] tracking-[0.2em] uppercase text-[hsl(var(--gold))] mb-2" style={{ fontFamily: 'var(--font-sans)' }}>
                           Aircraft category
                         </p>
                         <select
+                          aria-label="Aircraft category"
                           value={profileId}
                           onChange={(e) => handleProfileChange(e.target.value)}
                           className="w-full bg-white/10 border border-[hsl(var(--gold)/0.4)] text-[hsl(var(--ivory))] px-3 py-2 text-sm focus:outline-none focus:border-[hsl(var(--gold))]"
@@ -350,7 +351,7 @@ export default function CharterNetworkPage() {
                     </div>
 
                     {/* Results */}
-                    <div>
+                    <div className="min-w-0">
                       {/* KPI strip */}
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
                         {[
@@ -451,7 +452,7 @@ export default function CharterNetworkPage() {
                         <p className="text-[9px] tracking-[0.2em] uppercase text-[hsl(var(--navy)/0.4)] mb-4" style={{ fontFamily: 'var(--font-sans)' }}>
                           5-year charter contribution projection
                         </p>
-                        <div className="overflow-x-auto">
+                        <div className="w-full min-w-0 max-w-full overflow-x-auto">
                           <table className="w-full border-collapse" style={{ minWidth: '480px' }}>
                             <thead>
                               <tr className="bg-[hsl(var(--navy))]">
@@ -565,10 +566,11 @@ export default function CharterNetworkPage() {
                             step={25}
                           />
                           <div>
-                            <label className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
+                            <label htmlFor="charter-calendar-minimum-notice" className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
                               Min. booking notice
                             </label>
                             <select
+                              id="charter-calendar-minimum-notice"
                               className="w-full border border-[hsl(var(--gold)/0.4)] bg-white px-2 py-1.5 text-xs text-[hsl(var(--navy))] focus:outline-none"
                               style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                             >
@@ -579,10 +581,11 @@ export default function CharterNetworkPage() {
                             </select>
                           </div>
                           <div>
-                            <label className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
+                            <label htmlFor="charter-calendar-restrictions" className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
                               Operating restrictions
                             </label>
                             <textarea
+                              id="charter-calendar-restrictions"
                               rows={3}
                               placeholder="e.g. No international operations, no pet transport, no smoking"
                               className="w-full border border-[hsl(var(--gold)/0.4)] bg-white px-2 py-1.5 text-xs text-[hsl(var(--navy))] focus:outline-none placeholder:text-[hsl(var(--navy)/0.3)] resize-none"
@@ -650,10 +653,11 @@ export default function CharterNetworkPage() {
                               { label: 'Phone', key: 'phone', required: false, placeholder: '+1 (615) 555-0100', type: 'tel' },
                             ].map((f) => (
                               <div key={f.key} className={f.key === 'email' ? 'col-span-2' : ''}>
-                                <label className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
+                                <label htmlFor={`charter-proposal-${f.key}`} className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
                                   {f.label}{f.required && <span className="text-[hsl(var(--destructive))] ml-0.5">*</span>}
                                 </label>
                                 <input
+                                  id={`charter-proposal-${f.key}`}
                                   type={f.type ?? 'text'}
                                   required={f.required}
                                   placeholder={f.placeholder}
@@ -678,10 +682,11 @@ export default function CharterNetworkPage() {
                               { label: 'Home airport name', key: 'homeAirportName', required: false, placeholder: 'Nashville International' },
                             ].map((f) => (
                               <div key={f.key} className={f.key === 'homeAirportName' ? 'col-span-2' : ''}>
-                                <label className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
+                                <label htmlFor={`charter-proposal-${f.key}`} className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
                                   {f.label}{f.required && <span className="text-[hsl(var(--destructive))] ml-0.5">*</span>}
                                 </label>
                                 <input
+                                  id={`charter-proposal-${f.key}`}
                                   type={f.type ?? 'text'}
                                   required={f.required}
                                   placeholder={f.placeholder}
@@ -699,10 +704,11 @@ export default function CharterNetworkPage() {
                           </p>
                           <div className="grid grid-cols-2 gap-4 mb-6">
                             <div>
-                              <label className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
+                              <label htmlFor="charter-proposal-annual-personal-hours" className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
                                 Annual personal hours
                               </label>
                               <input
+                                id="charter-proposal-annual-personal-hours"
                                 type="number"
                                 value={proposalForm.annualPersonalHours}
                                 onChange={(e) => setProposalForm((prev) => ({ ...prev, annualPersonalHours: e.target.value }))}
@@ -711,10 +717,11 @@ export default function CharterNetworkPage() {
                               />
                             </div>
                             <div>
-                              <label className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
+                              <label htmlFor="charter-proposal-target-charter-hours" className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
                                 Target charter hours/yr
                               </label>
                               <input
+                                id="charter-proposal-target-charter-hours"
                                 type="number"
                                 value={proposalForm.targetCharterHoursPerYear}
                                 onChange={(e) => setProposalForm((prev) => ({ ...prev, targetCharterHoursPerYear: e.target.value }))}
@@ -723,10 +730,11 @@ export default function CharterNetworkPage() {
                               />
                             </div>
                             <div className="col-span-2">
-                              <label className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
+                              <label htmlFor="charter-proposal-additional-notes" className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
                                 Additional notes
                               </label>
                               <textarea
+                                id="charter-proposal-additional-notes"
                                 rows={4}
                                 value={proposalForm.additionalNotes}
                                 onChange={(e) => setProposalForm((prev) => ({ ...prev, additionalNotes: e.target.value }))}

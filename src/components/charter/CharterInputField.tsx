@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 interface Props {
   label: string;
   value: number;
@@ -23,6 +25,7 @@ export default function CharterInputField({
   note,
   compact,
 }: Props) {
+  const fieldId = useId();
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = parseFloat(e.target.value);
     if (!isNaN(v)) onChange(v);
@@ -30,7 +33,7 @@ export default function CharterInputField({
 
   return (
     <div className={compact ? '' : 'mb-3'}>
-      <label className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
+      <label htmlFor={fieldId} className="block text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
         {label}
       </label>
       <div className="flex items-center border border-[hsl(var(--gold)/0.4)] bg-white focus-within:border-[hsl(var(--navy))] transition-colors" style={{ borderRadius: '1px' }}>
@@ -40,6 +43,7 @@ export default function CharterInputField({
           </span>
         )}
         <input
+          id={fieldId}
           type="number"
           value={value}
           onChange={handleChange}
