@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - fix/local-mysql-migrations
+  push:
+    branches:
+      - main
+      - fix/local-mysql-migrations
+      - 'feature/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password-only
+          MYSQL_DATABASE: altivelor_ci
+          MYSQL_USER: altivelor_ci
+          MYSQL_PASSWORD: ci-app-password-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password-only"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: altivelor_ci
+      DB_PASSWORD: ci-app-password-only
+      DB_NAME: altivelor_ci
+      MYSQL_ROOT_PASSWORD: ci-root-password-only
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Apply migrations to fresh MySQL
+        run: npm run db:migrate
+      - name: Run ESLint
+        run: npm run lint
+      - name: Run automated tests
+        run: npm test -- --run
+      - name: Type-check
+        run: npm run type-check
+      - name: Build client and SSR bundles
+        run: npm run build

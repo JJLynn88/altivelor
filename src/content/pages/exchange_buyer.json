@@ -1,0 +1,10 @@
+{
+  "eyebrow": "Buyer Registration",
+  "heading": "Register as a qualified buyer",
+  "subheading": "Complete the registration below to begin the Altivelor verification process. No aircraft information will be shared with you until your identity and financial capability have been independently verified.",
+  "verificationNote": "Submission of this form does not constitute verified status. Altivelor will contact you to initiate the verification process, which requires identity documentation and proof of financial capability appropriate to your stated acquisition budget.",
+  "brokerDisclosureNote": "If you are represented by a broker, their identity, relationship to you, and compensation arrangement must be fully disclosed. Undisclosed broker relationships are grounds for removal from the Exchange.",
+  "successHeading": "Registration received",
+  "successMessage": "Altivelor will review your submission and contact you within two business days to initiate the verification process. Please do not submit duplicate registrations.",
+  "submitLabel": "Submit buyer registration"
+}

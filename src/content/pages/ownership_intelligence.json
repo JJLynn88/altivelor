@@ -1,0 +1,14 @@
+{
+  "eyebrow": "Altivelor Ownership Intelligence",
+  "heading": "The true cost of aircraft ownership.",
+  "description": "Model every dimension of private aircraft ownership — from acquisition and financing through crew, insurance, maintenance, and depreciation. All assumptions are editable. All figures are illustrative estimates until replaced with confirmed provider quotations.",
+  "advisoryDisclaimer": "This calculator does not constitute financial, tax, or investment advice. Consult qualified advisors before making any acquisition decision.",
+  "compOutright": "Outright Purchase",
+  "compFinanced": "Financed Purchase",
+  "compFractional": "Fractional Ownership",
+  "compCharter": "Charter Only",
+  "downloadLabel": "Download ownership report",
+  "advisorLabel": "Speak with an advisor",
+  "disclaimer": "All figures produced by this calculator are illustrative estimates based on the assumptions entered and Altivelor's reference data. They do not constitute a guarantee of operating expenses, future aircraft values, financing terms, insurance premiums, or investment returns. Aircraft operating costs vary significantly based on utilization, configuration, maintenance history, crew qualifications, geographic base, and market conditions. Depreciation projections are not a guarantee of residual value. This tool does not constitute financial, tax, legal, or investment advice. Consult qualified aviation, financial, and legal advisors before making any aircraft acquisition or financing decision. Insurance quotations must be obtained from licensed insurance professionals.",
+  "disclaimerLabel": "Important disclaimer:"
+}

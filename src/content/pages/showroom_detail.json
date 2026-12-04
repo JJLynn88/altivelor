@@ -1,0 +1,21 @@
+{
+  "breadcrumb": "Virtual Showroom",
+  "notFoundText": "Aircraft not found.",
+  "notFoundLink": "Back to Showroom",
+  "heroImageDisclaimer": "Representative cabin interior — not the specific aircraft shown",
+  "crossSectionLabel": "Cabin cross-section",
+  "heightToolLabel": "Your height:",
+  "heightToolDisclaimer": "Schematic diagram only. Not to scale. Actual headroom varies by cabin location and configuration.",
+  "addToComparison": "Add to Comparison",
+  "viewAvailableAircraft": "View Available Aircraft",
+  "featureLevelStandard": "Standard",
+  "featureLevelAvailable": "Available",
+  "featureLevelNotAvailable": "Not available",
+  "featureLegendStandard": "Standard on this aircraft",
+  "featureLegendAvailable": "Available as option",
+  "featureLegendNotAvailable": "Not available",
+  "performanceDisclaimer": "Performance figures are sourced from manufacturer published specifications and are provided for reference only. Actual performance varies based on payload, weather, routing, and operational factors. These figures do not constitute a guarantee of performance.",
+  "performanceRangeNote": "NBAA IFR reserves, typical payload",
+  "performanceSpeedNote": "High-speed cruise",
+  "performanceAltitudeNote": "Certified ceiling"
+}

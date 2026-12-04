@@ -1,0 +1,102 @@
+{
+  "eyebrow": "Altivelor Escrow & Settlement",
+  "heading": "Settlement services for high-value aircraft transactions",
+  "subheading": "Altivelor Escrow & Settlement is designed to protect buyers and sellers during the transfer of high-value aircraft through a separately structured escrow framework — with segregated customer funds, dual-authorization disbursements, and independently verified wire instructions.",
+  "demoNotice": "Demonstration mode. Altivelor Escrow & Settlement is not yet operational. No funds are held, no wire instructions are live, and no escrow services are currently provided. This interface illustrates the intended service architecture. A Request Settlement Consultation button is available for parties seeking to discuss future settlement arrangements.",
+  "regulatoryNotice": "Altivelor is not a licensed bank, trust company, or authorized escrow agent. The escrow and settlement services described on this page are subject to the establishment of a separately structured and appropriately authorized escrow entity, satisfaction of applicable regulatory, banking, and compliance requirements, and engagement of qualified legal, compliance, and banking counsel. No escrow services will be provided until those requirements are satisfied.",
+  "conflictDisclosure": "Altivelor Escrow & Settlement is designed to operate as a structurally separate division from Altivelor's brokerage and marketplace operations. Escrow personnel will not participate in sales commissions. Customer funds will be held in accounts separate from Altivelor's operating accounts. All commission allocations and settlement fees will be disclosed to all parties in writing before any funds are received.",
+  "disputeResolution": "Disputes arising from escrow and settlement transactions will be referred to an independent dispute resolution process administered by a qualified neutral party. Altivelor Escrow & Settlement will not act as arbitrator in any dispute to which it is a party.",
+  "feeDisclosure": "Settlement fees will be disclosed to all parties in writing before any escrow arrangement is established. Fees will not be deducted from escrowed funds without written authorization from all parties.",
+  "consultationHeading": "Request a settlement consultation",
+  "consultationDescription": "Parties planning a high-value aircraft transaction may request a consultation to discuss the intended settlement framework, timeline, documentation requirements, and fee structure.",
+  "consultationNote": "Submitting a consultation request does not establish an escrow arrangement, create an obligation on the part of Altivelor, or constitute legal or financial advice. Altivelor will respond to consultation requests when the settlement service is operational.",
+  "consultationCta": "Request settlement consultation",
+  "pillars": [
+    {
+      "title": "Segregated customer funds",
+      "description": "Buyer and seller funds held in dedicated escrow accounts, structurally separated from Altivelor's operating accounts and inaccessible to brokerage personnel.",
+      "id": "5YFfMWu4mk67HOqTjkeqM"
+    },
+    {
+      "title": "Dual-authorization disbursements",
+      "description": "No disbursement of escrowed funds without independent written authorization from both the buyer's and seller's designated representatives.",
+      "id": "Uv8n6ocuzYGANcBZctYuG"
+    },
+    {
+      "title": "Independently verified wire instructions",
+      "description": "All wire instructions independently verified through a multi-step confirmation process before any transfer is initiated. No wire instructions accepted by email alone.",
+      "id": "Ys2zrlCHfyTZ_YMLrFqUX"
+    },
+    {
+      "title": "Transaction audit log",
+      "description": "Every action, authorization, document upload, and communication recorded in a tamper-evident audit log accessible to all authorized parties.",
+      "id": "WWtmk4mDlxV6WXghWltrN"
+    },
+    {
+      "title": "Secure document storage",
+      "description": "Purchase agreements, title documents, inspection reports, and closing instructions stored in an encrypted, access-controlled document vault.",
+      "id": "IOaTD45CWYRmD0wStpWZ2"
+    },
+    {
+      "title": "Conflict-of-interest separation",
+      "description": "Escrow personnel structurally separated from brokerage sales operations. No escrow officer participates in sales commissions on transactions they administer.",
+      "id": "MSHPU9d8cml4AnMrKlRDB"
+    }
+  ],
+  "roles": [
+    {
+      "role": "Buyer",
+      "permissions": [
+        "View transaction status",
+        "Upload buyer documents",
+        "Authorize disbursements",
+        "View settlement instructions",
+        "Access audit log (buyer entries)"
+      ],
+      "id": "sA7txVUxukJZwIKLenYvh"
+    },
+    {
+      "role": "Seller",
+      "permissions": [
+        "View transaction status",
+        "Upload seller documents",
+        "Authorize disbursements",
+        "View settlement instructions",
+        "Access audit log (seller entries)"
+      ],
+      "id": "6MJsvKfRE6PERh89cFgH5"
+    },
+    {
+      "role": "Escrow Officer",
+      "permissions": [
+        "Manage transaction lifecycle",
+        "Verify wire instructions",
+        "Release funds (dual-auth required)",
+        "Full audit log access",
+        "Document vault management"
+      ],
+      "id": "db4hlgY35C_02tjyvRgMb"
+    },
+    {
+      "role": "Legal Representative",
+      "permissions": [
+        "View transaction status",
+        "Upload legal documents",
+        "Review closing conditions",
+        "Access audit log (legal entries)"
+      ],
+      "id": "QezqE5y8qd5rA34iOL19H"
+    },
+    {
+      "role": "Administrator",
+      "permissions": [
+        "Full system access",
+        "User and role management",
+        "Compliance reporting",
+        "Fee configuration",
+        "Dispute escalation"
+      ],
+      "id": "ojTEkR7LYHS7ba_EQLioH"
+    }
+  ]
+}
