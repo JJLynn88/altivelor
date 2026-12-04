@@ -19,6 +19,7 @@ import ShowroomComparePage from './pages/virtual-showroom/compare';
 import AuthPage from './pages/auth/AuthPage';
 import MyAltivelorPage from './pages/my-altivelor';
 import MediaManagementPage from './pages/admin/media-management';
+import AviationCompletenessPage from './pages/admin/aviation-completeness';
 // Eager import so renderToString doesn't hit a Suspense boundary on 404 routes
 // and abort to client rendering. The prod 404 page is tiny; the dev-tools
 // variant stays lazy because it pulls in dev-only code we don't want in
@@ -119,6 +120,10 @@ export const routes: RouteObject[] = [
   {
     path: '/admin/media-management',
     element: <MediaManagementPage />,
+  },
+  {
+    path: '/admin/aviation-completeness',
+    element: <AviationCompletenessPage />,
   },
   // Redirect legacy /sell-aircraft links to the seller registration form
   {

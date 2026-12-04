@@ -1,10 +1,77 @@
 # Altivelor QA report
 
+## CTO Directive 027 — database and integration verification
+
+- PR #1 contains 352 files / 70,922 additions (the earlier 44-path count
+  described the local worktree baseline, not the pull request). The full file
+  inventory was checked; security-sensitive DB, auth, migration, seed, public
+  aircraft, and media paths were inspected directly. No API keys, private keys,
+  or tracked `.env`/`config.json` files were found. The local `.env` remains
+  ignored. PR #1's tracked example had fixed
+  development-only DB passwords; the branch now leaves these values blank and
+  Compose requires the operator to provide them. CI credentials are disposable
+  test-service values, not application or production credentials.
+- PR #1 admin migration, seed, and media endpoints are registered behind
+  `requireAdminKey`; the public aircraft projection excludes seller contact,
+  serial number, maintenance, and other private listing fields. The existing
+  public media manifest contains external vendor asset URLs with identifier-like
+  path segments; these were not confirmed as credentials. Replace or review
+  those URLs before public source release, and do not copy their identifiers into
+  new source or documentation.
+- PR #1 follow-up `351e668` adds CI and removes committed local DB password
+  defaults. Its two latest GitHub Actions runs passed. PR #1 remains open and
+  unmerged pending founder approval.
+- PR #2 shares the same migration base and changes customer-side showroom,
+  media resolver, cabin, and mission surfaces; its changed-file list contains
+  no Drizzle schemas or migrations. Resolver tests enforce exact model identity
+  and confirmed media rights. It does not yet read the database media registry;
+  that adapter is tracked in #6. In its own `/tmp/altivelor-pr2` worktree, 321
+  tests passed; type-check, ESLint, and client + SSR production builds passed.
+  GitHub reported no checks for PR #2 at review time.
+- The final aviation migration contains 40 new tables, 66 new foreign keys, no
+  destructive DDL, and no MySQL identifiers longer than 64 characters. An
+  initial overlength FK was caught by a fresh-database run and shortened before
+  the successful final run.
+- Fresh local staging schema `altivelor_staging_final`: all Drizzle and seven
+  supplemental migrations applied successfully twice; 76 application tables,
+  2 recorded Drizzle migrations, and 80 foreign keys are present. Aircraft,
+  required-specification, and specification-value row counts are all zero.
+  `/api/health` returned HTTP 200 with a live MySQL ping. The completeness
+  endpoint returned HTTP 403 without `X-Admin-Key` and a zero-record report
+  with a disposable staging-only key. The existing development database and
+  production were not used for this migration test.
+- Field-level source import validates required metadata, verifies evidence-file
+  hashes before database writes, defaults values to pending, preserves source
+  revisions, and makes exact reruns idempotent. No real aircraft data was
+  imported. A disposable MySQL integration run inserted one synthetic source
+  revision/value and required-field row; an exact second run reported zero
+  inserts and one unchanged value. The temporary schema and evidence fixture
+  are removed after validation. Automated importer integration coverage is
+  tracked in #7; OEM source acquisition and curator workflow remain open work.
+- Full feature-branch validation: 323 tests passed (17 files), TypeScript,
+  ESLint, and client + SSR production builds passed. Build warnings remain for
+  the large client chunk (~1.46 MB), upstream Zod Rollup annotations, and the
+  existing deprecated Vitest `poolOptions`; no rules were weakened.
+- PR #2's own worktree was independently validated: 321 tests (16 files),
+  TypeScript, ESLint, and client + SSR builds passed. Its open draft PR currently
+  has no GitHub Actions check reported.
+- Playwright Chromium inspection covered the homepage, Virtual Showroom, and
+  completeness admin screen at 1440px and 390px widths. Homepage and showroom
+  had no horizontal overflow, broken `<img>` elements, or browser/page errors.
+  The existing navy/champagne/ivory palette, serif headings, and navigation
+  remain intact. Showroom aircraft cards still show poster-image placeholders
+  where approved media is unavailable; this is a known #5 product gap, not
+  replaced with guessed imagery. The new dashboard uses the same dark/navy and
+  gold visual system and keeps its API key in an input.
+- New prioritized follow-ups #6 and #7 cover rights-checked database media
+  integration and MySQL-backed importer tests. Existing #3–#5 remain open.
+
 ## Resume and database migration
 
-- Resumed from the local import commit `a4810c7`; the pending migration work
-  comprised 44 changed paths (including all files inside untracked directories).
-  There was no migration branch or pull request yet.
+- Resumed from the local import commit `a4810c7`; the initial worktree baseline
+  had 44 changed paths. PR #1 subsequently captured the application import and
+  migration changes as a 352-file pull request. The current database work is on
+  `feature/aviation-intelligence-database`; PR #1 is not merged.
 - The existing Compose MySQL container had exited, but its named data volume was
   present. Restarted it with `npm run db:up` and reused the volume; no volume,
   database, or existing rows were deleted.
@@ -21,7 +88,7 @@
   verified zero-row local aircraft table. No production or external database
   was contacted.
 
-## Validation
+## PR #1 resume-baseline validation
 
 - `npm run lint` — passed.
 - `npm test -- --run` — passed: 14 test files, 311 tests.
@@ -42,8 +109,8 @@
 
 - `.env` exists only as local configuration; it is ignored by `.gitignore` and
   is not tracked. No database `config.json` exists in the workspace; that
-  filename is also ignored. `.env.example` contains local-only development
-  defaults and names of optional server-side secrets, not live credentials.
+  filename is also ignored. The PR #1 follow-up clears password values from
+  `.env.example` and makes Compose require explicit local credentials.
 - Build output, dependencies, and local database files are ignored. The Compose
   database publishes only on loopback.
 - No production deployment, DNS change, paid service, or external database was
