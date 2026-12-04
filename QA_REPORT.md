@@ -52,6 +52,11 @@
   ESLint, and client + SSR production builds passed. Build warnings remain for
   the large client chunk (~1.46 MB), upstream Zod Rollup annotations, and the
   existing deprecated Vitest `poolOptions`; no rules were weakened.
+- The initial push- and PR-triggered GitHub Actions runs for PR #8 passed fresh
+  MySQL migration, ESLint, tests, type-check, and client/SSR build. GitHub
+  emitted a non-blocking Node.js 20 deprecation annotation for the v4 actions;
+  the workflow now uses the current v7 checkout and setup-node actions, with
+  reruns required to confirm the updated workflow.
 - PR #2's own worktree was independently validated: 321 tests (16 files),
   TypeScript, ESLint, and client + SSR builds passed. Its open draft PR currently
   has no GitHub Actions check reported.
