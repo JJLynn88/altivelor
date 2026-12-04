@@ -429,7 +429,7 @@ export default function VirtualShowroomPage() {
                 Adjust your height to see nominal standing clearance across three reference aircraft.
               </p>
             </div>
-            <CabinComparisonTool aircraftIds={['citation-latitude', 'g280', 'g700']} />
+            <CabinComparisonTool aircraftIds={['king-air-360', 'citation-latitude', 'g700']} />
           </div>
         </section>
 

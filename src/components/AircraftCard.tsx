@@ -1,3 +1,4 @@
+import AircraftPhoto from '@/components/AircraftPhoto';
 import { Link } from 'react-router';
 import { CheckCircle, MapPin, Clock } from 'lucide-react';
 import { type Aircraft, formatPrice } from '@/lib/aircraft-types';
@@ -32,10 +33,9 @@ interface Props {
   aircraft: Aircraft;
   compareIds: number[];
   onToggleCompare: (id: number) => void;
-  listImage: string;
 }
 
-export default function AircraftCard({ aircraft, compareIds, onToggleCompare, listImage }: Props) {
+export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: Props) {
   const inCompare = compareIds.includes(aircraft.id);
   const compareDisabled = !inCompare && compareIds.length >= 4;
   const showroomId = getShowroomId(aircraft.manufacturer, aircraft.model);
@@ -44,20 +44,7 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare, li
     <article className="bg-white border border-[hsl(var(--gold)/0.4)] group" style={{ borderRadius: '2px' }}>
       {/* Image */}
       <div className="relative overflow-hidden aspect-video">
-        <img
-          src={listImage}
-          alt={`${aircraft.manufacturer} ${aircraft.model} — manufacturer reference image`}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-          loading="lazy"
-          width={640}
-          height={360}
-        />
-        {/* Manufacturer photo disclaimer */}
-        <div className="absolute bottom-0 left-0 right-0 px-3 py-1.5 bg-black/60 pointer-events-none">
-          <p className="text-[8px] text-white/60" style={{ fontFamily: 'var(--font-sans)' }}>
-            Manufacturer reference image — not the specific aircraft offered
-          </p>
-        </div>
+        <AircraftPhoto alt="" pendingLabel="Listing photography pending" />
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
           {aircraft.altivelorVerified && (

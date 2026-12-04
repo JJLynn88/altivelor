@@ -17,7 +17,7 @@ import {
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ZoomIn, ZoomOut, RotateCcw, MapPin } from 'lucide-react';
-import { geoMercator, geoPath, geoGraticule, geoInterpolate } from 'd3-geo';
+import { geoMercator, geoPath, geoGraticule } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import type { City } from '@/lib/city-database';
@@ -38,25 +38,6 @@ const W = 960;
 const H = 500;
 const MIN_SCALE = 1;
 const MAX_SCALE = 8;
-
-// ─── Great-circle arc ─────────────────────────────────────────────────────────
-
-function greatCircleArc(
-  a: [number, number],
-  b: [number, number],
-  project: (c: [number, number]) => [number, number] | null,
-  steps = 60
-): string {
-  const interp = geoInterpolate(a, b);
-  const pts: [number, number][] = [];
-  for (let i = 0; i <= steps; i++) {
-    const [lon, lat] = interp(i / steps);
-    const pt = project([lon, lat]);
-    if (pt) pts.push(pt);
-  }
-  if (pts.length < 2) return '';
-  return pts.map((p, i) => (i === 0 ? `M${p[0].toFixed(1)},${p[1].toFixed(1)}` : `L${p[0].toFixed(1)},${p[1].toFixed(1)}`)).join(' ');
-}
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -245,7 +226,7 @@ export default function MissionMap({ homeCity, destinations, onSelectCity }: Mis
             {/* Route arcs from home to each destination */}
             {homePt && destPts.map(({ city, pt }) => {
               if (!pt) return null;
-              const arc = greatCircleArc([homeCity!.lon, homeCity!.lat], [city.lon, city.lat], project);
+              const arc = pathGen({ type: 'LineString', coordinates: [[homeCity!.lon, homeCity!.lat], [city.lon, city.lat]] }) ?? '';
               if (!arc) return null;
               return (
                 <path key={city.id} d={arc} fill="none"

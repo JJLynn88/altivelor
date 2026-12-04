@@ -26,9 +26,9 @@
   media resolver, cabin, and mission surfaces; its changed-file list contains
   no Drizzle schemas or migrations. Resolver tests enforce exact model identity
   and confirmed media rights. It does not yet read the database media registry;
-  that adapter is tracked in #6. In its own `/tmp/altivelor-pr2` worktree, 321
-  tests passed; type-check, ESLint, and client + SSR production builds passed.
-  GitHub reported no checks for PR #2 at review time.
+  that adapter remains tracked in #6. The showroom branch now merges the
+  database branch as parent commit `50fc4be`, with the showroom-only diff based
+  on `feature/aviation-intelligence-database`; PR #2 was retargeted accordingly.
 - The final aviation migration contains 40 new tables, 66 new foreign keys, no
   destructive DDL, and no MySQL identifiers longer than 64 characters. An
   initial overlength FK was caught by a fresh-database run and shortened before
@@ -62,9 +62,10 @@
   emitted a non-blocking Node.js 20 deprecation annotation for the v4 actions.
   The workflow now uses the current v7 checkout and setup-node actions; both
   subsequent push- and PR-triggered runs passed without that annotation.
-- PR #2's own worktree was independently validated: 321 tests (16 files),
-  TypeScript, ESLint, and client + SSR builds passed. Its open draft PR currently
-  has no GitHub Actions check reported.
+- The integrated database/showroom candidate passed 333 tests (19 files),
+  TypeScript, ESLint, client + SSR builds, and the disposable-MySQL importer
+  integration run. PR #2 and PR #8 checks were pending at the time of this
+  report update.
 - Playwright Chromium inspection covered the homepage, Virtual Showroom, and
   completeness admin screen at 1440px and 390px widths. Homepage and showroom
   had no horizontal overflow, broken `<img>` elements, or browser/page errors.
@@ -73,8 +74,9 @@
   where approved media is unavailable; this is a known #5 product gap, not
   replaced with guessed imagery. The new dashboard uses the same dark/navy and
   gold visual system and keeps its API key in an input.
-- New prioritized follow-ups #6 and #7 cover rights-checked database media
-  integration and MySQL-backed importer tests. Existing #3–#5 remain open.
+- Issue #7's MySQL-backed importer integration coverage is implemented and
+  locally verified; hosted CI is the remaining gate. Issue #6's rights-checked
+  database media integration remains open. Existing #3–#5 remain open.
 
 ## Resume and database migration
 
@@ -126,6 +128,28 @@
 - No production deployment, DNS change, paid service, or external database was
   used.
 
+## Directive 028 — database media adapter resume
+
+- Added a public, non-admin `/api/media/catalog/:aircraftId` projection that
+  requires exact aircraft ID and confirmed model, exact category, approved workflow
+  status, approved publication rights, showroom/public scope, territory coverage,
+  a current rights window, source URL, copyright holder, and an approved storage
+  path. It returns no asset for missing or invalid metadata and never uses a
+  staging/private path or a different aircraft as fallback.
+- Added 10 focused Vitest cases for exact identity/category and rejection of
+  wrong model, unverified model, pending/restricted rights, expired rights,
+  wrong scope/territory, missing provenance, and cross-aircraft fallback.
+- Updated Vitest worker configuration from the removed `poolOptions` shape to
+  Vitest 4 top-level `pool`, `minWorkers`, `maxWorkers`, and `isolate` settings.
+- Validation on 2026-12-04: lint passed; 343 tests across 20 files passed;
+  type-check passed; browser and SSR production builds passed; the disposable
+  MySQL aviation importer integration passed. The build retains the existing
+  oversized client-chunk advisory and Zod Rollup comment advisories.
+- Desktop/tablet/mobile screenshots for this new API projection are not yet
+  added because it does not add public media to the static showroom: its public
+  result remains empty without approved database records, and no approved OEM
+  media or screenshot evidence was fabricated.
+
 ## Outstanding items
 
 - The local transactional aircraft table has no listings. The public listing
@@ -141,3 +165,55 @@
 - Aircraft photography, Virtual Showroom, Cabin Dimensions, and Mission Studio
   work is handed off in [ROADMAP.md](./ROADMAP.md); this infrastructure task did
   not redesign those surfaces.
+
+## Directive 025 showroom feature branch
+
+Base revision `786d1e8` on `fix/local-mysql-migrations` contains the imported and
+validated application. The default `main` branch contains the initial README.
+
+Headless Chromium exercised the King Air 360, Citation Latitude, and G700
+at 1440 × 1000, 834 × 1112, and 390 × 844. It verified model headings, passenger
+selection, metric units, incrementing height, entering and exiting fullscreen,
+and horizontal fit. The comparison diagrams shared one viewBox for the flagship
+models. Map zoom controls and the Ownership Intelligence route rendered at
+each viewport. A New York to Miami trip returned Mission Studio results.
+Nine cabin screenshots were captured in the task workspace.
+
+Manufacturer references for cabin dimensions and G700 range are available on
+the [King Air 360](https://beechcraft.txtav.com/en/king-air-360),
+[Citation Latitude](https://cessna.txtav.com/en/citation/latitude), and
+[G700](https://www.gulfstream.com/en/aircraft/gulfstream-g700/) product pages.
+The cabin rendering remains illustrative. It does not establish installed seat
+geometry or operational clearances. Authentic gallery and floor-plan content
+depends on approved registry records. Production-backed buyer workflows,
+complete media provenance and integrity, and exhaustive navigation coverage
+remain unverified.
+
+The exported local media directory contains 66 raster images. A decoder
+integrity check found zero unreadable files and SHA-256 grouping found zero
+identical copies. This check covers local raster bytes. Remote assets and
+visually similar images require registry review.
+
+## Directive 026 flagship cabin review
+
+- Chromium exercised King Air 360, Citation Latitude, and G700 at 1440 × 1000
+  desktop, 834 × 1112 tablet, and 390 × 844 mobile. Tablet and mobile
+  captures used 2× device resolution.
+- Desktop coverage included 5 ft 4 in, 5 ft 10 in, and 6 ft 2 in in each
+  model, both passenger figures, both postures, and both unit systems. The
+  tablet and mobile runs repeated both figures, postures, and units at 5 ft
+  10 in. A standing subject who exceeds the published cabin height moved
+  beside the section while retaining the requested height.
+- Validated the common SVG viewport and equal rendered scale across the
+  comparison columns. Verified metric height, width, and cabin length,
+  pose selection, asset decoding, fullscreen exit, and page overflow.
+- Captured 18 original-resolution PNGs for private review, covering a seated
+  and standing view for each model and breakpoint. The review index and
+  screenshots live in the ignored Cloud workspace QA directory.
+- Vitest passed 321 tests, including three checks that the offline render
+  inputs match the public aircraft dimension catalog. Type checking, lint,
+  and the production build passed.
+- The seat placement, interior finishes, and passenger images are
+  illustrative. The feature reports the published centerline dimension
+  and does not certify seated headroom. See `MEDIA_ACQUISITION.md` for the
+  rights hold and unresolved G700 source files.

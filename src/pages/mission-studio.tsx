@@ -99,13 +99,12 @@ interface AircraftRecommendation {
   rangeMarginPct: number;
   /** Percentage of annual round-trips this aircraft can serve (range + seats). */
   missionCoveragePct: number;
+  servedTrips: number;
   /** Annual flight hours computed using this aircraft's maxCruiseSpeedKtas. */
   annualFlightHours: number;
   meetsPassengerReq: boolean;
   meetsRangeReq: boolean;
-  /** Age screening is against model introduction year — individual aircraft age is unknown
-   *  without a specific serial number. Disclosed to user as a limitation. */
-  meetsAgeReq: boolean;
+
   /** false when budget is set AND price is known AND exceeds budget.
    *  null (unknown) when budget is set but price is not published — never auto-passes. */
   meetsBudgetReq: boolean | null;
@@ -116,7 +115,6 @@ interface AircraftRecommendation {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const CURRENT_YEAR = 2026;
 const SCREENING_MARGIN = 0.10;
 
 function generateId(): string {
@@ -184,11 +182,6 @@ function recommendAircraft(profile: TravelProfile, summary: ProfileSummary): Air
       const meetsRangeReq = a.maxRangeNm >= summary.screeningRangeNm;
       const meetsPassengerReq = a.maxSeats >= summary.maxPassengers;
 
-      // P4: age screening uses model introduction year — individual aircraft age requires
-      // a specific serial number and is not available here. Disclosed in fitNotes.
-      const modelAge = CURRENT_YEAR - a.introduced;
-      const meetsAgeReq = profile.maxAircraftAgeYears === null || modelAge <= profile.maxAircraftAgeYears;
-
       // P4: unknown price = unknown budget eligibility — never auto-passes.
       // meetsBudgetReq is null when price is unpublished and a budget is set.
       let meetsBudgetReq: boolean | null;
@@ -206,12 +199,12 @@ function recommendAircraft(profile: TravelProfile, summary: ProfileSummary): Air
 
       // P4: mission coverage % — what fraction of annual trips can this aircraft serve?
       // A trip is served when: aircraft range ≥ route distance × (1 + margin) AND seats ≥ passengers.
-      const servedTrips = summary.routes.reduce((sum, r) => {
-        const routeScreeningRange = Math.round(r.distanceNm * (1 + SCREENING_MARGIN));
-        const rangeOk = a.maxRangeNm >= routeScreeningRange;
+      const coveredRoutes = summary.routes.filter((r) => {
+        const rangeOk = a.maxRangeNm >= r.distanceWithMarginNm;
         const seatsOk = a.maxSeats >= r.passengers;
-        return rangeOk && seatsOk ? sum + r.annualTrips : sum;
-      }, 0);
+        return rangeOk && seatsOk;
+      });
+      const servedTrips = coveredRoutes.reduce((sum, route) => sum + route.annualTrips, 0);
       const missionCoveragePct = summary.totalAnnualTrips > 0
         ? Math.round((servedTrips / summary.totalAnnualTrips) * 100)
         : 0;
@@ -219,7 +212,7 @@ function recommendAircraft(profile: TravelProfile, summary: ProfileSummary): Air
       // P4: per-aircraft flight hours using documented cruise speed
       const cruiseKtas = a.maxCruiseSpeedKtas;
       const annualFlightHours = Math.round(
-        summary.routes.reduce((sum, r) => {
+        coveredRoutes.reduce((sum, r) => {
           const hoursPerLeg = r.distanceNm / cruiseKtas + 0.5;
           return sum + hoursPerLeg * 2 * r.annualTrips;
         }, 0) * 10
@@ -228,24 +221,25 @@ function recommendAircraft(profile: TravelProfile, summary: ProfileSummary): Air
       const fitNotes: string[] = [];
       if (!meetsRangeReq) fitNotes.push(`Range insufficient: ${a.maxRangeNm.toLocaleString()} NM vs ${summary.screeningRangeNm.toLocaleString()} NM required`);
       if (!meetsPassengerReq) fitNotes.push(`Seats insufficient: ${a.maxSeats} max vs ${summary.maxPassengers} required`);
-      if (!meetsAgeReq) fitNotes.push(`Model introduced ${a.introduced} (${modelAge} yrs ago) — individual aircraft age requires serial number`);
-      if (profile.maxAircraftAgeYears !== null) fitNotes.push('Age screening uses model introduction year — individual aircraft age unknown without serial number');
-      if (meetsBudgetReq === null) fitNotes.push('Acquisition price not published — budget eligibility unknown');
-      if (meetsBudgetReq === false) fitNotes.push('Exceeds stated budget');
-      if (missionCoveragePct < 100) fitNotes.push(`Covers ${missionCoveragePct}% of annual trips`);
+      if (profile.maxAircraftAgeYears !== null) fitNotes.push('Verify manufacture year against an individual listing for the selected age limit');
+      if (meetsBudgetReq === null) fitNotes.push('Acquisition price unavailable — budget eligibility unknown');
+      if (meetsBudgetReq === false) fitNotes.push('Indicative acquisition prices exceed the stated budget');
+      if (servedTrips < summary.totalAnnualTrips) {
+        fitNotes.push(`Covers ${servedTrips} of ${summary.totalAnnualTrips} annual round trips. Consider charter for the remaining trips.`);
+      }
 
       // P4: ranking — mission coverage first, then budget clarity, then economics
       // overallFit reflects mission coverage + hard constraints
-      const hardFail = !meetsRangeReq || !meetsPassengerReq || !meetsAgeReq || meetsBudgetReq === false;
+      const hardFail = servedTrips === 0 || meetsBudgetReq === false;
       const budgetUnknown = meetsBudgetReq === null;
       let overallFit: AircraftRecommendation['overallFit'];
       if (hardFail) {
         overallFit = 'insufficient';
       } else if (budgetUnknown) {
         overallFit = 'unknown-budget';
-      } else if (missionCoveragePct === 100 && rangeMarginPct < 30) {
+      } else if (servedTrips === summary.totalAnnualTrips && rangeMarginPct < 30) {
         overallFit = 'excellent'; // covers all trips without excessive range surplus
-      } else if (missionCoveragePct === 100) {
+      } else if (servedTrips === summary.totalAnnualTrips) {
         overallFit = 'good';
       } else if (missionCoveragePct >= 80) {
         overallFit = 'marginal';
@@ -267,10 +261,10 @@ function recommendAircraft(profile: TravelProfile, summary: ProfileSummary): Air
         introduced: a.introduced,
         rangeMarginPct: Math.round(rangeMarginPct),
         missionCoveragePct,
+        servedTrips,
         annualFlightHours,
         meetsPassengerReq,
         meetsRangeReq,
-        meetsAgeReq,
         meetsBudgetReq,
         overallFit,
         fitNotes,
@@ -376,7 +370,7 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
             className="absolute z-50 top-full mt-1 w-full shadow-lg max-h-52 overflow-y-auto"
             style={{ background: dark ? 'hsl(var(--navy-deep))' : 'white', border: `1px solid ${dark ? 'hsl(var(--gold)/0.3)' : 'hsl(var(--border))'}`, borderRadius: '2px' }}>
             {results.map((city) => (
-              <button key={city.id} onMouseDown={() => handleSelect(city)}
+              <button key={city.id} onClick={() => handleSelect(city)}
                 className={`w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors ${dark ? 'text-[hsl(var(--ivory))] hover:bg-[hsl(var(--navy))]' : 'hover:bg-[hsl(var(--muted))]'}`}>
                 <MapPin className={`w-3 h-3 shrink-0 ${dark ? 'text-[hsl(var(--gold)/0.6)]' : 'text-[hsl(var(--muted-foreground))]'}`} />
                 <span className="font-medium">{city.name}</span>
@@ -489,7 +483,7 @@ export default function MissionStudioPage() {
   }, [profile, hasAnalyzed]);
 
   function addDestination(city: City) {
-    if (profile.destinations.some((d) => d.city.id === city.id)) return;
+    if (profile.homeCity?.id === city.id || profile.destinations.some((d) => d.city.id === city.id)) return;
     const dest: Destination = {
       id: generateId(),
       city,
@@ -992,7 +986,7 @@ export default function MissionStudioPage() {
                             </div>
                           </div>
                           <div className="text-right shrink-0">
-                            <div className={`text-lg font-semibold ${rec.missionCoveragePct === 100 ? 'text-emerald-600' : rec.missionCoveragePct >= 80 ? 'text-amber-600' : 'text-red-500'}`}>
+                            <div className={`text-lg font-semibold ${rec.servedTrips === summary.totalAnnualTrips ? 'text-emerald-600' : rec.missionCoveragePct >= 80 ? 'text-amber-600' : 'text-red-500'}`}>
                               {rec.missionCoveragePct}%
                             </div>
                             <div className="text-xs text-[hsl(var(--muted-foreground))]">trip coverage</div>

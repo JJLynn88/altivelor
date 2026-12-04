@@ -10,16 +10,15 @@
  * - Tier badge: shows photography classification tier
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Maximize2, ChevronLeft, ChevronRight, ExternalLink, ZoomIn, ZoomOut, X, Info } from 'lucide-react';
+import { resolveAircraftMediaZone } from '@/lib/aircraft-media-resolver';
 import type { MediaZone, ShowroomAircraft } from '@/lib/showroom-data';
 
 interface AircraftGalleryProps {
   aircraft: ShowroomAircraft;
   /** Initial zone index to display */
   initialZoneIdx?: number;
-  /** Filter to only show available zones */
-  availableOnly?: boolean;
 }
 
 // Tier badge colors
@@ -41,14 +40,17 @@ function TierBadge({ tier }: { tier: string }) {
   );
 }
 
+type GalleryZone = MediaZone & { url: string };
+
 interface LightboxProps {
-  zones: MediaZone[];
+  zones: GalleryZone[];
   currentIdx: number;
   onClose: () => void;
   onNavigate: (idx: number) => void;
+  onImageError: (url: string) => void;
 }
 
-function Lightbox({ zones, currentIdx, onClose, onNavigate }: LightboxProps) {
+function Lightbox({ zones, currentIdx, onClose, onNavigate, onImageError }: LightboxProps) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
@@ -153,7 +155,8 @@ function Lightbox({ zones, currentIdx, onClose, onNavigate }: LightboxProps) {
         onMouseLeave={handleMouseUp}
       >
         <img
-          src={`/airo-assets/images/${zone.slot}`}
+          src={zone.url}
+          onError={() => onImageError(zone.url)}
           alt={zone.description}
           className="max-h-full max-w-full object-contain select-none"
           style={{
@@ -203,7 +206,7 @@ function Lightbox({ zones, currentIdx, onClose, onNavigate }: LightboxProps) {
             aria-label={z.zone}
           >
             <img
-              src={`/airo-assets/images/${z.slot}`}
+              src={z.url}
               alt={z.zone}
               className="w-full h-full object-cover"
               loading="lazy"
@@ -215,26 +218,17 @@ function Lightbox({ zones, currentIdx, onClose, onNavigate }: LightboxProps) {
   );
 }
 
-export default function AircraftGallery({ aircraft, initialZoneIdx = 0, availableOnly = false }: AircraftGalleryProps) {
-  // D016 P3: Filter by verified tier AND confirmed usage rights, not just available flag.
-  // Generic stock photography must not appear in model-specific galleries.
-  // A zone is "publishable" only when:
-  //   1. available === true (slot has an image)
-  //   2. photoClassification is absent (legacy — treat as generic/available) OR
-  //      photoClassification.tier === 'verified' AND usagePermission === 'confirmed'
-  // For zones with generic stock, we show them as "illustrative" with a clear label,
-  // but never present them as model-specific photography.
-  const allZones = aircraft.mediaZones;
-
-  // Zones with any image (available) — shown with appropriate tier labeling
-  const availableZones = availableOnly
-    ? allZones.filter((z) => z.available && (
-        !z.photoClassification ||
-        z.photoClassification.tier === 'verified'
-      ))
-    : allZones.filter((z) => z.available);
-
-  const pendingZones = allZones.filter((z) => !z.available);
+export default function AircraftGallery({ aircraft, initialZoneIdx = 0 }: AircraftGalleryProps) {
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+  const seenUrls = new Set<string>();
+  const availableZones = aircraft.mediaZones.flatMap((zone) => {
+    const media = resolveAircraftMediaZone(aircraft, zone);
+    if (!media || seenUrls.has(media.url) || failedUrls.includes(media.url)) return [];
+    seenUrls.add(media.url);
+    return [{ ...zone, url: media.url }];
+  });
+  const pendingZones = aircraft.mediaZones.filter((zone) => !resolveAircraftMediaZone(aircraft, zone));
+  const markFailed = (url: string) => setFailedUrls((urls) => urls.includes(url) ? urls : [...urls, url]);
 
   // Fix index: defaultIdx must be an index into availableZones, not allZones
   const defaultIdx = (() => {
@@ -252,7 +246,8 @@ export default function AircraftGallery({ aircraft, initialZoneIdx = 0, availabl
   const thumbsRef = useRef<HTMLDivElement>(null);
 
   // activeZone is always an index into availableZones — no mismatch possible
-  const activeZone = availableZones[activeIdx] ?? availableZones[0];
+  const currentIdx = Math.min(activeIdx, Math.max(0, availableZones.length - 1));
+  const activeZone = availableZones[currentIdx];
 
   // Scroll active thumbnail into view
   useEffect(() => {
@@ -260,16 +255,11 @@ export default function AircraftGallery({ aircraft, initialZoneIdx = 0, availabl
     el?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }, [activeIdx]);
 
-  const handleKey = useCallback((e: KeyboardEvent) => {
+  const handleKey = (e: React.KeyboardEvent) => {
     if (lightboxOpen) return;
     if (e.key === 'ArrowRight') setActiveIdx((i) => Math.min(i + 1, availableZones.length - 1));
     if (e.key === 'ArrowLeft') setActiveIdx((i) => Math.max(i - 1, 0));
-  }, [lightboxOpen, availableZones.length]);
-
-  useEffect(() => {
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [handleKey]);
+  };
 
   if (availableZones.length === 0) {
     // All zones pending — compact pending state
@@ -303,19 +293,21 @@ export default function AircraftGallery({ aircraft, initialZoneIdx = 0, availabl
       {lightboxOpen && (
         <Lightbox
           zones={availableZones}
-          currentIdx={activeIdx}
+          currentIdx={currentIdx}
           onClose={() => setLightboxOpen(false)}
           onNavigate={setActiveIdx}
+          onImageError={markFailed}
         />
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-3" onKeyDown={handleKey}>
         {/* Hero image */}
         <div className="relative group bg-[hsl(var(--navy))] overflow-hidden" style={{ borderRadius: '2px', aspectRatio: '16/9' }}>
           {activeZone && (
             <>
               <img
-                src={`/airo-assets/images/${activeZone.slot}`}
+                src={activeZone.url}
+                onError={() => markFailed(activeZone.url)}
                 alt={activeZone.description}
                 className="w-full h-full object-cover transition-opacity duration-300"
                 loading="eager"
@@ -364,9 +356,9 @@ export default function AircraftGallery({ aircraft, initialZoneIdx = 0, availabl
               </div>
 
               {/* Prev/Next arrows */}
-              {activeIdx > 0 && (
+              {currentIdx > 0 && (
                 <button
-                  onClick={() => setActiveIdx((i) => i - 1)}
+                  onClick={() => setActiveIdx(currentIdx - 1)}
                   className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-black/40 hover:bg-black/60 text-white transition-colors opacity-0 group-hover:opacity-100"
                   style={{ borderRadius: '2px' }}
                   aria-label="Previous zone"
@@ -374,9 +366,9 @@ export default function AircraftGallery({ aircraft, initialZoneIdx = 0, availabl
                   <ChevronLeft className="w-4 h-4" />
                 </button>
               )}
-              {activeIdx < availableZones.length - 1 && (
+              {currentIdx < availableZones.length - 1 && (
                 <button
-                  onClick={() => setActiveIdx((i) => i + 1)}
+                  onClick={() => setActiveIdx(currentIdx + 1)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-black/40 hover:bg-black/60 text-white transition-colors opacity-0 group-hover:opacity-100"
                   style={{ borderRadius: '2px' }}
                   aria-label="Next zone"
@@ -410,16 +402,16 @@ export default function AircraftGallery({ aircraft, initialZoneIdx = 0, availabl
               onClick={() => setActiveIdx(i)}
               role="listitem"
               aria-label={zone.zone}
-              aria-pressed={i === activeIdx}
+              aria-pressed={i === currentIdx}
               className={`flex-shrink-0 relative overflow-hidden transition-all ${
-                i === activeIdx
+                i === currentIdx
                   ? 'ring-2 ring-[hsl(var(--navy))] ring-offset-1'
                   : 'opacity-60 hover:opacity-90'
               }`}
               style={{ width: 96, height: 60, borderRadius: '2px' }}
             >
               <img
-                src={`/airo-assets/images/${zone.slot}`}
+                src={zone.url}
                 alt={zone.zone}
                 className="w-full h-full object-cover"
                 loading="lazy"

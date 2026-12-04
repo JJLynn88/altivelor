@@ -1,3 +1,4 @@
+import AircraftPhoto from '@/components/AircraftPhoto';
 import { useState } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useLoaderData } from 'react-router';
@@ -35,11 +36,7 @@ function getShowroomId(manufacturer: string, model: string): string | null {
 
 type InquiryType = 'dossier' | 'viewing' | 'ownership_calc' | 'connect_seller' | 'general';
 
-const DEMO_IMAGES = [
-  '/airo-assets/images/pages/home/aircraft-1',
-  '/airo-assets/images/pages/home/aircraft-2',
-  '/airo-assets/images/pages/home/aircraft-3',
-];
+
 
 export async function loader({ params }: { params: Record<string, string | undefined> }) {
   const res = await fetch(`/api/aircraft/${params['id']}`);
@@ -51,9 +48,7 @@ export default function AircraftDetailPage() {
   const { aircraft } = useLoaderData() as { aircraft: Aircraft };
   const [activeTab, setActiveTab] = useState<'specs' | 'economics' | 'history'>('specs');
   const [inquiry, setInquiry] = useState<InquiryType | null>(null);
-  const [activeImage, setActiveImage] = useState(0);
 
-  const images = DEMO_IMAGES;
 
   const specsRows: { label: string; value: string }[] = [
     { label: 'Manufacturer', value: aircraft.manufacturer },
@@ -113,39 +108,8 @@ export default function AircraftDetailPage() {
         <section className="bg-[hsl(var(--navy))] pb-0">
           <div className="max-w-[1440px] mx-auto px-6 lg:px-12 pb-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-              {/* Gallery */}
-              <div>
-                <div className="relative overflow-hidden aspect-video mb-3" style={{ borderRadius: '2px' }}>
-                  <img
-                    src={images[activeImage]}
-                    alt={`${aircraft.manufacturer} ${aircraft.model} — manufacturer reference image`}
-                    className="w-full h-full object-cover"
-                    loading="eager"
-                    fetchPriority="high"
-                    width={800}
-                    height={450}
-                  />
-                  <div className="absolute bottom-0 left-0 right-0 px-3 py-2 bg-black/60 pointer-events-none">
-                    <p className="text-[8px] text-white/60" style={{ fontFamily: 'var(--font-sans)' }}>
-                      {aircraft_detail.manufacturerPhotoDisclaimer}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  {images.map((img, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setActiveImage(i)}
-                      className={[
-                        'flex-1 aspect-video overflow-hidden border-2 transition-all duration-200',
-                        activeImage === i ? 'border-[hsl(var(--gold))]' : 'border-transparent opacity-50 hover:opacity-75',
-                      ].join(' ')}
-                      style={{ borderRadius: '1px' }}
-                    >
-                      <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" width={200} height={112} />
-                    </button>
-                  ))}
-                </div>
+              <div className="aspect-video border border-[hsl(var(--gold)/0.25)]">
+                <AircraftPhoto alt="" pendingLabel="Listing photography pending" />
               </div>
 
               {/* Summary */}

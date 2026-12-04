@@ -1,15 +1,12 @@
+import AircraftPhoto from '@/components/AircraftPhoto';
+import { resolveAircraftMediaUrl } from '@/lib/aircraft-media-resolver';
+import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { home } from 'virtual:content';
 import GlobalMap from '@/components/GlobalMap';
 import OwnershipChart from '@/components/OwnershipChart';
-
-const aircraftImages = [
-  '/airo-assets/images/pages/home/aircraft-1',
-  '/airo-assets/images/pages/home/aircraft-2',
-  '/airo-assets/images/pages/home/aircraft-3',
-];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -28,6 +25,11 @@ const fadeUpDelayed = (delay: number) => ({
     transition: { duration: 0.6, delay, ease: 'easeOut' as const },
   },
 });
+
+function featuredExterior(make: string, model: string) {
+  const aircraft = SHOWROOM_AIRCRAFT.find((entry) => entry.manufacturer === make && entry.model === model);
+  return aircraft ? resolveAircraftMediaUrl(aircraft, 'Exterior') : null;
+}
 
 export default function HomePage() {
   return (
@@ -177,8 +179,8 @@ export default function HomePage() {
                   style={{ borderRadius: '2px' }}
                 >
                   <div className="relative overflow-hidden aspect-video">
-                    <img
-                      src={aircraftImages[i % aircraftImages.length]}
+                    <AircraftPhoto
+                      src={featuredExterior(aircraft.make, aircraft.model)}
                       alt={aircraft.make + ' ' + aircraft.model}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"

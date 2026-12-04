@@ -15,13 +15,9 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     // Use forks pool to isolate memory per test file (prevents OOM)
     pool: 'forks',
-    poolOptions: {
-      forks: {
-        minForks: 1,
-        maxForks: 4, // Limit parallelism to prevent memory exhaustion
-        isolate: true, // Each test file runs in fresh process
-      },
-    },
+    minWorkers: 1,
+    maxWorkers: 4,
+    isolate: true,
     // Limit concurrent tests within each file
     maxConcurrency: 5,
     coverage: {

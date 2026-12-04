@@ -136,3 +136,48 @@ Browser
 
 See [QA_REPORT.md](./QA_REPORT.md) for the import/security scan and validation
 results.
+
+## Directive 025 customer media interface
+
+Customer model photography resolves through `src/lib/aircraft-media-resolver.ts`.
+The current catalog adapter requires an available slot, exact aircraft model,
+matching category, verified classification, confirmed usage rights, a source
+URL, copyright holder, and verification date. A floor plan must also match the
+configuration slot. Customer components display a pending state when no asset
+passes the resolver. Exchange pages require listing-specific approval and display
+a pending state until that interface exists.
+
+Copilot owns the persistent registry, approval workflow, listing identity, and
+storage. Its public read interface should supply approved assets keyed by
+aircraft model or listing ID and exact media category, with source, rights, and
+verification metadata. The resolver is the customer-side integration point.
+The legacy Airo slot adapter remains the static-shop delivery mechanism for
+records that already pass the customer resolver. A separate database-backed
+public projection is available at `/api/media/catalog/:aircraftId`; it requires
+exact model/category identity and approved, attributed, in-scope, unexpired
+publication rights before returning an approved storage path. It does not fall
+back across aircraft or categories and does not replace static showroom records.
+
+## Flagship cabin rendering
+
+Directive 026 uses an offline Blender orthographic render for the finished
+fuselage, windows, upholstery and floor. SVG registers the aircraft plate,
+independent passenger image and live measurements. All three illustrations use
+the same camera, floor origin and 10 plate units per inch. The shared render
+input in `src/lib/flagship-cabin-specs.json` is checked against the public catalog
+by tests. The Blender source is in `scripts/cabin-render/render.py`.
+
+An evaluated alternative was a runtime Three.js scene with physically based
+materials, light maps, and rigged characters. The fixed orthographic experience
+uses offline rendering to retain image quality and measurement scale with four
+shared WebP requests across the three profiles and without requiring WebGL.
+The approved reference informs the front-facing section and dimension brackets.
+The model-specific cabin height and width come from the OEM specifications.
+The fuselage contour, upholstery, seat position and portrait assets are
+illustrative. Generated passengers are registered at the same scale, with
+standing height used for the calibration and seated pose registration used for
+visual alignment. An over-height standing figure appears beside the cabin.
+
+`MEDIA_ACQUISITION.md` records candidate photos and OEM plans awaiting license
+and registry approval. Cabin artwork is identified as illustration and is
+independent of gallery photography.

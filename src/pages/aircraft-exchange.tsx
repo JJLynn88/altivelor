@@ -8,17 +8,6 @@ import { aircraft_exchange } from 'virtual:content';
 import AircraftCard from '@/components/AircraftCard';
 import AircraftFiltersPanel from '@/components/AircraftFilters';
 
-// Cycle through available aircraft images for demo listings
-const DEMO_IMAGES = [
-  '/airo-assets/images/pages/home/aircraft-1',
-  '/airo-assets/images/pages/home/aircraft-2',
-  '/airo-assets/images/pages/home/aircraft-3',
-];
-
-function getListImage(id: number): string {
-  return DEMO_IMAGES[id % DEMO_IMAGES.length];
-}
-
 export default function AircraftExchangePage() {
   const [filters, setFilters] = useState<AircraftFilters>({ page: '1', limit: '12' });
   const [search, setSearch] = useState('');
@@ -192,7 +181,6 @@ export default function AircraftExchangePage() {
                     aircraft={a}
                     compareIds={compareIds}
                     onToggleCompare={toggleCompare}
-                    listImage={getListImage(a.id)}
                   />
                 ))}
               </div>

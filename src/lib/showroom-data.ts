@@ -289,7 +289,7 @@ const SOURCE_REFS_G700: ShowroomAircraft['sourceRefs'] = [
   { field: 'cabinHeightIn', source: 'Gulfstream G700 Spec Sheet', url: 'https://assets.gulfstream.aero/downloads/g700_spec_sheet_english_web_v02.pdf', verified: false, note: 'Directive 013: corrected to 75 in height per Gulfstream G700 spec sheet page 1. Previous value 77 in was incorrect. Asset bytes not retrieved; usage rights pending.' },
   { field: 'cabinWidthIn', source: 'Gulfstream G700 Spec Sheet', url: 'https://assets.gulfstream.aero/downloads/g700_spec_sheet_english_web_v02.pdf', verified: false, note: 'Directive 013: corrected to 98 in width per Gulfstream G700 spec sheet. Previous value 107 in was incorrect. Asset bytes not retrieved; usage rights pending.' },
   { field: 'cabinLengthIn', source: 'Gulfstream G700 Spec Sheet', url: 'https://assets.gulfstream.aero/downloads/g700_spec_sheet_english_web_v02.pdf', verified: false, note: 'Directive 013: corrected to 683 in length (excluding baggage) per Gulfstream G700 spec sheet. Previous value 696 in was incorrect. Asset bytes not retrieved; usage rights pending.' },
-  { field: 'maxRangeNm', source: 'Gulfstream G700 Specifications', url: 'https://www.gulfstream.com/en/aircraft/gulfstream-g700/', verified: false, note: '7,500 nm per Gulfstream published data. Actual range varies with payload, winds and reserves.' },
+  { field: 'maxRangeNm', source: 'Gulfstream G700 Specifications', url: 'https://www.gulfstream.com/en/aircraft/gulfstream-g700/', verified: true, note: '7,750 nm theoretical NBAA IFR range at Mach 0.85 with 8 passengers, 4 crew and NBAA IFR reserves. Actual range varies with payload, winds and reserves.' },
   { field: 'cabinAltitudeFt', source: 'Gulfstream G700 Specifications', url: 'https://www.gulfstream.com/en/aircraft/gulfstream-g700/', verified: false, note: '2,916 ft cabin altitude at 51,000 ft per Gulfstream published data — lowest in class.' },
   { field: 'indicativeCosts', source: 'Industry estimate', url: null, verified: false, note: 'Cost figures are indicative estimates only. Not an appraisal, offer or operator quotation.' },
 ];
@@ -1013,7 +1013,7 @@ export const SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     sleepingBerths: 10,
     baggageVolumeCuFt: 195,
     baggageAccessInFlight: true,
-    maxRangeNm: 7500,
+    maxRangeNm: 7750,
     maxCruiseSpeedKtas: 516,
     maxAltitudeFt: 51000,
     cabinAltitudeFt: 4850,

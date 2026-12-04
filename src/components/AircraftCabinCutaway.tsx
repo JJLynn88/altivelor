@@ -1,3 +1,5 @@
+import { useId } from 'react';
+import FlagshipCabinPlate, { FLAGSHIP_CABINS } from './FlagshipCabinPlate';
 /**
  * AircraftCabinCutaway — D023C
  *
@@ -628,15 +630,22 @@ export interface AircraftCabinCutawayProps {
   instanceId?: string;
 }
 
-export default function AircraftCabinCutaway({
+export default function AircraftCabinCutaway(props: AircraftCabinCutawayProps) {
+  return FLAGSHIP_CABINS.has(props.aircraft.id)
+    ? <FlagshipCabinPlate {...props} />
+    : <IllustrativeCabinCutaway {...props} />;
+}
+
+function IllustrativeCabinCutaway({
   aircraft,
   passengerHeightIn,
   gender,
   position,
   unit,
-  instanceId = 'acc',
+  instanceId,
 }: AircraftCabinCutawayProps) {
-  const id = instanceId;
+  const uniqueId = useId();
+  const id = `${instanceId ?? 'acc'}-${uniqueId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   const cabinHeightIn = aircraft.cabinHeightIn;
   const cabinWidthIn  = aircraft.cabinWidthIn;
@@ -657,12 +666,12 @@ export default function AircraftCabinCutaway({
   const fuseW = cabinW + fuseExtraW * 2;
   const fuseH = cabinH + fuseExtraH * 2;
 
-  const svgW = fuseW + padLeft + padRight;
-  const svgH = fuseH + padTop + padBottom;
+  const svgW = Math.max(fuseW, 110 * SCALE_PX + fuseExtraW * 2) + padLeft + padRight;
+  const svgH = Math.max(fuseH, 90 * SCALE_PX + fuseExtraH * 2) + padTop + padBottom;
 
   // Key Y coordinates (SVG top-down)
-  const fuseCX = padLeft + fuseW / 2;
-  const fuseCY = padTop + fuseH / 2;
+  const fuseCX = svgW / 2;
+  const fuseCY = svgH - padBottom - fuseH / 2;
   const floorY = fuseCY + fuseH / 2 - fuseExtraH;
   const ceilY  = floorY - cabinH;
 

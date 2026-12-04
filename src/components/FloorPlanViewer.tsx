@@ -13,6 +13,7 @@
 
 import { useState } from 'react';
 import { ZoomIn, ZoomOut, ExternalLink, Users, Moon, LayoutGrid, Columns2 } from 'lucide-react';
+import { resolveFloorPlanUrl } from '@/lib/aircraft-media-resolver';
 import type { FloorPlanConfig, ShowroomAircraft } from '@/lib/showroom-data';
 
 interface FloorPlanViewerProps {
@@ -57,7 +58,9 @@ interface FloorPlanImageProps {
 }
 
 function FloorPlanImage({ config, aircraft, zoom }: FloorPlanImageProps) {
-  if (!config.available) {
+  const url = resolveFloorPlanUrl(aircraft, config);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (!url || failedUrl === url) {
     // Compact pending state — not a large empty panel
     return (
       <div className="border border-dashed border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ivory))] p-6" style={{ borderRadius: '2px' }}>
@@ -96,7 +99,8 @@ function FloorPlanImage({ config, aircraft, zoom }: FloorPlanImageProps) {
     <div className="overflow-hidden bg-white border border-[hsl(var(--gold)/0.2)]" style={{ borderRadius: '2px' }}>
       <div className="overflow-auto" style={{ maxHeight: 480 }}>
         <img
-          src={`/airo-assets/images/${config.slot}`}
+          src={url}
+          onError={() => setFailedUrl(url)}
           alt={`${config.label} floor plan`}
           className="w-full h-auto object-contain"
           style={{ transform: `scale(${zoom})`, transformOrigin: 'top left', transition: 'transform 0.2s ease' }}
