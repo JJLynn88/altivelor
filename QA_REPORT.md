@@ -19,7 +19,8 @@
   those URLs before public source release, and do not copy their identifiers into
   new source or documentation.
 - PR #1 follow-up `351e668` adds CI and removes committed local DB password
-  defaults. Its two latest GitHub Actions runs passed. PR #1 remains open and
+  defaults. Its two latest GitHub Actions runs passed, with a non-blocking
+  Node.js 20 deprecation annotation from the v4 actions. PR #1 remains open and
   unmerged pending founder approval.
 - PR #2 shares the same migration base and changes customer-side showroom,
   media resolver, cabin, and mission surfaces; its changed-file list contains
@@ -54,9 +55,9 @@
   existing deprecated Vitest `poolOptions`; no rules were weakened.
 - The initial push- and PR-triggered GitHub Actions runs for PR #8 passed fresh
   MySQL migration, ESLint, tests, type-check, and client/SSR build. GitHub
-  emitted a non-blocking Node.js 20 deprecation annotation for the v4 actions;
-  the workflow now uses the current v7 checkout and setup-node actions, with
-  reruns required to confirm the updated workflow.
+  emitted a non-blocking Node.js 20 deprecation annotation for the v4 actions.
+  The workflow now uses the current v7 checkout and setup-node actions; both
+  subsequent push- and PR-triggered runs passed without that annotation.
 - PR #2's own worktree was independently validated: 321 tests (16 files),
   TypeScript, ESLint, and client + SSR builds passed. Its open draft PR currently
   has no GitHub Actions check reported.
