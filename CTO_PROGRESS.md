@@ -17,6 +17,8 @@
 - 2026-12-04: Fixed the live `media_assets` schema upgrade and verified the public media route returns HTTP 200 with no records; no data was fabricated.
 - 2026-12-04: Playwright captured 15 desktop/tablet/mobile images. Every tested page passed HTTP 200, with no broken images, horizontal overflow, or page errors.
 - 2026-12-04: Fixed one broken private-office image slot and Mission Studio tablet overflow found by browser QA.
+- 2026-12-04: Split eager route imports and added vendor chunking. The main client chunk dropped from 1.46 MB to 474.65 kB, below the 500 kB advisory.
+- 2026-12-04: Post-split validation passed lint, 343 tests, type-check, and all 15 desktop/tablet/mobile captures.
 
 ## Rolling backlog
 
@@ -30,7 +32,7 @@
 | 6 | Improve cabin passenger proportions and lighting | pending | Current geometry remains explicitly illustrative |
 | 7 | Improve aircraft-specific cabin seating/materials | pending | Requires approved geometry or clearly labeled illustration |
 | 8 | Audit cabin dimensions against public catalog | pending | Existing cabin spec tests provide a baseline |
-| 9 | Improve Mission Studio destination validation | pending | Existing flow needs edge-case coverage |
+| 9 | Improve Mission Studio destination validation | in progress | Existing flow needs edge-case coverage; exact next assignment |
 | 10 | Improve geodesic global map behavior | pending | Preserve existing map integration |
 | 11 | Complete aircraft comparison interactions | pending | Preserve existing shared scale |
 | 12 | Complete Ownership Intelligence assumptions | pending | Label every modeled assumption |
@@ -38,8 +40,8 @@
 | 14 | Complete seller onboarding workflow | pending | No live inventory or transaction activation |
 | 15 | Complete protected introduction workflow | pending | Preserve approval boundaries |
 | 16 | Complete private transaction rooms | pending | Keep financial/escrow actions inactive |
-| 17 | Resolve oversized client bundle | pending | 1.46 MB main chunk warning |
-| 18 | Resolve Zod Rollup annotation warnings | pending | Investigate upstream annotations |
+| 17 | Resolve oversized client bundle | completed | Main client chunk reduced from 1.46 MB to 474.65 kB |
+| 18 | Resolve Zod Rollup annotation warnings | pending | Warnings originate in Zod 4 dependency comments; no application behavior issue confirmed |
 | 19 | Improve accessibility and keyboard states | pending | Run browser accessibility checks |
 | 20 | Improve responsive layout coverage | pending | Desktop/tablet/mobile checks required |
 | 21 | Review security headers and public projections | pending | Preserve private listing boundaries |
@@ -55,7 +57,7 @@
 
 ## Exact next assignment
 
-Investigate bundle chunking and build warnings, implement a scoped code-split/manual-chunk improvement, and rerun the full build and browser suite.
+Complete Mission Studio edge-case validation: expand destination, passenger, round-trip, range-margin, and multi-destination tests using the existing city/database and algorithm surfaces.
 
 ## Test and validation record
 

@@ -1,25 +1,30 @@
+import { lazy } from 'react';
 import { RouteObject, Navigate } from 'react-router';
 import HomePage from './pages/index';
-import AircraftExchangePage from './pages/aircraft-exchange';
-import AircraftDetailPage, { loader as aircraftDetailLoader } from './pages/aircraft-exchange/[id]';
-import AircraftComparePage, { loader as aircraftCompareLoader } from './pages/aircraft-exchange/compare';
-import OwnershipIntelligencePage from './pages/ownership-intelligence';
-import CharterNetworkPage from './pages/charter-network';
-import ExchangeLandingPage from './pages/exchange/index';
-import ExchangeBuyerPage from './pages/exchange/buyer';
-import ExchangeSellerPage from './pages/exchange/seller';
-import ExchangeMandatesPage from './pages/exchange/mandates';
-import EscrowSettlementPage from './pages/escrow-settlement';
-import PrivateOfficePage from './pages/private-office';
-import MarketIntelligencePage from './pages/market-intelligence';
-import MissionStudioPage from './pages/mission-studio';
-import VirtualShowroomPage from './pages/virtual-showroom';
-import ShowroomDetailPage from './pages/virtual-showroom/[id]';
-import ShowroomComparePage from './pages/virtual-showroom/compare';
-import AuthPage from './pages/auth/AuthPage';
-import MyAltivelorPage from './pages/my-altivelor';
-import MediaManagementPage from './pages/admin/media-management';
-import AviationCompletenessPage from './pages/admin/aviation-completeness';
+import { loader as aircraftDetailLoader } from './pages/aircraft-exchange/[id]';
+import { loader as aircraftCompareLoader } from './pages/aircraft-exchange/compare';
+
+const AircraftExchangePage = lazy(() => import('./pages/aircraft-exchange'));
+const AircraftDetailPage = lazy(() => import('./pages/aircraft-exchange/[id]'));
+const AircraftComparePage = lazy(() => import('./pages/aircraft-exchange/compare'));
+const OwnershipIntelligencePage = lazy(() => import('./pages/ownership-intelligence'));
+const CharterNetworkPage = lazy(() => import('./pages/charter-network'));
+const ExchangeLandingPage = lazy(() => import('./pages/exchange/index'));
+const ExchangeBuyerPage = lazy(() => import('./pages/exchange/buyer'));
+const ExchangeSellerPage = lazy(() => import('./pages/exchange/seller'));
+const ExchangeMandatesPage = lazy(() => import('./pages/exchange/mandates'));
+const EscrowSettlementPage = lazy(() => import('./pages/escrow-settlement'));
+const PrivateOfficePage = lazy(() => import('./pages/private-office'));
+const MarketIntelligencePage = lazy(() => import('./pages/market-intelligence'));
+const MissionStudioPage = lazy(() => import('./pages/mission-studio'));
+const VirtualShowroomPage = lazy(() => import('./pages/virtual-showroom'));
+const ShowroomDetailPage = lazy(() => import('./pages/virtual-showroom/[id]'));
+const ShowroomComparePage = lazy(() => import('./pages/virtual-showroom/compare'));
+const AuthPage = lazy(() => import('./pages/auth/AuthPage'));
+const MyAltivelorPage = lazy(() => import('./pages/my-altivelor'));
+const MediaManagementPage = lazy(() => import('./pages/admin/media-management'));
+const AviationCompletenessPage = lazy(() => import('./pages/admin/aviation-completeness'));
+
 // Eager import so renderToString doesn't hit a Suspense boundary on 404 routes
 // and abort to client rendering. The prod 404 page is tiny; the dev-tools
 // variant stays lazy because it pulls in dev-only code we don't want in

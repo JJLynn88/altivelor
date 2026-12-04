@@ -424,37 +424,16 @@ export default defineConfig(({ isSsrBuild }) => ({
     copyPublicDir: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          "react-vendor": ["react", "react-dom"],
-          "radix-ui": [
-          "@radix-ui/react-accordion",
-          "@radix-ui/react-alert-dialog",
-          "@radix-ui/react-aspect-ratio",
-          "@radix-ui/react-avatar",
-          "@radix-ui/react-checkbox",
-          "@radix-ui/react-collapsible",
-          "@radix-ui/react-context-menu",
-          "@radix-ui/react-dialog",
-          "@radix-ui/react-dropdown-menu",
-          "@radix-ui/react-hover-card",
-          "@radix-ui/react-label",
-          "@radix-ui/react-menubar",
-          "@radix-ui/react-navigation-menu",
-          "@radix-ui/react-popover",
-          "@radix-ui/react-progress",
-          "@radix-ui/react-scroll-area",
-          "@radix-ui/react-select",
-          "@radix-ui/react-separator",
-          "@radix-ui/react-slider",
-          "@radix-ui/react-slot",
-          "@radix-ui/react-switch",
-          "@radix-ui/react-tabs",
-          "@radix-ui/react-toast",
-          "@radix-ui/react-toggle",
-          "@radix-ui/react-toggle-group",
-          "@radix-ui/react-tooltip"],
-
-          query: ["@tanstack/react-query"]
+        manualChunks(id) {
+          if (id.includes('/node_modules/react/') || id.includes('/node_modules/react-dom/') || id.includes('/node_modules/scheduler/')) return 'react-vendor';
+          if (id.includes('/node_modules/@radix-ui/')) return 'radix-ui';
+          if (id.includes('/node_modules/@tanstack/react-query/')) return 'query';
+          if (id.includes('/node_modules/d3-') || id.includes('/node_modules/topojson') || id.includes('/node_modules/geo')) return 'd3-map';
+          if (id.includes('/node_modules/motion/') || id.includes('/node_modules/framer-motion/')) return 'motion';
+          if (id.includes('/node_modules/@lexical/')) return 'lexical';
+          if (id.includes('/node_modules/lucide-react/')) return 'icons';
+          if (id.includes('/node_modules/html-to-image/') || id.includes('/node_modules/html2canvas')) return 'html-export';
+          return undefined;
         }
       }
     }
