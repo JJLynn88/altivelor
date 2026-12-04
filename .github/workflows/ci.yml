@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - fix/local-mysql-migrations
+      - 'feature/**'
   push:
     branches:
       - main
