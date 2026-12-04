@@ -17,6 +17,7 @@ import admin__media__upload__post from "./api/admin/media/upload/POST";
 import admin__media__assets__get from "./api/admin/media/assets/GET";
 import admin__media__approve__post from "./api/admin/media/approve/POST";
 import admin__media__reject__post from "./api/admin/media/reject/POST";
+import admin__aviation_completeness__get from "./api/admin/aviation/completeness/GET";
 import aircraft__get from "./api/aircraft/GET";
 import aircraft__compare__get from "./api/aircraft/compare/GET";
 import aircraft__id__get from "./api/aircraft/[id]/GET";
@@ -314,6 +315,7 @@ app.post("/api/admin/media/upload", requireAdminKey, admin__media__upload__post)
 app.get("/api/admin/media/assets", requireAdminKey, admin__media__assets__get);
 app.post("/api/admin/media/approve", requireAdminKey, admin__media__approve__post);
 app.post("/api/admin/media/reject", requireAdminKey, admin__media__reject__post);
+app.get("/api/admin/aviation/completeness", requireAdminKey, admin__aviation_completeness__get);
 app.get("/api/aircraft", aircraft__get);
 app.get("/api/aircraft/compare", aircraft__compare__get);
 app.get("/api/aircraft/:id", aircraft__id__get);
