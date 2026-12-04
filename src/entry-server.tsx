@@ -24,12 +24,6 @@ export interface RenderResult {
   redirect?: string;
 }
 
-const SpinnerFallback = () => (
-  <div className="flex justify-center py-8 h-screen items-center">
-    <Spinner />
-  </div>
-);
-
 // Mirrors the layout wrapping in App.tsx so client and server render the same
 // tree. Kept separate from the client `router` in App.tsx because
 // createBrowserRouter touches `window` at module load and must never be
@@ -37,7 +31,11 @@ const SpinnerFallback = () => (
 const routeTree: RouteObject[] = [
   {
     element: (
-      <Suspense fallback={<SpinnerFallback />}>
+      <Suspense fallback={
+        <div className="flex justify-center py-8 h-screen items-center">
+          <Spinner />
+        </div>
+      }>
         <RootLayout>
           <Outlet />
         </RootLayout>

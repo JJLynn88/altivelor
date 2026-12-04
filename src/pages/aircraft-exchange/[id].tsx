@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useLoaderData } from 'react-router';
 import { CheckCircle, MapPin, ArrowLeft, FileText, Eye, Calculator, MessageSquare, BarChart2, Monitor } from 'lucide-react';
 import { motion } from 'motion/react';
-import { type Aircraft, formatPrice, formatInches, formatHours } from '@/lib/aircraft-types';
+import { type Aircraft, formatPrice, formatInches } from '@/lib/aircraft-types';
 import InquiryModal from '@/components/InquiryModal';
 import { aircraft_detail } from 'virtual:content';
 
@@ -59,8 +59,8 @@ export default function AircraftDetailPage() {
     { label: 'Manufacturer', value: aircraft.manufacturer },
     { label: 'Model', value: aircraft.model },
     { label: 'Year of Manufacture', value: String(aircraft.year) },
-    { label: 'Serial Number', value: aircraft.serialNumber || '—' },
-    { label: 'Registration', value: aircraft.registrationNumber || '—' },
+    { label: 'Serial Number', value: 'Available to qualified parties' },
+    { label: 'Registration', value: 'Available to qualified parties' },
     { label: 'Cabin Class', value: aircraft.cabinClass || '—' },
     { label: 'Passenger Capacity', value: aircraft.passengerCapacity ? `${aircraft.passengerCapacity} passengers` : '—' },
     { label: 'Sleeping Capacity', value: aircraft.sleepingCapacity ? `${aircraft.sleepingCapacity} berths` : '—' },
@@ -70,20 +70,10 @@ export default function AircraftDetailPage() {
     { label: 'Maximum Range', value: aircraft.maxRangeNm ? `${aircraft.maxRangeNm.toLocaleString()} nm` : '—' },
     { label: 'Max Cruise Speed', value: aircraft.maxCruiseSpeedKtas ? `${aircraft.maxCruiseSpeedKtas} KTAS` : '—' },
     { label: 'Maximum Altitude', value: aircraft.maxAltitudeFt ? `${aircraft.maxAltitudeFt.toLocaleString()} ft` : '—' },
-    { label: 'Total Airframe Hours', value: formatHours(aircraft.totalAirframeHours) },
-    { label: 'Total Landings', value: aircraft.totalLandings ? aircraft.totalLandings.toLocaleString() : '—' },
-    { label: 'Total Cycles', value: aircraft.totalCycles ? aircraft.totalCycles.toLocaleString() : '—' },
     { label: 'Engine Make / Model', value: [aircraft.engineMake, aircraft.engineModel].filter(Boolean).join(' ') || '—' },
-    { label: 'Engine 1 Hours', value: formatHours(aircraft.engine1Hours) },
-    { label: 'Engine 2 Hours', value: formatHours(aircraft.engine2Hours) },
-    { label: 'Engine Maintenance Program', value: aircraft.engineMaintenanceProgram || '—' },
     { label: 'APU Make / Model', value: [aircraft.apuMake, aircraft.apuModel].filter(Boolean).join(' ') || '—' },
-    { label: 'APU Hours', value: formatHours(aircraft.apuHours) },
-    { label: 'APU Maintenance Program', value: aircraft.apuMaintenanceProgram || '—' },
     { label: 'Location', value: [aircraft.locationCity, aircraft.locationCountry].filter(Boolean).join(', ') || '—' },
     { label: 'Availability', value: aircraft.availabilityStatus || '—' },
-    { label: 'Previous Owners', value: aircraft.previousOwners !== null ? String(aircraft.previousOwners) : '—' },
-    { label: 'Damage History', value: aircraft.damageHistory ? 'Yes — see notes' : 'None reported' },
   ];
 
   const economicsRows: { label: string; value: string; highlight?: boolean }[] = [
@@ -190,7 +180,7 @@ export default function AircraftDetailPage() {
                   {[
                     { label: 'Range', value: aircraft.maxRangeNm ? `${aircraft.maxRangeNm.toLocaleString()} nm` : '—' },
                     { label: 'Passengers', value: aircraft.passengerCapacity ? String(aircraft.passengerCapacity) : '—' },
-                    { label: 'Airframe Hours', value: formatHours(aircraft.totalAirframeHours) },
+                    { label: 'Cruise Speed', value: aircraft.maxCruiseSpeedKtas ? `${aircraft.maxCruiseSpeedKtas} KTAS` : '—' },
                     { label: 'Sleeping', value: aircraft.sleepingCapacity ? String(aircraft.sleepingCapacity) : '—' },
                   ].map(s => (
                     <div key={s.label} className="bg-white/5 px-4 py-3" style={{ borderRadius: '1px' }}>
@@ -362,18 +352,13 @@ export default function AircraftDetailPage() {
                 className="max-w-2xl"
               >
                 <div className="space-y-6">
-                  <HistoryBlock label="Operating History" value={aircraft.operatingHistory} />
-                  <HistoryBlock label="Maintenance Notes" value={aircraft.maintenanceNotes} />
                   <HistoryBlock
-                    label="Damage History"
-                    value={aircraft.damageHistory
-                      ? (aircraft.damageHistoryNotes || 'Damage history reported. Contact Altivelor for full disclosure documentation.')
-                      : 'No damage history reported for this aircraft.'}
-                    highlight={aircraft.damageHistory}
+                    label="Aircraft records"
+                    value="Operating, maintenance, title, and seller-provided records are withheld from this public listing."
                   />
                 </div>
                 <p className="mt-8 text-[10px] italic text-[hsl(var(--navy)/0.4)] leading-relaxed" style={{ fontFamily: 'var(--font-sans)' }}>
-                  {aircraft_detail.historyDisclaimer} This listing does not carry the Altivelor Verified designation.
+                  {aircraft_detail.historyDisclaimer}
                 </p>
               </motion.div>
             )}

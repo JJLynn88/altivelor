@@ -1,7 +1,7 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useLoaderData } from 'react-router';
 import { ArrowLeft, CheckCircle, X } from 'lucide-react';
-import { type Aircraft, formatPrice, formatInches, formatHours } from '@/lib/aircraft-types';
+import { type Aircraft, formatPrice, formatInches } from '@/lib/aircraft-types';
 import { aircraft_compare } from 'virtual:content';
 
 export async function loader({ request }: { request: Request }) {
@@ -33,13 +33,9 @@ const COMPARE_ROWS: CompareRow[] = [
   { label: 'Cabin Height', getValue: a => formatInches(a.cabinHeightIn, 'height') },
   { label: 'Cabin Width', getValue: a => formatInches(a.cabinWidthIn, 'width') },
   { label: 'Cabin Length', getValue: a => formatInches(a.cabinLengthIn, 'length') },
-  { label: 'Airframe Hours', getValue: a => formatHours(a.totalAirframeHours) },
-  { label: 'Total Landings', getValue: a => a.totalLandings ? a.totalLandings.toLocaleString() : '—' },
   { label: 'Engine Make / Model', getValue: a => [a.engineMake, a.engineModel].filter(Boolean).join(' ') || '—' },
-  { label: 'Engine Program', getValue: a => a.engineMaintenanceProgram || '—' },
   { label: 'APU', getValue: a => [a.apuMake, a.apuModel].filter(Boolean).join(' ') || '—' },
   { label: 'Location', getValue: a => [a.locationCity, a.locationCountry].filter(Boolean).join(', ') || '—' },
-  { label: 'Damage History', getValue: a => a.damageHistory ? 'Reported' : 'None' },
   { label: 'Altivelor Verified', getValue: a => a.altivelorVerified ? '✓ Verified' : 'Not verified' },
   { label: 'Annual Fixed Costs', getValue: a => a.estimatedAnnualFixedCost ? `$${parseFloat(a.estimatedAnnualFixedCost).toLocaleString()}` : '—' },
   { label: 'Dry Hourly Cost', getValue: a => a.estimatedDryHourlyCost ? `$${parseFloat(a.estimatedDryHourlyCost).toLocaleString()}/hr` : '—' },

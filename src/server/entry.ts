@@ -642,7 +642,7 @@ if (import.meta.env.PROD) {
 		try {
 			const dbClient = "./db/client" + ".js";
 			// Source-literal optional module path; no request, environment, or user input reaches import().
-			// eslint-disable-next-line no-unsanitized/method
+			// eslint-disable-next-line no-unsanitized/method -- fixed local database shutdown hook
 			mod = await import(/* @vite-ignore */ dbClient);
 		} catch (error: unknown) {
 			const code = (error as { code?: string } | null)?.code;

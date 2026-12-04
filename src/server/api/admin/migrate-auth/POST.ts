@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import type { RowDataPacket } from 'mysql2/promise';
 import { db } from '../../../db/client.js';
 import { sql } from 'drizzle-orm';
 
@@ -80,20 +81,21 @@ export default async function handler(_req: Request, res: Response): Promise<voi
       )
     `);
 
-    // If the user table already existed without is_admin, add the column.
-    // ALTER COLUMN IF EXISTS is not supported in all MySQL versions,
-    // so we catch the duplicate-column error and treat it as a no-op.
-    try {
+    const [adminColumn] = await db.$client.execute<RowDataPacket[]>(
+      `SELECT 1
+       FROM information_schema.columns
+       WHERE table_schema = DATABASE()
+         AND table_name = ?
+         AND column_name = ?
+       LIMIT 1`,
+      ['user', 'is_admin'],
+    );
+
+    if (adminColumn.length === 0) {
       await db.execute(sql`
         ALTER TABLE \`user\`
           ADD COLUMN \`is_admin\` boolean NOT NULL DEFAULT false
       `);
-    } catch (alterErr) {
-      const msg = alterErr instanceof Error ? alterErr.message : String(alterErr);
-      // ER_DUP_FIELDNAME (1060) — column already exists, nothing to do.
-      if (!msg.includes('Duplicate column') && !msg.includes('ER_DUP_FIELDNAME') && !msg.includes('1060')) {
-        throw alterErr;
-      }
     }
 
     res.json({

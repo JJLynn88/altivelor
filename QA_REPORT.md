@@ -1,69 +1,66 @@
-# Import and QA report
+# Altivelor QA report
 
-## Import inventory
+## Resume and database migration
 
-- Imported the extracted project from `/tmp/altivelor-import/Altivelor` into the
-  repository root, including the React/TypeScript source, npm metadata, local
-  Airo export plugins, content, public assets, and aircraft data.
-- Moved the original archive to `/tmp/Altivelor (5).zip`, outside the Git
-  working directory. `*.zip` is ignored as a safeguard.
-- The import contains 337 files and approximately 99 MB of extracted content.
+- Resumed from the local import commit `a4810c7`; the pending migration work
+  comprised 44 changed paths (including all files inside untracked directories).
+  There was no migration branch or pull request yet.
+- The existing Compose MySQL container had exited, but its named data volume was
+  present. Restarted it with `npm run db:up` and reused the volume; no volume,
+  database, or existing rows were deleted.
+- The local database already contained the Drizzle migration table and
+  application tables. The `aircraft` table contained zero rows at inspection.
+- `npm run db:migrate` completed successfully, including the Drizzle migration
+  and all seven supplemental migrations (authentication, exchange, escrow,
+  charter, media management, market intelligence, and private office). The
+  migration handlers are safe to rerun and did not insert demo records.
+- `GET /api/health` returned HTTP 200 with `{"status":"ok","database":"connected"}`.
+  This endpoint checks out a MySQL connection and pings it; it is not a
+  success-shaped health stub.
+- `GET /api/aircraft` returned HTTP 200 with an empty list, consistent with the
+  verified zero-row local aircraft table. No production or external database
+  was contacted.
 
-## Security and dependency scan
+## Validation
 
-- Scanned text files for common private-key, cloud/API token, and literal
-  credential-assignment patterns. No hard-coded credential matches were found.
-- Email-like values are static product/demo addresses. The aircraft seed data
-  explicitly labels ten records as demo aircraft. No customer submissions or
-  populated account records were present in the exported source.
-- The MySQL connection details are not present in the archive; runtime config is
-  read from `$NOMAD_TASK_DIR/config.json`. Secret values remain environment
-  supplied and are excluded by `.gitignore`.
-- No `@godaddy/*` package is present in `package.json` or `package-lock.json`.
-  The former scoped registry entry was removed from `.npmrc`.
-- GoDaddy-related runtime references remain in the media manifest/redirect
-  allowlist, the cookie-consent script, domain recognition, and dormant
-  Commerce environment-variable compatibility code. `wsimg.com` media and
-  cookie resources are external dependencies. Logo media URLs include
-  customer/session UUID-style path identifiers; these are not authentication
-  credentials but should be reviewed before public release.
-- The app's server remains dependent on an external MySQL service and the
-  Nomad-style config file. Better Auth needs `BETTER_AUTH_SECRET`; email and
-  admin operations need their own server-side secrets. These were not available
-  in the import and no production/external database was contacted.
+- `npm run lint` — passed.
+- `npm test -- --run` — passed: 14 test files, 311 tests.
+- `npm run type-check` — passed.
+- `npm run build` — passed for browser and SSR bundles.
+- Build advisories remain: the main minified client chunk is about 1.46 MB
+  (above Vite's 500 kB advisory threshold), and Rollup removed two dependency
+  annotation comments from Zod. Vitest also reports a deprecated `poolOptions`
+  configuration.
+- Browser automation with headless Chromium verified `/` and
+  `/aircraft-exchange` return HTTP 200, render their expected titles/headings,
+  and produce no browser page errors. Scrolling the home page rendered its
+  featured aircraft, global map, ownership economics, charter, and advisory
+  sections. The ivory/navy/gold styling and aircraft photography remain
+  present. At a 390 px viewport, the home page had no horizontal overflow.
 
-## Automated validation
+## Git and secret handling
 
-- `npm ci` — completed with the committed lockfile; 927 packages installed and
-  npm reported 0 vulnerabilities.
-- `npm test -- --run` — passed: 9 test files, 298 tests.
-- `npm run type-check` — passed after removing an unused `lazy` import in
-  `src/routes.tsx`.
-- `npm run build` — passed for both the browser bundle and SSR bundle.
-  Vite reports the existing main browser chunk is about 1.46 MB minified, above
-  its 500 kB advisory threshold; dependency comments also generate harmless
-  annotation warnings.
-- `npm run lint` — does not pass on the imported baseline. ESLint reports
-  154 errors and 22 warnings, including missing browser/Node globals, an
-  unavailable `no-unsanitized` rule, and unrelated unused-variable/test-
-  expression findings. These span the source and ESLint config; they were not
-  broadly rewritten as part of this migration.
-- `git diff --cached --check` reports inherited whitespace in several imported
-  files. No broad formatting-only rewrite was applied.
+- `.env` exists only as local configuration; it is ignored by `.gitignore` and
+  is not tracked. No database `config.json` exists in the workspace; that
+  filename is also ignored. `.env.example` contains local-only development
+  defaults and names of optional server-side secrets, not live credentials.
+- Build output, dependencies, and local database files are ignored. The Compose
+  database publishes only on loopback.
+- No production deployment, DNS change, paid service, or external database was
+  used.
 
-## Preview
+## Outstanding items
 
-- Vite development server is running on port `5173`.
-- `GET /` — HTTP 200; serves the client shell.
-- `GET /__ssr/preview` — HTTP 200; server-rendered page includes Altivelor
-  content.
-- A local logo media slot resolves successfully through the media plugin.
-- `GET /api/health` currently returns HTTP 500 because the external MySQL
-  config file is unavailable. No database or production service was contacted.
-- This is a local preview only; no domain or production deployment was changed.
-
-## Git safety
-
-Before commit, verify the staged change excludes `.env`, config files,
-`node_modules`, build output, caches, archives, and credentials. This report
-does not certify operation of unauthenticated production integrations.
+- The local transactional aircraft table has no listings. The public listing
+  endpoint therefore has no live-looking inventory to display; no records were
+  fabricated or seeded during migration.
+- Production database credentials and auth/email/admin secrets were not
+  available and were not tested. Supply them through the production secret
+  manager before enabling those integrations.
+- The bundle-size and Vitest configuration advisories above remain for a
+  separate, scoped follow-up.
+- GoDaddy-hosted media and consent resources remain external presentation
+  dependencies, as documented in [ARCHITECTURE.md](./ARCHITECTURE.md).
+- Aircraft photography, Virtual Showroom, Cabin Dimensions, and Mission Studio
+  work is handed off in [ROADMAP.md](./ROADMAP.md); this infrastructure task did
+  not redesign those surfaces.

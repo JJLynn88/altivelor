@@ -66,11 +66,6 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare, li
               Altivelor Verified
             </span>
           )}
-          {aircraft.offMarket && (
-            <span className="px-2 py-1 text-[8px] tracking-[0.15em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--ivory))]" style={{ fontFamily: 'var(--font-sans)' }}>
-              Off Market
-            </span>
-          )}
         </div>
         <div className="absolute top-3 right-3">
           <span className="px-2 py-1 text-[8px] tracking-[0.15em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--gold))]" style={{ fontFamily: 'var(--font-sans)' }}>
@@ -110,9 +105,9 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare, li
             </p>
           </div>
           <div>
-            <p className="text-[8px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.4)] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>Hours</p>
+            <p className="text-[8px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.4)] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>Cruise</p>
             <p className="text-xs font-medium text-[hsl(var(--navy))] tabular-nums" style={{ fontFamily: 'var(--font-sans)' }}>
-              {aircraft.totalAirframeHours ? `${parseFloat(aircraft.totalAirframeHours).toLocaleString()}` : '—'}
+              {aircraft.maxCruiseSpeedKtas ? `${aircraft.maxCruiseSpeedKtas} KTAS` : '—'}
             </p>
           </div>
         </div>

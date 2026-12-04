@@ -6,7 +6,7 @@
     "#airo/secrets": "./export-plugins/airo-secrets.ts"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "node --env-file-if-exists=.env ./node_modules/vite/bin/vite.js",
     "build": "vite build && vite build --ssr src/server/entry.ts",
     "preview": "vite preview",
     "test": "vitest",
@@ -15,6 +15,10 @@
     "audit": "better-npm-audit audit --level high --registry=https://registry.npmjs.org",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:generate": "node --env-file-if-exists=.env ./node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node --env-file-if-exists=.env ./node_modules/drizzle-kit/bin.cjs migrate && node --env-file-if-exists=.env --import tsx scripts/db-migrate-supplemental.ts",
     "type-check": "if [ -f scripts/airo-typecheck.mjs ]; then node scripts/airo-typecheck.mjs; else npx tsc --noEmit --pretty false; fi",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,md}\"",
     "clean": "rm -rf dist node_modules/.vite",

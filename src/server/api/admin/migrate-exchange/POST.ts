@@ -253,32 +253,7 @@ export default async function handler(_req: Request, res: Response): Promise<voi
       )
     `);
 
-    // Seed demo mandates
-    await db.execute(sql`
-      INSERT IGNORE INTO \`exchange_mandates\`
-        (\`mandate_ref\`, \`aircraft_category\`, \`preferred_manufacturers\`, \`preferred_models\`,
-         \`min_year\`, \`max_year\`, \`max_airframe_hours\`, \`min_range_nm\`, \`min_passengers\`,
-         \`budget_range\`, \`purchase_timeline\`, \`preferred_delivery_location\`,
-         \`additional_requirements\`, \`status\`)
-      VALUES
-        ('ALT-M-0041', 'Large Cabin', 'Gulfstream', 'G550, G600', 2015, NULL, 8000, 6000, 12,
-         '$25M – $40M', 'Within 90 days', 'KPBI or KTEB',
-         'Engine program enrollment required. No damage history. Prefer single-owner aircraft.', 'active'),
-        ('ALT-M-0042', 'Ultra Long Range', 'Bombardier', 'Global 7500, Global 8000', 2019, NULL, 3000, 7000, 14,
-         '$55M – $75M', 'Flexible, within 6 months', 'KLAX or KSFO',
-         'Must be enrolled on Smart Parts Plus. Prefer low-cycle airframe.', 'active'),
-        ('ALT-M-0043', 'Super Midsize', 'Cessna, Bombardier', 'Citation Longitude, Challenger 3500', 2018, NULL, 5000, 3500, 8,
-         '$12M – $18M', 'Within 120 days', 'KBNA or KMEM',
-         'Prefer aircraft with FANS 1/A+ and ADS-B Out. No charter history required.', 'active'),
-        ('ALT-M-0044', 'Large Cabin', 'Dassault', 'Falcon 8X, Falcon 6X', 2017, NULL, 6000, 6450, 10,
-         '$30M – $50M', 'Within 60 days', 'LFPB or EGLF',
-         'European registration preferred. Must have EASA maintenance records.', 'active'),
-        ('ALT-M-0045', 'Midsize', 'Embraer', 'Praetor 600', 2020, NULL, 2500, 4018, 9,
-         '$14M – $20M', 'Within 90 days', 'SBGR or SBBR',
-         'Brazilian-registered aircraft preferred. Proair or Embraer Executive Care enrollment.', 'active')
-    `);
-
-    res.json({ ok: true, message: 'Exchange tables created and demo mandates seeded.' });
+    res.json({ ok: true, message: 'Exchange tables created successfully.' });
   } catch (err) {
     console.error('Exchange migration error:', err);
     res.status(500).json({ error: 'Migration failed', message: String(err) });

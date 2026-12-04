@@ -46,14 +46,8 @@ function apiDevPlugin(): Plugin {
 }
 
 /**
- * Serves the pre-built output of an automation worktree when the
- * X-Worktree-Root header is present. Enables automation scan tools to
- * verify rendered HTML without affecting the user's live preview.
- *
- * Flow: dev-supervisor injects the header on requests carrying X-Base-Dir.
- * When the worktree has been built (dist/client/index.html exists), this
- * plugin serves the production build. Otherwise returns 503 so the
- * automation knows a build is needed first.
+ * Serves a configured automation worktree. The root is trusted process
+ * configuration; request headers never select a directory or module.
  */
 const MIME_TYPES: Record<string, string> = {
   ".js": "application/javascript",
@@ -75,8 +69,9 @@ function worktreePreviewPlugin(): Plugin {
     apply: "serve",
     configureServer(server: ViteDevServer) {
       server.middlewares.use(async (req, res, next) => {
-        const worktreeRoot = req.headers["x-worktree-root"] as string | undefined;
-        if (!worktreeRoot) return next();
+        const configuredRoot = process.env.WORKTREE_PREVIEW_ROOT;
+        if (!configuredRoot) return next();
+        const worktreeRoot = path.resolve(configuredRoot);
 
         const clientDir = path.join(worktreeRoot, "dist", "client");
         const indexPath = path.join(clientDir, "index.html");
@@ -112,6 +107,8 @@ function worktreePreviewPlugin(): Plugin {
           let cached = serverBundleCache.get(worktreeRoot);
           if (!cached || cached.mtimeMs < bundleMtime) {
             const cacheBuster: string = `?t=${bundleMtime}`;
+            // The import target is under the operator-configured root, never request-selected.
+            // eslint-disable-next-line no-unsanitized/method -- trusted WORKTREE_PREVIEW_ROOT and fixed bundle path
             const mod = await import(/* @vite-ignore */`${bundlePath}${cacheBuster}`);
             cached = { app: mod.default, mtimeMs: bundleMtime };
             serverBundleCache.set(worktreeRoot, cached);
@@ -195,18 +192,12 @@ function ssrDevPlugin(): Plugin {
   }
 
   async function renderFromWorktreeBuild(
-  runId: string,
+  configuredRoot: string,
   routePath: string,
   req: IncomingMessage,
   res: ServerResponse)
   : Promise<void> {
-    if (!/^[a-zA-Z0-9_-]+$/.test(runId)) {
-      res.statusCode = 400;
-      res.end(JSON.stringify({ error: "Invalid worktree runId" }));
-      return;
-    }
-
-    const worktreeRoot: string = `/tmp/auto-${runId}`;
+    const worktreeRoot = path.resolve(configuredRoot);
     const clientDir: string = path.join(worktreeRoot, "dist", "client");
     const indexPath: string = path.join(clientDir, "index.html");
 
@@ -239,6 +230,8 @@ function ssrDevPlugin(): Plugin {
       let cached = worktreeBundleCache.get(worktreeRoot);
       if (!cached || cached.mtimeMs < bundleMtime) {
         const cacheBuster: string = `?t=${bundleMtime}`;
+        // The import target is under the operator-configured root, never request-selected.
+        // eslint-disable-next-line no-unsanitized/method -- trusted WORKTREE_PREVIEW_ROOT and fixed bundle path
         const mod = await import(/* @vite-ignore */`${bundlePath}${cacheBuster}`);
         cached = { app: mod.default, mtimeMs: bundleMtime };
         worktreeBundleCache.set(worktreeRoot, cached);
@@ -284,11 +277,16 @@ function ssrDevPlugin(): Plugin {
           const routePath: string = stripped.length <= 8 ? "/" : "/" + stripped.slice(8).split("?")[0];
           await renderFromSource(server, routePath, req, res);
         } else if (stripped.startsWith("worktree/")) {
+          const configuredRoot = process.env.WORKTREE_PREVIEW_ROOT;
+          if (!configuredRoot) {
+            res.statusCode = 404;
+            res.end(JSON.stringify({ error: "Worktree preview is not configured" }));
+            return;
+          }
           const rest: string = stripped.slice("worktree/".length);
           const slashIdx: number = rest.indexOf("/");
-          const runId: string = slashIdx === -1 ? rest.split("?")[0] : rest.slice(0, slashIdx);
           const routePath: string = slashIdx === -1 ? "/" : "/" + rest.slice(slashIdx + 1).split("?")[0];
-          await renderFromWorktreeBuild(runId, routePath, req, res);
+          await renderFromWorktreeBuild(configuredRoot, routePath, req, res);
         } else {
           res.statusCode = 404;
           res.end(JSON.stringify({ error: "Unknown /__ssr/ variant" }));
@@ -322,7 +320,7 @@ if (corsOrigins.length === 0) {
   corsOrigins.push("*");
 }
 
-export default defineConfig(({ mode, isSsrBuild }) => ({
+export default defineConfig(({ isSsrBuild }) => ({
   envPrefix: ["VITE_", "SITE_"],
 
   plugins: [

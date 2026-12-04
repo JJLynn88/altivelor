@@ -35,10 +35,20 @@ export const db = drizzle(poolConnection, { schema, mode: 'default' });
 export async function testConnection(): Promise<boolean> {
   try {
     const connection = await poolConnection.getConnection();
-    await connection.ping();
-    connection.release();
-    return true;
-  } catch {
+    try {
+      await connection.ping();
+      return true;
+    } finally {
+      connection.release();
+    }
+  } catch (error) {
+    const code =
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error
+        ? String(error.code)
+        : 'UNKNOWN';
+    console.error(`Database health check failed (${code})`);
     return false;
   }
 }

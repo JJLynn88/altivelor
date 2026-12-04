@@ -70,6 +70,10 @@ function budgetCheck(aircraft: MockAircraft, maxBudgetUsdM: number | null): Budg
   return newOk || preOwnedOk;
 }
 
+function passesAgeFilter(aircraft: MockAircraft, maximumAge: number | null): boolean {
+  return maximumAge === null || CURRENT_YEAR - aircraft.introduced <= maximumAge;
+}
+
 // ─── Test data ────────────────────────────────────────────────────────────────
 
 const turboprop: MockAircraft = {
@@ -248,11 +252,8 @@ describe('P4 — Age screening uses model introduction year with disclosure', ()
   });
 
   it('age filter of null (no filter) passes all aircraft', () => {
-    [turboprop, lightJet, ultraLongRange].forEach((a) => {
-      const modelAge = CURRENT_YEAR - a.introduced;
-      expect(null === null || modelAge <= (null as unknown as number)).toBe(true);
-      // Correct check: null filter = always pass
-      expect(null === null ? true : modelAge <= 5).toBe(true);
-    });
+    expect([turboprop, lightJet, ultraLongRange].every((aircraft) =>
+      passesAgeFilter(aircraft, null),
+    )).toBe(true);
   });
 });

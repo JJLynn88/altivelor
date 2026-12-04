@@ -18,6 +18,7 @@ export function createAiroBrowserRouter(
   options: AiroBrowserRouterOptions
 ): AiroBrowserRouter {
   const { notFoundRouteId: _notFoundRouteId, patchRoutesOnNavigation, ...routerOptions } = options;
+  void _notFoundRouteId;
   if (patchRoutesOnNavigation !== undefined) {
     throw new Error('createAiroBrowserRouter does not support patchRoutesOnNavigation');
   }

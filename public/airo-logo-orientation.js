@@ -176,7 +176,6 @@
           }).catch(function (err) {
             pollFailures++
             if (pollFailures === 1) {
-              // eslint-disable-next-line no-console
               console.warn('[airo-logo-orientation] manifest poll failed:', err.message || err)
             }
             if (pollFailures >= 5) {

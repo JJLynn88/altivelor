@@ -75,7 +75,9 @@ function useStaleSessionRecovery(error: unknown, isPending: boolean, isAuthentic
 }
 
 export const authClient = _authClient;
-export const { signIn, signUp, signOut } = _authClient;
+export const signIn = _authClient.signIn;
+export const signUp = _authClient.signUp;
+export const signOut = _authClient.signOut;
 
 /**
  * useSession — null-safe session hook.

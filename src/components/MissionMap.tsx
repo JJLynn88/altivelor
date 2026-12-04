@@ -73,17 +73,19 @@ export default function MissionMap({ homeCity, destinations, onSelectCity }: Mis
     fetch('/data/world-110m.json')
       .then((r) => r.json())
       .then((d: Topology) => setTopoData(d))
-      .catch(() => { /* degrade silently */ });
+      .catch((error: unknown) => {
+        console.error('Failed to load world map data:', error);
+      });
   }, []);
 
   // Center on home city when it changes
   useEffect(() => {
-    if (!homeCity) return;
+    if (!homeCity?.id) return;
     const proj = geoMercator().scale(153).translate([W / 2, H / 2 + 40]);
     const pt = proj([homeCity.lon, homeCity.lat]);
     if (!pt) return;
     setView({ scale: 2, tx: W / 2 - pt[0] * 2, ty: H / 2 - pt[1] * 2 });
-  }, [homeCity?.id]);
+  }, [homeCity?.id, homeCity?.lat, homeCity?.lon]);
 
   const projection = geoMercator().scale(153).translate([W / 2, H / 2 + 40]);
   const pathGen = geoPath(projection);

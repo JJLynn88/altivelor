@@ -165,49 +165,14 @@ export default function AircraftFiltersPanel({ filters, onChange, totalCount }: 
               />
             </div>
 
-            {/* Airframe hours */}
-            <div>
-              <label className="block text-[9px] tracking-[0.2em] uppercase text-[hsl(var(--navy)/0.5)] mb-1.5" style={{ fontFamily: 'var(--font-sans)' }}>
-                Airframe Hours
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  placeholder="Min"
-                  value={filters.min_hours || ''}
-                  onChange={e => set('min_hours', e.target.value)}
-                  className="flex-1 px-2.5 py-2 text-xs border border-[hsl(var(--gold)/0.4)] bg-white text-[hsl(var(--navy))] focus:outline-none focus:border-[hsl(var(--navy))]"
-                  style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
-                />
-                <span className="text-xs text-[hsl(var(--navy)/0.4)]">–</span>
-                <input
-                  type="number"
-                  placeholder="Max"
-                  value={filters.max_hours || ''}
-                  onChange={e => set('max_hours', e.target.value)}
-                  className="flex-1 px-2.5 py-2 text-xs border border-[hsl(var(--gold)/0.4)] bg-white text-[hsl(var(--navy))] focus:outline-none focus:border-[hsl(var(--navy))]"
-                  style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
-                />
-              </div>
-            </div>
           </div>
 
           {/* Checkboxes */}
           <div className="flex flex-wrap gap-4 pt-3 border-t border-[hsl(var(--gold)/0.2)]">
             <FilterCheckbox
-              label="No Damage History"
-              checked={filters.damage_history === 'false'}
-              onChange={v => set('damage_history', v ? 'false' : '')}
-            />
-            <FilterCheckbox
               label="Altivelor Verified Only"
               checked={filters.altivelor_verified === 'true'}
               onChange={v => set('altivelor_verified', v ? 'true' : '')}
-            />
-            <FilterCheckbox
-              label="Include Off-Market"
-              checked={filters.off_market === 'true'}
-              onChange={v => set('off_market', v ? 'true' : '')}
             />
           </div>
 

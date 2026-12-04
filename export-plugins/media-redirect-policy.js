@@ -64,7 +64,6 @@ function rawAuthorityHost(value) {
  */
 export function isServedRedirectUrl(value, hosts) {
   // WHATWG strips surrounding whitespace and inner tab or newline characters; Go rejects them.
-  // eslint-disable-next-line no-control-regex
   if (value !== value.trim() || /[\x00-\x1F\x7F]/.test(value)) return false;
   if (!URL.canParse(value)) return false;
   const url = new URL(value);

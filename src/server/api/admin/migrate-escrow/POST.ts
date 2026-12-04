@@ -73,62 +73,7 @@ export default async function handler(_req: Request, res: Response): Promise<voi
       )
     `);
 
-    // Seed demo transaction
-    const [existingRows] = await conn.execute<mysql.RowDataPacket[]>(
-      `SELECT id FROM escrow_transactions WHERE txn_ref = ? LIMIT 1`,
-      ['ALT-ESC-0001']
-    );
-
-    let txnId: number;
-    if (existingRows.length === 0) {
-      const [insertResult] = await conn.execute<mysql.ResultSetHeader>(
-        `INSERT INTO escrow_transactions (
-          txn_ref, status, aircraft_description, aircraft_year, aircraft_msn,
-          purchase_price_display, initial_deposit_display, remaining_balance_display,
-          commission_display, escrow_fee_display, closing_date,
-          buyer_verification_status, seller_verification_status,
-          purchase_agreement_status, title_lien_status, inspection_status,
-          closing_conditions_met, closing_conditions_notes, settlement_instructions_status, demo_mode
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          'ALT-ESC-0001', 'inspection_complete',
-          'Gulfstream G600', 2021, '73041',
-          '$38,500,000', '$3,850,000', '$34,650,000',
-          '$770,000', '$19,250', '2026-12-19',
-          'verified', 'verified',
-          'executed', 'clear', 'complete',
-          0,
-          'Buyer financing confirmation pending. Seller delivery location confirmation pending.',
-          'draft', 1,
-        ]
-      );
-      txnId = insertResult.insertId;
-
-      const events: [string, string, string][] = [
-        ['transaction_opened', 'system', 'Transaction ALT-ESC-0001 opened in demonstration mode. No funds held.'],
-        ['buyer_verification_submitted', 'buyer', 'Buyer identity and financial capability documentation submitted for verification.'],
-        ['seller_verification_submitted', 'seller', 'Seller identity and authority-to-sell documentation submitted for verification.'],
-        ['buyer_verification_complete', 'escrow_officer', 'Buyer verification complete. Identity and financial capability confirmed.'],
-        ['seller_verification_complete', 'escrow_officer', 'Seller verification complete. Identity and authority to sell confirmed.'],
-        ['purchase_agreement_received', 'legal_rep', 'Executed purchase agreement received and filed.'],
-        ['title_search_initiated', 'escrow_officer', 'Title and lien search initiated with independent title company.'],
-        ['title_clear_confirmed', 'escrow_officer', 'Title and lien search complete. Title confirmed clear of encumbrances.'],
-        ['inspection_scheduled', 'buyer', 'Pre-purchase inspection scheduled at KBNA. Inspector: Aviation Technical Services.'],
-        ['inspection_complete', 'escrow_officer', 'Pre-purchase inspection complete. No material discrepancies noted. Report filed in document vault.'],
-        ['settlement_instructions_draft_issued', 'escrow_officer', 'Draft settlement instructions issued to buyer and seller legal representatives for review. Wire instructions not yet finalized.'],
-      ];
-
-      for (const [type, role, desc] of events) {
-        await conn.execute(
-          `INSERT INTO escrow_events (txn_id, event_type, actor_role, description, is_demo) VALUES (?, ?, ?, ?, 1)`,
-          [txnId, type, role, desc]
-        );
-      }
-    } else {
-      txnId = existingRows[0].id as number;
-    }
-
-    res.json({ ok: true, message: 'Escrow tables created and demo transaction seeded.', txnId });
+    res.json({ ok: true, message: 'Escrow tables created successfully.' });
   } catch (err) {
     console.error('Migrate escrow error:', err);
     res.status(500).json({ error: 'Migration failed', message: String(err) });

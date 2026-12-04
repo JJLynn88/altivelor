@@ -7,8 +7,7 @@
  * - Apply migrations: npx drizzle-kit migrate
  *
  * Configuration source:
- * - Reads from $NOMAD_TASK_DIR/config.json (defaults to /local/config.json)
- * - Throws error if config file not found or invalid
+ * - Uses DB_* environment variables, with a legacy Nomad config fallback.
  */
 import { defineConfig } from 'drizzle-kit';
 import { getDatabaseCredentials } from './src/server/db/config';
@@ -27,7 +26,7 @@ export default defineConfig({
     database: credentials.database,
     ssl: {
       rejectUnauthorized: false,
-    }
+    },
   },
   verbose: true,
   strict: false,

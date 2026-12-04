@@ -61,8 +61,15 @@ Browser
 - `src/server/db/schema.ts` defines the MySQL schema. `src/server/db/client.ts`
   connects with `mysql2` and Drizzle ORM.
 - `src/server/db/config.ts` reads credentials from
-  `$NOMAD_TASK_DIR/config.json` (default `/local/config.json`), under the
-  `DATABASE.VALUE` object. The database is not included in this repository.
+  `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (or `DB_PASS`), and `DB_NAME`;
+  it retains `$NOMAD_TASK_DIR/config.json` (default `/local/config.json`) as a
+  fallback for existing deployments. Local development uses the MySQL service
+  in `compose.yaml` and the ignored `.env` file. Database files and secrets are
+  not part of this repository.
+- `drizzle/` contains versioned Drizzle migrations. `npm run db:migrate` applies
+  them and runs the idempotent supplemental table migrations through
+  `scripts/db-migrate-supplemental.ts`. The admin migration endpoints remain
+  available for protected operational use.
 - `src/server/lib/emailProvider.ts` supports Resend, SendGrid, and Postmark;
   without a configured provider it reports that email was not sent.
 - `export-plugins/airo-secrets.ts` is a local adapter that reads server secrets
@@ -74,6 +81,9 @@ Browser
 - Vite builds the browser bundle and SSR bundle (`npm run build`).
 - Vitest runs unit/component tests (`npm test -- --run`); ESLint and TypeScript
   are available as `npm run lint` and `npm run type-check`.
+- Local MySQL can be started with `npm run db:up` and stopped with
+  `npm run db:down`. Applying migrations requires the DB service and the local
+  database settings.
 - Node.js `>=22.22.0` is required.
 
 ## Portability and external services
@@ -87,9 +97,11 @@ Browser
   external presentation dependency. Logo media URLs include vendor
   customer/session identifiers; these are URL metadata, not API credentials.
   Review or replace them before making the repository or manifest public.
-- The server is not fully portable without a MySQL service plus its external
-  config file. Authentication additionally requires `BETTER_AUTH_SECRET`, and
-  admin/email functions require their respective server-only secrets.
+- The server is not fully portable without a MySQL service. Local development
+  can use the provided Compose service; hosted deployments need their own
+  database configuration. Authentication additionally requires
+  `BETTER_AUTH_SECRET`, and admin/email functions require their respective
+  server-only secrets.
 - Better Auth currently trusts localhost and Airo preview origins in its
   origin callback. Validate/update that allowlist for a separately hosted
   production domain before enabling sign-in there.
