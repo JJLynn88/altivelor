@@ -26,9 +26,9 @@
   media resolver, cabin, and mission surfaces; its changed-file list contains
   no Drizzle schemas or migrations. Resolver tests enforce exact model identity
   and confirmed media rights. It does not yet read the database media registry;
-  that adapter is tracked in #6. In its own `/tmp/altivelor-pr2` worktree, 321
-  tests passed; type-check, ESLint, and client + SSR production builds passed.
-  GitHub reported no checks for PR #2 at review time.
+  that adapter remains tracked in #6. The showroom branch now merges the
+  database branch as parent commit `50fc4be`, with the showroom-only diff based
+  on `feature/aviation-intelligence-database`; PR #2 was retargeted accordingly.
 - The final aviation migration contains 40 new tables, 66 new foreign keys, no
   destructive DDL, and no MySQL identifiers longer than 64 characters. An
   initial overlength FK was caught by a fresh-database run and shortened before
@@ -62,9 +62,10 @@
   emitted a non-blocking Node.js 20 deprecation annotation for the v4 actions.
   The workflow now uses the current v7 checkout and setup-node actions; both
   subsequent push- and PR-triggered runs passed without that annotation.
-- PR #2's own worktree was independently validated: 321 tests (16 files),
-  TypeScript, ESLint, and client + SSR builds passed. Its open draft PR currently
-  has no GitHub Actions check reported.
+- The integrated database/showroom candidate passed 333 tests (19 files),
+  TypeScript, ESLint, client + SSR builds, and the disposable-MySQL importer
+  integration run. PR #2 and PR #8 checks were pending at the time of this
+  report update.
 - Playwright Chromium inspection covered the homepage, Virtual Showroom, and
   completeness admin screen at 1440px and 390px widths. Homepage and showroom
   had no horizontal overflow, broken `<img>` elements, or browser/page errors.
@@ -73,8 +74,9 @@
   where approved media is unavailable; this is a known #5 product gap, not
   replaced with guessed imagery. The new dashboard uses the same dark/navy and
   gold visual system and keeps its API key in an input.
-- New prioritized follow-ups #6 and #7 cover rights-checked database media
-  integration and MySQL-backed importer tests. Existing #3–#5 remain open.
+- Issue #7's MySQL-backed importer integration coverage is implemented and
+  locally verified; hosted CI is the remaining gate. Issue #6's rights-checked
+  database media integration remains open. Existing #3–#5 remain open.
 
 ## Resume and database migration
 
