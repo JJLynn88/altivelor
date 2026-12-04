@@ -44,6 +44,7 @@ jobs:
       DB_PASSWORD: ci-app-password-only
       DB_NAME: altivelor_ci
       MYSQL_ROOT_PASSWORD: ci-root-password-only
+      MYSQL_ROOT_USER: root
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -56,6 +57,8 @@ jobs:
         run: npm ci
       - name: Apply migrations to fresh MySQL
         run: npm run db:migrate
+      - name: Test aviation importer against disposable MySQL
+        run: npm run db:aviation-import:test
       - name: Run ESLint
         run: npm run lint
       - name: Run automated tests

@@ -20,6 +20,7 @@
     "db:generate": "node --env-file-if-exists=.env ./node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --env-file-if-exists=.env ./node_modules/drizzle-kit/bin.cjs migrate && node --env-file-if-exists=.env --import tsx scripts/db-migrate-supplemental.ts",
     "db:aviation-import": "node --env-file-if-exists=.env --import tsx scripts/import-aviation-specifications.ts",
+    "db:aviation-import:test": "node --env-file-if-exists=.env --import tsx scripts/test-aviation-import-integration.ts",
     "type-check": "if [ -f scripts/airo-typecheck.mjs ]; then node scripts/airo-typecheck.mjs; else npx tsc --noEmit --pretty false; fi",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,md}\"",
     "clean": "rm -rf dist node_modules/.vite",

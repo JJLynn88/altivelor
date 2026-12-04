@@ -34,6 +34,18 @@ each value to `pending`; a value may be marked `verified` only when both the
 verifier identity and verification timestamp are supplied. A source citation or
 document hash alone does not establish verification.
 
+The CI integration test creates a uniquely named disposable MySQL schema and
+uses only synthetic fixture data (not aircraft or manufacturer specifications):
+
+```sh
+MYSQL_ROOT_PASSWORD=<local-test-root-password> npm run db:aviation-import:test
+```
+
+Set `DB_HOST` and `DB_PORT` for the local MySQL service. The test applies all
+migrations, verifies repeat imports, source revision history, transaction
+rollback on conflicts, and rejection of invalid or out-of-directory evidence.
+It drops its schema and removes its temporary evidence files on completion.
+
 `requiredFields` defines the expected fields for a variant and is the denominator
 for completeness reporting. The admin-only page at
 `/admin/aviation-completeness` reads `/api/admin/aviation/completeness`, which

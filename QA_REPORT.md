@@ -46,9 +46,13 @@
   revisions, and makes exact reruns idempotent. No real aircraft data was
   imported. A disposable MySQL integration run inserted one synthetic source
   revision/value and required-field row; an exact second run reported zero
-  inserts and one unchanged value. The temporary schema and evidence fixture
-  are removed after validation. Automated importer integration coverage is
-  tracked in #7; OEM source acquisition and curator workflow remain open work.
+  inserts and one unchanged value. The new #7 integration harness applies
+  migrations to a fresh disposable schema and additionally verifies changed
+  source revisions preserve historical values, conflicting revision labels and
+  field values roll back all writes, and invalid hashes and out-of-batch evidence
+  paths fail without writes. The local MySQL run passed; its temporary schema
+  and synthetic evidence files were removed. OEM source acquisition and curator
+  workflow remain open work.
 - Full feature-branch validation: 323 tests passed (17 files), TypeScript,
   ESLint, and client + SSR production builds passed. Build warnings remain for
   the large client chunk (~1.46 MB), upstream Zod Rollup annotations, and the
