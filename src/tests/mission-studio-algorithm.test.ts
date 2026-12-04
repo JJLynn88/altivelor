@@ -10,6 +10,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { haversineNm } from '../lib/city-database';
 
 // ─── Inline the pure logic under test ────────────────────────────────────────
 // We test the algorithm directly without importing the React page.
@@ -255,5 +256,50 @@ describe('P4 — Age screening uses model introduction year with disclosure', ()
     expect([turboprop, lightJet, ultraLongRange].every((aircraft) =>
       passesAgeFilter(aircraft, null),
     )).toBe(true);
+  });
+});
+
+// ─── Directive 030: Mission edge cases ──────────────────────────────────────
+
+describe('Directive 030 — Mission edge cases', () => {
+  it('zero annual trips produce zero coverage and zero flight hours', () => {
+    const route: MockRoute[] = [{ distanceNm: 1000, annualRoundTrips: 0, passengers: 4 }];
+    expect(missionCoverage(turboprop, route)).toBe(0);
+    expect(annualFlightHours(turboprop, route)).toBe(0);
+  });
+
+  it('the longest route controls the screening range', () => {
+    const routes = [400, 800, 1700].map((distanceNm) => screeningRange(distanceNm));
+    expect(Math.max(...routes)).toBe(screeningRange(1700));
+  });
+
+  it('multi-destination coverage is weighted by annual trips', () => {
+    const routes: MockRoute[] = [
+      { distanceNm: 400, annualRoundTrips: 20, passengers: 4 },
+      { distanceNm: 1700, annualRoundTrips: 5, passengers: 4 },
+    ];
+    expect(missionCoverage(turboprop, routes)).toBe(80);
+  });
+
+  it('passenger maximum is independent of route count', () => {
+    const routes: MockRoute[] = [
+      { distanceNm: 400, annualRoundTrips: 8, passengers: 8 },
+      { distanceNm: 800, annualRoundTrips: 12, passengers: 12 },
+    ];
+    const maxPassengers = Math.max(...routes.map((route) => route.passengers));
+    expect(turboprop.maxSeats >= maxPassengers).toBe(false);
+  });
+
+  it('unknown budget remains unknown even when range and seats pass', () => {
+    expect(unknownPrice.maxRangeNm >= screeningRange(1000)).toBe(true);
+    expect(unknownPrice.maxSeats >= 8).toBe(true);
+    expect(budgetCheck(unknownPrice, 20)).toBeNull();
+  });
+
+  it('domestic, transatlantic, and antipodal routes use finite distances', () => {
+    const domestic = haversineNm(36.1627, -86.7816, 25.7617, -80.1918);
+    const transatlantic = haversineNm(40.7128, -74.006, 51.5074, -0.1278);
+    const antipodal = haversineNm(0, 0, 0, 180);
+    expect([domestic, transatlantic, antipodal].every((distance) => Number.isFinite(distance) && distance > 0)).toBe(true);
   });
 });

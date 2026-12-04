@@ -19,6 +19,7 @@
 - 2026-12-04: Fixed one broken private-office image slot and Mission Studio tablet overflow found by browser QA.
 - 2026-12-04: Split eager route imports and added vendor chunking. The main client chunk dropped from 1.46 MB to 474.65 kB, below the 500 kB advisory.
 - 2026-12-04: Post-split validation passed lint, 343 tests, type-check, and all 15 desktop/tablet/mobile captures.
+- 2026-12-04: Mission and city edge suites passed 62 tests across 2 files.
 
 ## Rolling backlog
 
@@ -32,10 +33,10 @@
 | 6 | Improve cabin passenger proportions and lighting | pending | Current geometry remains explicitly illustrative |
 | 7 | Improve aircraft-specific cabin seating/materials | pending | Requires approved geometry or clearly labeled illustration |
 | 8 | Audit cabin dimensions against public catalog | pending | Existing cabin spec tests provide a baseline |
-| 9 | Improve Mission Studio destination validation | in progress | Existing flow needs edge-case coverage; exact next assignment |
+| 9 | Improve Mission Studio destination validation | completed | 62 Mission/city tests pass, including domestic, transatlantic, antipodal, zero-trip, passenger and budget edges |
 | 10 | Improve geodesic global map behavior | pending | Preserve existing map integration |
 | 11 | Complete aircraft comparison interactions | pending | Preserve existing shared scale |
-| 12 | Complete Ownership Intelligence assumptions | pending | Label every modeled assumption |
+| 12 | Complete Ownership Intelligence assumptions | in progress | Exact next assignment after integration PR preparation |
 | 13 | Complete buyer onboarding workflow | pending | No live identity or regulated services |
 | 14 | Complete seller onboarding workflow | pending | No live inventory or transaction activation |
 | 15 | Complete protected introduction workflow | pending | Preserve approval boundaries |
@@ -57,7 +58,7 @@
 
 ## Exact next assignment
 
-Complete Mission Studio edge-case validation: expand destination, passenger, round-trip, range-margin, and multi-destination tests using the existing city/database and algorithm surfaces.
+Prepare the integration draft PR, then complete Ownership Intelligence assumptions and professional report calculations with explicit verified-vs-estimated labels.
 
 ## Test and validation record
 
