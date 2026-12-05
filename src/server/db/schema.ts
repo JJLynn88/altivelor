@@ -15,6 +15,8 @@ import {
   index,
   foreignKey,
   uniqueIndex,
+  customType,
+  primaryKey,
 } from 'drizzle-orm/mysql-core';
 import { sql } from 'drizzle-orm';
 import {
@@ -1051,3 +1053,56 @@ export const aviationMarketPriceTransactions = mysqlTable('av_market_price_trans
     foreignColumns: [aviationMarketPrices.id],
   }),
 ]);
+
+// ─── Transaction rooms (server-side persistence, Directive 052) ───────────────
+// Documents are stored only as AES-256-GCM ciphertext. Provider access requires a participant row assigned by
+// an administrator AND owner consent recorded on the handoff. Events are append-only.
+
+const mediumBlob = customType<{ data: Buffer }>({ dataType: () => 'mediumblob' });
+
+export const txRooms = mysqlTable('tx_rooms', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  ownerUserId: varchar('owner_user_id', { length: 36 }).notNull().references(() => user.id, { onDelete: 'cascade' }),
+  aircraftLabel: varchar('aircraft_label', { length: 120 }).notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [index('tx_rooms_owner_idx').on(table.ownerUserId)]);
+
+export const txParticipants = mysqlTable('tx_participants', {
+  roomId: varchar('room_id', { length: 36 }).notNull().references(() => txRooms.id, { onDelete: 'cascade' }),
+  userId: varchar('user_id', { length: 36 }).notNull().references(() => user.id, { onDelete: 'cascade' }),
+  role: mysqlEnum('role', ['insurance-intake', 'counsel', 'escrow-provider', 'title-provider']).notNull(),
+  assignedBy: varchar('assigned_by', { length: 36 }).notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [primaryKey({ columns: [table.roomId, table.userId] })]);
+
+export const txDocuments = mysqlTable('tx_documents', {
+  roomId: varchar('room_id', { length: 36 }).notNull().references(() => txRooms.id, { onDelete: 'cascade' }),
+  id: varchar('id', { length: 16 }).notNull(),
+  kind: varchar('kind', { length: 32 }).notNull(),
+  status: mysqlEnum('status', ['requested', 'provided', 'accepted', 'rejected']).notNull().default('requested'),
+  fileName: varchar('file_name', { length: 80 }),
+  mimeType: varchar('mime_type', { length: 32 }),
+  sizeBytes: int('size_bytes'),
+  sharedWith: json('shared_with').$type<string[]>().notNull(),
+  ciphertext: mediumBlob('ciphertext'),
+  iv: varchar('iv', { length: 24 }),
+  authTag: varchar('auth_tag', { length: 32 }),
+  keyVersion: int('key_version'),
+  sha256: varchar('sha256', { length: 64 }),
+  uploadedAt: timestamp('uploaded_at'),
+}, (table) => [primaryKey({ columns: [table.roomId, table.id] })]);
+
+export const txHandoffs = mysqlTable('tx_handoffs', {
+  roomId: varchar('room_id', { length: 36 }).notNull().references(() => txRooms.id, { onDelete: 'cascade' }),
+  target: mysqlEnum('target', ['insurance-intake', 'counsel', 'escrow-provider', 'title-provider']).notNull(),
+  status: mysqlEnum('status', ['not-started', 'requested', 'acknowledged', 'in-progress', 'completed', 'declined']).notNull().default('not-started'),
+  consented: boolean('consented').notNull().default(false),
+}, (table) => [primaryKey({ columns: [table.roomId, table.target] })]);
+
+export const txEvents = mysqlTable('tx_events', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  roomId: varchar('room_id', { length: 36 }).notNull().references(() => txRooms.id, { onDelete: 'cascade' }),
+  at: varchar('at', { length: 32 }).notNull(),
+  actor: varchar('actor', { length: 80 }).notNull(),
+  action: varchar('action', { length: 160 }).notNull(),
+}, (table) => [index('tx_events_room_idx').on(table.roomId, table.id)]);

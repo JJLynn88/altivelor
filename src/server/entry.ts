@@ -50,6 +50,14 @@ import market_intelligence__subscription__post from "./api/market-intelligence/s
 import market_intelligence__value_estimate__post from "./api/market-intelligence/value-estimate/POST";
 import mission__match__post from "./api/mission/match/POST";
 import media_catalog__aircraftId__get from "./api/media/catalog/[aircraftId]/GET";
+import transaction_rooms__post from "./api/transaction-rooms/POST";
+import transaction_rooms__get from "./api/transaction-rooms/GET";
+import transaction_rooms__room__get from "./api/transaction-rooms/room/GET";
+import transaction_rooms__room__delete from "./api/transaction-rooms/room/DELETE";
+import transaction_rooms__actions__post from "./api/transaction-rooms/actions/POST";
+import transaction_rooms__participants__post from "./api/transaction-rooms/participants/POST";
+import transaction_rooms__document__put from "./api/transaction-rooms/document/PUT";
+import transaction_rooms__document__get from "./api/transaction-rooms/document/GET";
 import member__preferences__get from "./api/member/preferences/GET";
 import member__preferences__put from "./api/member/preferences/PUT";
 import verification__status__subjectId__get from "./api/verification/status/[subjectId]/GET";
@@ -73,6 +81,7 @@ import {
   submissionRateLimit,
   inquiryRateLimit,
   uploadRateLimit,
+  roomUploadRateLimit,
 } from './middleware/rateLimiter.js';
 
 export interface SsrRenderResult {
@@ -357,6 +366,14 @@ app.post("/api/market-intelligence/subscription", market_intelligence__subscript
 app.post("/api/market-intelligence/value-estimate", market_intelligence__value_estimate__post);
 app.post("/api/mission/match", mission__match__post);
 app.get("/api/media/catalog/:aircraftId", media_catalog__aircraftId__get);
+app.post("/api/transaction-rooms", submissionRateLimit, transaction_rooms__post);
+app.get("/api/transaction-rooms", transaction_rooms__get);
+app.get("/api/transaction-rooms/:roomId", transaction_rooms__room__get);
+app.delete("/api/transaction-rooms/:roomId", submissionRateLimit, transaction_rooms__room__delete);
+app.post("/api/transaction-rooms/:roomId/actions", submissionRateLimit, transaction_rooms__actions__post);
+app.post("/api/transaction-rooms/:roomId/participants", submissionRateLimit, transaction_rooms__participants__post);
+app.put("/api/transaction-rooms/:roomId/documents/:docId", roomUploadRateLimit, express.raw({ type: ["application/pdf", "image/png", "image/jpeg"], limit: "10mb" }), transaction_rooms__document__put);
+app.get("/api/transaction-rooms/:roomId/documents/:docId", transaction_rooms__document__get);
 app.get("/api/member/preferences", member__preferences__get);
 app.get("/api/verification/status/:subjectId", verification__status__subjectId__get);
 app.put("/api/member/preferences", member__preferences__put);

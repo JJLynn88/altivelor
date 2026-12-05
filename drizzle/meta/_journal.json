@@ -43,6 +43,13 @@
       "when": 1796438024405,
       "tag": "0005_free_betty_ross",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796487191420,
+      "tag": "0006_gorgeous_layla_miller",
+      "breakpoints": true
     }
   ]
 }

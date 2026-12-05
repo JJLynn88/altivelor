@@ -82,3 +82,13 @@ export const generalRateLimit = rateLimit({
   message: { error: 'Too many requests. Please slow down.' },
   validate: { trustProxy: false },
 });
+
+/** Document uploads into an authenticated transaction room (a room needs about seven documents plus replacements). */
+export const roomUploadRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many document uploads. Please try again later.' },
+  validate: { trustProxy: false },
+});
