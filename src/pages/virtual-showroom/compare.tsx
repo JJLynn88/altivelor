@@ -8,6 +8,7 @@ import {
   formatDimension,
   inchesToFtIn,
 } from '@/lib/showroom-data';
+import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import AircraftCabinCutaway from '@/components/AircraftCabinCutaway';
 import { useState } from 'react';
 import { showroom_compare } from 'virtual:content';
@@ -158,7 +159,7 @@ export default function ShowroomComparePage() {
         ) : (
           <section className="bg-[hsl(var(--ivory))] py-10 overflow-x-auto">
             <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-              <table className="w-full border-collapse" style={{ minWidth: `${180 + aircraft.length * 240}px`, tableLayout: 'fixed' }}>
+              <table className="w-full border-collapse" style={{ minWidth: `${180 + Math.max(aircraft.length, 4) * 240}px`, tableLayout: 'fixed' }}>
                 <thead>
                   <tr>
                     <th className="w-44 text-left py-3 pr-4 align-bottom">
@@ -177,6 +178,9 @@ export default function ShowroomComparePage() {
                         <p className="text-xl font-normal text-[hsl(var(--navy))] leading-tight mb-2" style={{ fontFamily: 'var(--font-heading)' }}>
                           {a.model}
                         </p>
+                        <div className="relative mb-3 aspect-[2/1] overflow-hidden" style={{ borderRadius: '2px' }}>
+                          <AircraftExteriorMedia aircraft={a} />
+                        </div>
                         {/* Mini cross-section */}
                         <AircraftCabinCutaway
                           aircraft={a}

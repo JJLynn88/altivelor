@@ -1,14 +1,17 @@
-import AircraftPhoto from '@/components/AircraftPhoto';
+import ListingMedia from '@/components/ListingMedia';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useLoaderData } from 'react-router';
 import { ArrowLeft, CheckCircle, X } from 'lucide-react';
 import { type Aircraft, formatPrice, formatInches } from '@/lib/aircraft-types';
+import { getDemoListings } from '@/lib/demo-listings';
+import { isAcademicDemo } from '@/lib/demo-mode';
 import { aircraft_compare } from 'virtual:content';
 
 export async function loader({ request }: { request: Request }) {
   const url = new URL(request.url);
   const ids = url.searchParams.get('ids') || '';
   if (!ids) return { aircraft: [] };
+  if (isAcademicDemo()) return { aircraft: getDemoListings(ids.split(',').slice(0, 4)) };
   const res = await fetch(`/api/aircraft/compare?ids=${ids}`);
   if (!res.ok) return { aircraft: [] };
   return { aircraft: await res.json() as Aircraft[] };
@@ -109,7 +112,7 @@ export default function AircraftComparePage() {
                     {aircraft.map((a) => (
                       <th key={a.id} className="text-left py-3 px-4 align-bottom border-l border-[hsl(var(--gold)/0.3)]">
                         <div className="relative overflow-hidden aspect-video mb-3 w-full max-w-[200px]" style={{ borderRadius: '2px' }}>
-                          <AircraftPhoto alt="" pendingLabel="Listing photography pending" />
+                          <ListingMedia aircraft={a} />
                         </div>
                         <div className="flex items-center gap-1.5 mb-1">
                           {a.altivelorVerified && <CheckCircle className="w-3 h-3 text-[hsl(var(--gold))]" />}

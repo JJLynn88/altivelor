@@ -11,9 +11,11 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { Maximize2, ChevronLeft, ChevronRight, ExternalLink, ZoomIn, ZoomOut, X, Info } from 'lucide-react';
-import { resolveAircraftMediaZone } from '@/lib/aircraft-media-resolver';
+import { Maximize2, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, X, Info } from 'lucide-react';
+import { resolveAircraftMediaZone, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
 import type { MediaZone, ShowroomAircraft } from '@/lib/showroom-data';
+import AircraftPhoto from '@/components/AircraftPhoto';
+import CabinLayoutSchematic from '@/components/CabinLayoutSchematic';
 
 interface AircraftGalleryProps {
   aircraft: ShowroomAircraft;
@@ -262,25 +264,36 @@ export default function AircraftGallery({ aircraft, initialZoneIdx = 0 }: Aircra
   };
 
   if (availableZones.length === 0) {
-    // All zones pending — compact pending state
+    const cabin = resolveIllustrativeCabinMedia(aircraft);
     return (
-      <div className="border border-[hsl(var(--gold)/0.3)] p-8 text-center" style={{ borderRadius: '2px' }}>
-        <p className="text-[10px] tracking-[0.2em] uppercase text-[hsl(var(--gold))] mb-2" style={{ fontFamily: 'var(--font-sans)' }}>
-          Photography Pending
-        </p>
-        <p className="text-sm text-[hsl(var(--navy)/0.6)] mb-4" style={{ fontFamily: 'var(--font-sans)' }}>
-          Manufacturer-authorized photography for the {aircraft.fullName} is pending acquisition.
-        </p>
-        {aircraft.manufacturerDocs.length > 0 && (
-          <a
-            href={aircraft.manufacturerDocs[0].url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.6)] hover:text-[hsl(var(--navy))] transition-colors"
-            style={{ fontFamily: 'var(--font-sans)' }}
-          >
-            View on {aircraft.manufacturer} website <ExternalLink className="w-3 h-3" />
-          </a>
+      <div>
+        {!cabin && <CabinLayoutSchematic aircraft={aircraft} />}
+        {cabin && (
+          <figure className="m-0">
+            <div className="relative overflow-hidden bg-[hsl(var(--navy-deep))]" style={{ borderRadius: '2px', aspectRatio: '16 / 9' }}>
+              <AircraftPhoto
+                src={cabin.url}
+                alt={`${aircraft.fullName} illustrative cabin concept; not verified aircraft photography`}
+                data-showroom-illustration="true"
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+              <span className="absolute bottom-3 left-3 border border-[hsl(var(--gold)/0.55)] bg-[hsl(var(--navy-deep)/0.9)] px-3 py-2 text-[9px] uppercase tracking-[0.12em] text-[hsl(var(--ivory))]" style={{ fontFamily: 'var(--font-sans)' }}>
+                Illustrative cabin concept · not aircraft photography
+              </span>
+            </div>
+            <figcaption className="mt-2 text-[10px] italic text-[hsl(var(--navy)/0.5)]" style={{ fontFamily: 'var(--font-sans)' }}>
+              {cabin.provenanceNote} {aircraft.manufacturer}-authorized cabin photography will replace it once rights are confirmed.
+              {aircraft.manufacturerDocs.length > 0 && (
+                <>
+                  {' '}
+                  <a href={aircraft.manufacturerDocs[0].url} target="_blank" rel="noopener noreferrer" className="not-italic underline underline-offset-2">
+                    View on {aircraft.manufacturer} website
+                  </a>
+                </>
+              )}
+            </figcaption>
+          </figure>
         )}
       </div>
     );

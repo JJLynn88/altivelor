@@ -178,6 +178,31 @@ illustrative. Generated passengers are registered at the same scale, with
 standing height used for the calibration and seated pose registration used for
 visual alignment. An over-height standing figure appears beside the cabin.
 
+## Showroom visual slots and derived content
+
+Every catalogue aircraft must render a labeled visual in each showroom slot even
+while manufacturer photography rights are unconfirmed. Authorized photography
+still flows only through `resolveAircraftMedia*`; when it resolves to nothing the
+UI falls back to original Altivelor artwork and never to stock imagery:
+
+- `AircraftExteriorIllustration` draws an SVG side profile and top view from
+  configuration traits in `src/lib/aircraft-illustration-profiles.ts` (engine
+  layout, tail, sweep, winglets) plus cabin proportions from the catalogue. It is
+  schematic and not to scale; it carries no specification numbers of its own.
+- `CabinLayoutSchematic` draws seats to the published cabin length and width and
+  replaces "floor plan pending" panels until approved OEM artwork is licensed.
+- `src/lib/aircraft-mission-profile.ts` derives mission suitability, utilization
+  cost sensitivity, and acquisition options from catalogue fields and the shared
+  city database using the same 10% screening margin as Range Intelligence. It
+  adds no new facts; missing inputs omit the corresponding output.
+- Charter profiles are size categories, so the charter hero illustrates a
+  representative catalogue aircraft and says so.
+
+`scripts/audit-visual-slots.mjs` is the browser gate: it fails when a priority
+route has no imagery, a detail page lacks any required slot (hero, exterior,
+cabin walkthrough, floor plan, passenger experience, mission/ownership/
+acquisition sections), or placeholder text is visible.
+
 ## Altivelor One member preferences
 
 The initial authenticated member slice stores only a user's home-airport
@@ -196,3 +221,27 @@ calculations.
 `MEDIA_ACQUISITION.md` records candidate photos and OEM plans awaiting license
 and registry approval. Cabin artwork is identified as illustration and is
 independent of gallery photography.
+
+## Academic demonstration mode
+
+A private, opt-in presentation mode (`VITE_ACADEMIC_DEMO=true`, off by default and documented in `.env.example`) lets the
+site be shown without manufacturer photography agreements. It does not relax the commercial safeguards: with the flag unset,
+media resolution, listing storage and verification behave exactly as before.
+
+- **Flag and notices:** `src/lib/demo-mode.ts`. Enabled builds render `DemoBanner` (always-visible notice, `noindex`) and a
+  `/demo-credits` page. The flag carries no secret; never set it for a public deployment.
+- **Exterior photography:** `src/lib/demo-media-manifest.json` records source page, creator, licence, retrieval date and
+  modification for each openly licensed Wikimedia Commons photograph in `public/demo-media/exterior/`. Files are fetched by
+  `scripts/fetch-demo-exteriors.mjs`, which rejects non-open licences. `aircraft-media-resolver.ts` returns a photo only in
+  demo mode and labels it `demo-licensed`; verified-media rules are untouched. `DemoPhotoCredit` shows attribution on every
+  photo. The Falcon 10X has no open photograph of the delivered aircraft and uses the labelled original illustration.
+- **Fallbacks:** `AircraftExteriorMedia` shows a photo when one resolves and loads, otherwise the original exterior
+  illustration. Cabin imagery remains the existing generated illustrations, labelled as such.
+- **Synthetic listings:** `src/lib/demo-listings.ts` derives one clearly labelled listing per catalog aircraft (invented year,
+  location and indicative price; never verified; no serial or registration). They exist only in the browser and are never
+  written to MySQL, keeping demo records separate from real inventory.
+- **Journeys:** `src/lib/demo-api.ts` wraps `window.fetch` in demo mode. Reads return synthetic data (listings, mandates,
+  sample escrow transaction, indicative market reference data, computed value estimate). Writes are acknowledged locally and
+  never forwarded; `/api/auth/*` is untouched.
+- **Verification:** `scripts/audit-visual-slots.mjs` (imagery and placeholder audit) and `scripts/verify-demo-journeys.mjs`
+  (journeys, asserting no write reaches the server) run against a dev server started with the flag.

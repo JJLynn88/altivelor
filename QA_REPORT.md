@@ -249,3 +249,15 @@ visually similar images require registry review.
   builds. Playwright captured home at desktop, tablet, and mobile with no page
   errors, broken images, broken links, or document overflow; the map and chart
   rendered after client loading.
+
+## Directive 043 — academic demonstration mode
+
+- Added the opt-in `VITE_ACADEMIC_DEMO` mode with 24 openly licensed Wikimedia Commons exterior photographs (creator,
+  licence and source recorded per file), labelled synthetic exchange listings, and a local `/api` layer for sample journeys.
+  The Falcon 10X keeps its labelled original illustration. See the Academic demonstration mode section of `ARCHITECTURE.md`.
+- Visual audit in demo mode across 76 route/viewport combinations: 0 placeholder panels, 0 broken images, 0 slot defects.
+- Browser journeys (exchange search to inquiry, buyer, seller, market estimator data, mandates, escrow sample): all pass and no
+  write request reached the server.
+- Fixed two mobile overflows found by capture (escrow watermark, exchange listing tab bar).
+- Not done: regenerated or redrawn human figures (existing generated passenger renders retained), 3D or walkthrough assets,
+  and any change to verified-media or listing-approval rules.

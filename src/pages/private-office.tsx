@@ -9,6 +9,11 @@ import {
   Star, Building2, PaintBucket, Armchair,
 } from 'lucide-react';
 import { private_office } from 'virtual:content';
+import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
+import { resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+
+const HERO_CABIN_AIRCRAFT = SHOWROOM_AIRCRAFT.find((aircraft) => aircraft.id === 'g600');
+const HERO_CABIN = HERO_CABIN_AIRCRAFT ? resolveIllustrativeCabinMedia(HERO_CABIN_AIRCRAFT) : null;
 
 // ── Icon map ──────────────────────────────────────────────────────────────────
 const ICON_MAP: Record<string, React.ReactNode> = {
@@ -372,7 +377,7 @@ export default function PrivateOfficePage() {
           {/* Vertical rule */}
           <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[hsl(var(--gold)/0.06)]" />
 
-          <div className="max-w-[1440px] mx-auto px-6 lg:px-12 relative">
+          <div className="max-w-[1440px] mx-auto px-6 lg:px-12 relative grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
             <motion.div initial="hidden" animate="visible" variants={FADE_UP} className="max-w-3xl">
               <p className="text-[10px] tracking-[0.4em] uppercase text-[hsl(var(--gold))] mb-5" style={{ fontFamily: 'var(--font-sans)' }}>
                 {private_office.eyebrow}
@@ -402,6 +407,24 @@ export default function PrivateOfficePage() {
                 </a>
               </div>
             </motion.div>
+            {HERO_CABIN && (
+              <figure className="m-0">
+                <div className="relative overflow-hidden border border-[hsl(var(--gold)/0.25)]" style={{ borderRadius: '2px', aspectRatio: '4 / 3' }}>
+                  <img
+                    src={HERO_CABIN.url}
+                    alt="Illustrative large-cabin jet interior concept; not aircraft photography"
+                    data-showroom-illustration="true"
+                    className="h-full w-full object-cover"
+                    width={960}
+                    height={720}
+                    loading="eager"
+                  />
+                  <span className="absolute bottom-3 left-3 border border-[hsl(var(--gold)/0.55)] bg-[hsl(var(--navy-deep)/0.9)] px-3 py-2 text-[9px] uppercase tracking-[0.12em] text-[hsl(var(--ivory))]" style={{ fontFamily: 'var(--font-sans)' }}>
+                    Illustrative cabin concept · not aircraft photography
+                  </span>
+                </div>
+              </figure>
+            )}
           </div>
         </section>
 

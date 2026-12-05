@@ -10,6 +10,8 @@
 
 ## Completed
 
+- 2026-12-05 (Directives 042/043): merged PR #22; reconciled the homepage so featured cards use exterior photo, then the labelled exterior illustration; added the private academic demonstration mode (open-licence photos with recorded provenance, synthetic labelled listings, local API for sample journeys). Production safeguards unchanged. See `QA_REPORT.md`.
+
 - 2026-12-04: Resumed and confirmed `fix/local-mysql-migrations` and `feature/aviation-intelligence-database` are already ancestors of the showroom branch.
 - 2026-12-04: Added and validated the rights-gated database media catalog adapter on the existing showroom branch.
 - 2026-12-04: Migrated Vitest worker configuration from deprecated `poolOptions`.
@@ -83,7 +85,7 @@ Issues #19/#20: build the reviewer dashboard and applicant status UI on top of t
 - Reviewer issuance and revocation (`/api/verification/reviewer/grants[/revoke]`) require a signed-in user with the server-only `isAdmin` flag. Enforced: no self-approval (reviewer vs applicant email), evidence required, payment link never accepted from clients, one-year maximum validity, per-subject dimensions (buyers: identity only; sellers: identity/authority; listings: authority/aircraft identity/records). `funds_verified` cannot be issued. Grant plus audit row are written in one transaction; evidence references are never copied into audit text.
 - Altivelor Approved eligibility (`evaluateListingApproval`): requires active authority and aircraft identity under the same criteria version; expiry or revocation removes it immediately. It is eligibility only; it does not publish a listing and is not title, inspection or airworthiness assurance.
 - `POST /api/exchange/listings/status` gives the owning seller their status and outstanding items without reviewer or evidence fields. Seller and buyer registration no longer echo raw database error text.
-- Validation: 434 tests across 31 files, lint, type-check, client and SSR builds, local migrations and the disposable-MySQL regression all pass. No browser capture was taken for these API-only changes; the seller form change was not re-captured.
+- Validation: 434 tests across 31 files, lint, type-check, client and SSR builds, local migrations and the disposable-MySQL regression all pass. No browser capture was taken for the API-only changes; the seller form attestation checkbox was captured at desktop, tablet and mobile with no overflow or broken images (screenshots kept local, not committed).
 - Not implemented: reviewer UI, broker credentials, badge/QR page, applicant correction workflow, appeals, fraud reporting, periodic recheck jobs. Criteria text is unpublished and needs counsel review before any public use of the "Altivelor Approved" name.
 
 ## Directive 034 — member preferences and consent slice

@@ -1033,7 +1033,7 @@ export const SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     description: "The G700 is Gulfstream's flagship — the largest purpose-built business jet in the Gulfstream family. With five living areas, the widest cabin in its class, and a cabin altitude of 4,850 ft at 51,000 ft, the G700 delivers an unmatched passenger experience on the world's longest routes.",
     cabinHighlights: [
       'Five distinct living areas',
-      'Widest cabin in Gulfstream history at 107 in',
+      'Largest Gulfstream cabin: 56 ft 11 in long and 8 ft 2 in wide',
       'Cabin altitude 4,850 ft at 51,000 ft',
       '100% fresh air — no recirculated cabin air',
       'Gulfstream Symmetry Flight Deck',

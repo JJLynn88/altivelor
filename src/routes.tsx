@@ -21,6 +21,7 @@ const ShowroomComparePage = lazy(() => import('./pages/virtual-showroom/compare'
 const AuthPage = lazy(() => import('./pages/auth/AuthPage'));
 const MyAltivelorPage = lazy(() => import('./pages/my-altivelor'));
 const MediaManagementPage = lazy(() => import('./pages/admin/media-management'));
+const DemoCreditsPage = lazy(() => import('./pages/demo-credits'));
 const AviationCompletenessPage = lazy(() => import('./pages/admin/aviation-completeness'));
 
 // Eager import so renderToString doesn't hit a Suspense boundary on 404 routes
@@ -49,6 +50,10 @@ export const routes: RouteObject[] = [
     path: '/aircraft-exchange/:id',
     element: <AircraftDetailPage />,
     loader: async (args) => (await import('./pages/aircraft-exchange/[id]')).loader(args),
+  },
+  {
+    path: '/demo-credits',
+    element: <DemoCreditsPage />,
   },
   {
     path: '/ownership-intelligence',

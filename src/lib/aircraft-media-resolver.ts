@@ -1,5 +1,6 @@
 import type { ShowroomAircraft, MediaZone, FloorPlanConfig } from './showroom-data';
 import mediaManifest from 'virtual:aircraft-media';
+import { formatDemoCredit, resolveDemoExterior } from './demo-media';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -28,6 +29,7 @@ export type MediaAssetLabel =
   | 'manufacturer-verified'   // Tier 1: manufacturer-authorized, usage confirmed
   | 'manufacturer-reference'  // Tier 2: model-specific, usage pending
   | 'ai-generated'            // AI-generated illustration — must be labeled
+  | 'demo-licensed'           // Openly licensed photo, academic demonstration mode only
   | 'generic-stock'           // Tier 3: not model-specific
   | 'unclassified';           // No photoClassification present
 
@@ -125,6 +127,11 @@ export function resolveAircraftMedia(
       const resolved = resolveAircraftMediaZone(aircraft, zone);
       if (resolved) return resolved;
     }
+  }
+
+  if (category === 'Exterior' || category === 'Hero') {
+    const demo = resolveDemoExterior(aircraft.id);
+    if (demo) return { url: demo.file, label: 'demo-licensed', provenanceNote: formatDemoCredit(demo) };
   }
 
   return null;

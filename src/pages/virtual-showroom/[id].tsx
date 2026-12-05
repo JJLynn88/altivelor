@@ -19,6 +19,9 @@ import {
 } from '@/lib/showroom-data';
 import AltivelorCabinExperience from '@/components/AltivelorCabinExperience';
 import AircraftGallery from '@/components/AircraftGallery';
+import AircraftExteriorIllustration from '@/components/AircraftExteriorIllustration';
+import DemoPhotoCredit from '@/components/DemoPhotoCredit';
+import AircraftDecisionSections from '@/components/AircraftDecisionSections';
 import FloorPlanViewer from '@/components/FloorPlanViewer';
 import { resolveAircraftMediaUrl, resolveFloorPlanUrl, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
 import AircraftRangeMap from '@/components/AircraftRangeMap';
@@ -88,21 +91,6 @@ function toggleShortlist(id: string): boolean {
   return idx < 0; // true = now saved
 }
 
-/** Placeholder image shown when a media zone has no real image yet */
-function MediaPlaceholder({ zone, description }: { zone: string; description: string }) {
-  return (
-    <div className="w-full aspect-video bg-[hsl(var(--navy))] flex flex-col items-center justify-center gap-3 border border-[hsl(var(--gold)/0.15)]" style={{ borderRadius: '2px' }}>
-      <Eye className="w-6 h-6 text-[hsl(var(--gold)/0.4)]" />
-      <div className="text-center px-6">
-        <p className="text-[10px] tracking-[0.2em] uppercase text-[hsl(var(--gold)/0.6)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>{zone}</p>
-        <p className="text-[9px] text-[hsl(var(--ivory)/0.3)]" style={{ fontFamily: 'var(--font-sans)' }}>{description}</p>
-        <p className="text-[8px] text-[hsl(var(--ivory)/0.2)] mt-2 italic" style={{ fontFamily: 'var(--font-sans)' }}>Manufacturer-authorized photography pending</p>
-      </div>
-    </div>
-  );
-}
-
-/** Compact resource block — replaces large empty panels when no approved media exists (D017) */
 function ManufacturerResourceBlock({ aircraft }: { aircraft: { fullName: string; manufacturerDocs: { label: string; url: string; type: string }[] } }) {
   const rangeDocs = aircraft.manufacturerDocs.filter((d) => d.type === 'range-map');
   const otherDocs = aircraft.manufacturerDocs.filter((d) => d.type !== 'range-map').slice(0, 3);
@@ -115,7 +103,7 @@ function ManufacturerResourceBlock({ aircraft }: { aircraft: { fullName: string;
             Manufacturer resources — {aircraft.fullName}
           </p>
           <p className="text-[9px] text-[hsl(var(--ivory)/0.4)] mb-3" style={{ fontFamily: 'var(--font-sans)' }}>
-            Photography pending manufacturer authorization. View official resources below.
+            Published specifications, brochures and range data from the manufacturer.
           </p>
           {rangeDocs.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-2">
@@ -255,7 +243,7 @@ export default function ShowroomDetailPage() {
                 {(() => {
                   const extSrc = resolveAircraftMediaUrl(aircraft, 'Exterior');
                   return extSrc ? (
-                    <div className="aspect-video bg-[hsl(var(--navy-deep))] border border-[hsl(var(--gold)/0.15)] overflow-hidden" style={{ borderRadius: '2px' }}>
+                    <div className="relative aspect-video bg-[hsl(var(--navy-deep))] border border-[hsl(var(--gold)/0.15)] overflow-hidden" style={{ borderRadius: '2px' }}>
                       <AircraftPhoto
                         src={extSrc}
                         alt={aircraft.fullName + ' exterior'}
@@ -264,6 +252,7 @@ export default function ShowroomDetailPage() {
                         width={800}
                         height={450}
                       />
+                      <DemoPhotoCredit src={extSrc} />
                     </div>
                   ) : (
                     <ManufacturerResourceBlock aircraft={aircraft} />
@@ -420,6 +409,7 @@ export default function ShowroomDetailPage() {
                 Illustrative cabin concept · not aircraft photography
               </div>
             )}
+            <DemoPhotoCredit src={resolveAircraftMediaUrl(aircraft, 'Exterior')} className="!bottom-2 !right-3 !z-20" />
             <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--navy-deep))] via-black/20 to-transparent pointer-events-none" />
             {/* Branding overlay */}
             <div className="absolute top-6 left-0 right-0 flex items-center justify-between px-8 lg:px-12 pointer-events-none">
@@ -596,6 +586,12 @@ export default function ShowroomDetailPage() {
 
                 {/* ── OVERVIEW ── */}
                 {activeTab === 'overview' && (
+                  <>
+                  {!resolveAircraftMediaUrl(aircraft, 'Exterior') && (
+                    <div className="mb-12">
+                      <AircraftExteriorIllustration aircraft={aircraft} variant="compact" />
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                     <div>
                       <h2 className="text-xl font-normal text-[hsl(var(--navy))] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Cabin Highlights</h2>
@@ -640,29 +636,32 @@ export default function ShowroomDetailPage() {
                       </div>
                     </div>
                   </div>
+                  <AircraftDecisionSections aircraft={aircraft} />
+                  </>
                 )}
 
                 {/* ── EXTERIOR ── */}
                 {activeTab === 'exterior' && (
                   <div>
-                    <h2 className="text-xl font-normal text-[hsl(var(--navy))] mb-2" style={{ fontFamily: 'var(--font-heading)' }}>Exterior Photography</h2>
-                    <p className="text-xs text-[hsl(var(--navy)/0.5)] mb-6" style={{ fontFamily: 'var(--font-sans)' }}>
-                      Manufacturer-authorized exterior photography. Images shown are representative of the model; actual aircraft may vary by configuration and livery.
-                    </p>
+                    <h2 className="text-xl font-normal text-[hsl(var(--navy))] mb-2" style={{ fontFamily: 'var(--font-heading)' }}>Exterior</h2>
                     {(() => {
-                      const exteriorZones = aircraft.mediaZones.filter((z) => z.zone.toLowerCase().includes('exterior'));
-                      if (exteriorZones.length === 0) {
-                        return <MediaPlaceholder zone="Exterior" description={`${aircraft.fullName} exterior photography — pending manufacturer authorization`} />;
+                      const exteriorPhoto = resolveAircraftMediaUrl(aircraft, 'Exterior');
+                      if (exteriorPhoto) {
+                        return (
+                          <div className="relative aspect-video overflow-hidden bg-[hsl(var(--navy-deep))]" style={{ borderRadius: '2px' }}>
+                            <AircraftPhoto src={exteriorPhoto} alt={`${aircraft.fullName} exterior`} className="w-full h-full object-cover" loading="lazy" />
+                            <DemoPhotoCredit src={exteriorPhoto} />
+                          </div>
+                        );
                       }
                       return (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {exteriorZones.map((zone) => (
-                            <div key={zone.slot}>
-                              <MediaPlaceholder zone={zone.zone} description={zone.description} />
-                              <p className="mt-1 text-[8px] text-[hsl(var(--navy)/0.4)] italic" style={{ fontFamily: 'var(--font-sans)' }}>{zone.sourceNote}</p>
-                            </div>
-                          ))}
-                        </div>
+                        <>
+                          <p className="text-xs text-[hsl(var(--navy)/0.55)] mb-6 max-w-3xl" style={{ fontFamily: 'var(--font-sans)' }}>
+                            {aircraft.manufacturer} has not yet licensed exterior photography of the {aircraft.model} to Altivelor, so this page shows an original Altivelor
+                            illustration of its configuration instead. Authentic photography will replace it once usage rights are confirmed.
+                          </p>
+                          <AircraftExteriorIllustration aircraft={aircraft} />
+                        </>
                       );
                     })()}
                   </div>

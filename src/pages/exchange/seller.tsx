@@ -4,6 +4,10 @@ import { motion } from 'motion/react';
 import { CheckCircle, AlertTriangle, Shield, Lock, Upload, X, Image } from 'lucide-react';
 import { exchange_seller } from 'virtual:content';
 import ExchangeFormField from '@/components/exchange/ExchangeFormField';
+import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
+import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
+
+const HERO_AIRCRAFT = SHOWROOM_AIRCRAFT.find((aircraft) => aircraft.id === 'g500');
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -229,7 +233,8 @@ export default function ExchangeSellerPage() {
 
       <main>
         <section className="bg-[hsl(var(--navy))] pt-24 pb-10">
-          <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
+          <div className="max-w-[1440px] mx-auto px-6 lg:px-12 grid items-center gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+            <div>
             <p className="text-[10px] tracking-[0.3em] uppercase text-[hsl(var(--gold))] mb-3" style={{ fontFamily: 'var(--font-sans)' }}>
               {exchange_seller.eyebrow}
             </p>
@@ -240,6 +245,12 @@ export default function ExchangeSellerPage() {
             <p className="text-sm text-[hsl(var(--ivory)/0.6)] max-w-2xl leading-relaxed" style={{ fontFamily: 'var(--font-sans)' }}>
               {exchange_seller.subheading}
             </p>
+            </div>
+            {HERO_AIRCRAFT && (
+              <div className="relative aspect-[16/9] overflow-hidden border border-[hsl(var(--gold)/0.25)]" style={{ borderRadius: '2px' }}>
+                <AircraftExteriorMedia aircraft={HERO_AIRCRAFT} />
+              </div>
+            )}
           </div>
         </section>
 

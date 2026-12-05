@@ -1,5 +1,4 @@
-import AircraftPhoto from '@/components/AircraftPhoto';
-import { resolveAircraftMediaUrl } from '@/lib/aircraft-media-resolver';
+import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import { useState, useMemo, useCallback, useId } from 'react';
 import { useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
@@ -59,6 +58,15 @@ type ActiveScenario = 'conservative' | 'moderate' | 'aggressive';
 type ActiveTab = 'calculator' | 'calendar' | 'proposals';
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
+
+/** Charter profiles are size categories; the hero illustrates one representative catalog aircraft per category. */
+const REPRESENTATIVE_SHOWROOM_ID: Record<string, string> = {
+  light: 'phenom-300e',
+  midsize: 'citation-xls-gen2',
+  'super-midsize': 'citation-latitude',
+  large: 'g500',
+  'ultra-long': 'g700',
+};
 
 export default function CharterNetworkPage() {
   const uid = useId();
@@ -178,15 +186,15 @@ export default function CharterNetworkPage() {
           {/* Full-bleed aircraft photograph */}
           <div className="relative w-full" style={{ aspectRatio: '16/7', maxHeight: '520px' }}>
             {(() => {
-              const aircraft = SHOWROOM_AIRCRAFT.find((entry) => entry.id === profileId);
+              const aircraft = SHOWROOM_AIRCRAFT.find((entry) => entry.id === (REPRESENTATIVE_SHOWROOM_ID[profileId] ?? profileId));
+              if (!aircraft) return null;
               return (
-                <AircraftPhoto
-                  src={aircraft ? resolveAircraftMediaUrl(aircraft, 'Exterior') : null}
-                  alt={aircraft ? `${aircraft.fullName} exterior` : ''}
-                  className="w-full h-full object-cover"
-                  width={1440}
-                  height={630}
-                />
+                <>
+                  <AircraftExteriorMedia aircraft={aircraft} loading="eager" width={1440} height={630} />
+                  <span className="absolute right-3 top-3 z-10 border border-[hsl(var(--gold)/0.45)] bg-[hsl(var(--navy-deep)/0.9)] px-2 py-1 text-[9px] uppercase tracking-[0.12em] text-[hsl(var(--ivory)/0.85)]" style={{ fontFamily: 'var(--font-sans)' }}>
+                    Representative type · {aircraft.fullName}
+                  </span>
+                </>
               );
             })()}
             {/* Gradient: transparent top → navy bottom */}

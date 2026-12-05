@@ -2,7 +2,7 @@ import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import { existsSync, statSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { URL } from "node:url";
 
@@ -13,6 +13,22 @@ import { URL } from "node:url";
 
 import { formatOverridesPlugin } from "./export-plugins/format-overrides-plugin.ts";
 import { contentPlugin } from "./export-plugins/content-plugin/index.ts";import { mediaAssetsPlugin } from "./export-plugins/media-assets-plugin.ts";
+
+/** Academic demonstration photos are copied from public/ only when demonstration mode is enabled for the build. */
+function omitDemoMediaPlugin(): Plugin {
+  let demoEnabled = false;
+  return {
+    name: "omit-demo-media",
+    apply: "build",
+    configResolved(config) {
+      demoEnabled = config.env["VITE_ACADEMIC_DEMO"] === "true";
+    },
+    async closeBundle() {
+      if (demoEnabled || this.environment?.config?.build?.ssr) return;
+      await rm(path.resolve(__dirname, "dist/client/demo-media"), { recursive: true, force: true });
+    }
+  };
+}
 
 function aircraftMediaManifestPlugin(): Plugin {
   const moduleId = "virtual:aircraft-media";
@@ -347,7 +363,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   }),
   ssrDevPlugin(),
   worktreePreviewPlugin(),
-  apiDevPlugin(), mediaAssetsPlugin(), aircraftMediaManifestPlugin(),
+  apiDevPlugin(), mediaAssetsPlugin(), aircraftMediaManifestPlugin(), omitDemoMediaPlugin(),
   formatOverridesPlugin(__dirname),
   contentPlugin()],
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
+import { isAcademicDemo } from '@/lib/demo-mode';
 import { motion, AnimatePresence } from 'motion/react';
 import { Minus, AlertTriangle, Shield, CheckCircle, Lock, Eye, FileText, BarChart3, Calculator, BookOpen, Star, ChevronDown, ChevronUp, Info, Database, Building2, Search } from 'lucide-react';
 import { market_intelligence } from 'virtual:content';
@@ -1062,7 +1063,7 @@ export default function MarketIntelligencePage() {
               <div className="flex items-center gap-3 mb-5">
                 <div className="flex items-center gap-1.5">
                   <div className="w-2 h-2 rounded-full bg-[hsl(var(--success))]" />
-                  <p className="text-[9px] tracking-[0.3em] uppercase text-[hsl(var(--success)/0.8)]" style={{ fontFamily: 'var(--font-sans)' }}>Live</p>
+                  <p className="text-[9px] tracking-[0.3em] uppercase text-[hsl(var(--success)/0.8)]" style={{ fontFamily: 'var(--font-sans)' }}>{isAcademicDemo() ? 'Demo data' : 'Live'}</p>
                 </div>
                 <div className="h-3 w-px bg-[hsl(var(--gold)/0.2)]" />
                 <p className="text-[9px] tracking-[0.3em] uppercase text-[hsl(var(--gold)/0.5)]" style={{ fontFamily: 'var(--font-sans)' }}>

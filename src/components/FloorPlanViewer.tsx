@@ -12,8 +12,9 @@
  */
 
 import { useState } from 'react';
-import { ZoomIn, ZoomOut, ExternalLink, Users, Moon, LayoutGrid, Columns2 } from 'lucide-react';
+import { ZoomIn, ZoomOut, Users, Moon, LayoutGrid, Columns2 } from 'lucide-react';
 import { resolveFloorPlanUrl } from '@/lib/aircraft-media-resolver';
+import CabinLayoutSchematic from '@/components/CabinLayoutSchematic';
 import type { FloorPlanConfig, ShowroomAircraft } from '@/lib/showroom-data';
 
 interface FloorPlanViewerProps {
@@ -61,36 +62,32 @@ function FloorPlanImage({ config, aircraft, zoom }: FloorPlanImageProps) {
   const url = resolveFloorPlanUrl(aircraft, config);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   if (!url || failedUrl === url) {
-    // Compact pending state — not a large empty panel
     return (
-      <div className="border border-dashed border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ivory))] p-6" style={{ borderRadius: '2px' }}>
-        <div className="flex items-start gap-3">
-          <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-[hsl(var(--gold)/0.1)] border border-[hsl(var(--gold)/0.2)]" style={{ borderRadius: '2px' }}>
-            <LayoutGrid className="w-4 h-4 text-[hsl(var(--gold))]" />
+      <div>
+        <div className="overflow-auto" style={{ maxHeight: 520 }}>
+          <div style={{ width: `${zoom * 100}%` }}>
+            <CabinLayoutSchematic aircraft={aircraft} config={config} />
           </div>
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-[hsl(var(--navy)/0.7)] mb-1" style={{ fontFamily: 'var(--font-sans)' }}>
-              {config.label} — floor plan pending
-            </p>
-            <p className="text-xs text-[hsl(var(--navy)/0.45)] leading-relaxed mb-3" style={{ fontFamily: 'var(--font-sans)' }}>
-              {config.description}
-            </p>
-            <p className="text-[9px] italic text-[hsl(var(--navy)/0.35)] mb-3" style={{ fontFamily: 'var(--font-sans)' }}>
-              {config.sourceNote}
-            </p>
-            {aircraft.manufacturerDocs.length > 0 && (
+        </div>
+        <p className="mt-3 text-xs text-[hsl(var(--navy)/0.6)] leading-relaxed" style={{ fontFamily: 'var(--font-sans)' }}>
+          {config.description}
+        </p>
+        <p className="mt-1 text-[9px] italic text-[hsl(var(--navy)/0.4)]" style={{ fontFamily: 'var(--font-sans)' }}>
+          {aircraft.manufacturer}-approved floor-plan artwork is not yet licensed to Altivelor.
+          {aircraft.manufacturerDocs.length > 0 && (
+            <>
+              {' '}
               <a
                 href={aircraft.manufacturerDocs[0].url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[10px] tracking-[0.12em] uppercase text-[hsl(var(--navy)/0.5)] hover:text-[hsl(var(--navy))] transition-colors border-b border-[hsl(var(--navy)/0.2)] pb-px"
-                style={{ fontFamily: 'var(--font-sans)' }}
+                className="not-italic underline underline-offset-2"
               >
-                View on {aircraft.manufacturer} website <ExternalLink className="w-3 h-3" />
+                View on {aircraft.manufacturer} website
               </a>
-            )}
-          </div>
-        </div>
+            </>
+          )}
+        </p>
       </div>
     );
   }
@@ -120,21 +117,24 @@ export default function FloorPlanViewer({ aircraft }: FloorPlanViewerProps) {
 
   if (configs.length === 0) {
     return (
-      <div className="border border-dashed border-[hsl(var(--gold)/0.3)] p-6 text-center" style={{ borderRadius: '2px' }}>
-        <p className="text-sm text-[hsl(var(--navy)/0.5)]" style={{ fontFamily: 'var(--font-sans)' }}>
-          No cabin configurations documented for this aircraft.
+      <div>
+        <CabinLayoutSchematic aircraft={aircraft} />
+        <p className="mt-3 text-[9px] italic text-[hsl(var(--navy)/0.4)]" style={{ fontFamily: 'var(--font-sans)' }}>
+          No alternative cabin configurations are documented for this aircraft; the schematic shows its typical seating.
+          {aircraft.manufacturerDocs.length > 0 && (
+            <>
+              {' '}
+              <a
+                href={aircraft.manufacturerDocs[0].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="not-italic underline underline-offset-2"
+              >
+                View on {aircraft.manufacturer} website
+              </a>
+            </>
+          )}
         </p>
-        {aircraft.manufacturerDocs.length > 0 && (
-          <a
-            href={aircraft.manufacturerDocs[0].url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 mt-3 text-[10px] tracking-[0.12em] uppercase text-[hsl(var(--navy)/0.5)] hover:text-[hsl(var(--navy))] transition-colors"
-            style={{ fontFamily: 'var(--font-sans)' }}
-          >
-            View on {aircraft.manufacturer} website <ExternalLink className="w-3 h-3" />
-          </a>
-        )}
       </div>
     );
   }

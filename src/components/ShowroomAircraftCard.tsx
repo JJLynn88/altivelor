@@ -5,6 +5,8 @@ import {
   inchesToFtIn,
 } from '@/lib/showroom-data';
 import { resolveAircraftMediaUrl, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+import AircraftExteriorIllustration from '@/components/AircraftExteriorIllustration';
+import DemoPhotoCredit from '@/components/DemoPhotoCredit';
 
 interface Props {
   aircraft: ShowroomAircraft;
@@ -120,35 +122,33 @@ export default function ShowroomAircraftCard({
             onError={() => setExtError(true)}
           />
         ) : (
-          <div className={`absolute inset-0 flex items-center justify-center bg-[hsl(var(--navy))] transition-opacity duration-300 ${showExterior ? 'opacity-100' : 'opacity-0'}`}>
-            <p className="text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.3)]" style={{ fontFamily: 'var(--font-sans)' }}>
-              Photography pending
-            </p>
+          <div className={`absolute inset-0 transition-opacity duration-300 ${showExterior ? 'opacity-100' : 'opacity-0'}`}>
+            <AircraftExteriorIllustration aircraft={aircraft} variant="bare" />
           </div>
         )}
+
+        {showExterior && !extError && <DemoPhotoCredit src={extSrc} className="!bottom-8" />}
 
         {/* Gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
 
-        {/* Cabin / Exterior toggle — only shown when at least one view has approved media */}
-        {(cabinSrc || extSrc) && (
-          <div className="absolute bottom-3 left-3 flex gap-1">
-            <button
-              onClick={() => setShowExterior(false)}
-              className={`text-[8px] tracking-[0.15em] uppercase px-2 py-1 transition-colors ${!showExterior ? 'bg-[hsl(var(--gold))] text-[hsl(var(--navy))]' : 'bg-black/50 text-white/60 hover:text-white'}`}
-              style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
-            >
-              Cabin
-            </button>
-            <button
-              onClick={() => setShowExterior(true)}
-              className={`text-[8px] tracking-[0.15em] uppercase px-2 py-1 transition-colors ${showExterior ? 'bg-[hsl(var(--gold))] text-[hsl(var(--navy))]' : 'bg-black/50 text-white/60 hover:text-white'}`}
-              style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
-            >
-              Exterior
-            </button>
-          </div>
-        )}
+        {/* Cabin / Exterior toggle — every aircraft has a labeled illustration for both views */}
+        <div className="absolute bottom-3 left-3 flex gap-1">
+          <button
+            onClick={() => setShowExterior(false)}
+            className={`text-[8px] tracking-[0.15em] uppercase px-2 py-1 transition-colors ${!showExterior ? 'bg-[hsl(var(--gold))] text-[hsl(var(--navy))]' : 'bg-black/50 text-white/60 hover:text-white'}`}
+            style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
+          >
+            Cabin
+          </button>
+          <button
+            onClick={() => setShowExterior(true)}
+            className={`text-[8px] tracking-[0.15em] uppercase px-2 py-1 transition-colors ${showExterior ? 'bg-[hsl(var(--gold))] text-[hsl(var(--navy))]' : 'bg-black/50 text-white/60 hover:text-white'}`}
+            style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
+          >
+            Exterior
+          </button>
+        </div>
       </div>
 
       {/* Fit indicator */}

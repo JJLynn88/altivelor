@@ -45,7 +45,7 @@ export default function TransactionProgressTracker({ status, isDemo = true }: Pr
     <div className="relative">
       {/* Demo watermark */}
       {isDemo && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+        <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none z-10">
           <p
             className="text-[hsl(var(--navy)/0.04)] font-bold select-none"
             style={{ fontFamily: 'var(--font-heading)', fontSize: '72px', transform: 'rotate(-20deg)', letterSpacing: '0.1em' }}

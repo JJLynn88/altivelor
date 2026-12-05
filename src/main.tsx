@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AiroErrorBoundary from '../export-plugins/AiroErrorBoundary';
 import App from './App';
 import './styles/globals.css';
+import { installDemoApi } from './lib/demo-api';
+
+installDemoApi();
 
 if (import.meta.env.MODE === 'development') {
   const meta = document.createElement('meta');

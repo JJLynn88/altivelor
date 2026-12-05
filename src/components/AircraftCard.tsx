@@ -1,32 +1,15 @@
-import AircraftPhoto from '@/components/AircraftPhoto';
+import ListingMedia from '@/components/ListingMedia';
 import { Link } from 'react-router';
 import { CheckCircle, MapPin, Clock } from 'lucide-react';
 import { type Aircraft, formatPrice } from '@/lib/aircraft-types';
+import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 
-/** Map manufacturer + model to a Virtual Showroom aircraft ID, if one exists. */
+/** Only exact model identities qualify for showroom links. */
 function getShowroomId(manufacturer: string, model: string): string | null {
-  const key = `${manufacturer.toLowerCase()} ${model.toLowerCase()}`;
-  const MAP: Record<string, string> = {
-    'embraer phenom 300e': 'phenom-300e',
-    'embraer phenom 300': 'phenom-300e',
-    'cessna citation latitude': 'citation-latitude',
-    'bombardier challenger 3500': 'challenger-3500',
-    'bombardier challenger 350': 'challenger-3500',
-    'gulfstream g280': 'g280',
-    'gulfstream g500': 'g500',
-    'gulfstream g600': 'g600',
-    'gulfstream g650er': 'g650er',
-    'gulfstream g650': 'g650er',
-    'gulfstream g700': 'g700',
-    'gulfstream g800': 'g800',
-    'bombardier global 7500': 'global-7500',
-    'bombardier global 8000': 'global-8000',
-    'dassault falcon 8x': 'falcon-8x',
-    'dassault falcon 10x': 'falcon-10x',
-    'pilatus pc-12 ngx': 'pc-12-ngx',
-    'pilatus pc-12': 'pc-12-ngx',
-  };
-  return MAP[key] ?? null;
+  const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+  return SHOWROOM_AIRCRAFT.find((entry) =>
+    normalize(entry.manufacturer) === normalize(manufacturer) && normalize(entry.model) === normalize(model)
+  )?.id ?? null;
 }
 
 interface Props {
@@ -38,13 +21,13 @@ interface Props {
 export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: Props) {
   const inCompare = compareIds.includes(aircraft.id);
   const compareDisabled = !inCompare && compareIds.length >= 4;
-  const showroomId = getShowroomId(aircraft.manufacturer, aircraft.model);
+  const showroomId = aircraft.showroomId ?? getShowroomId(aircraft.manufacturer, aircraft.model);
 
   return (
     <article className="bg-white border border-[hsl(var(--gold)/0.4)] group" style={{ borderRadius: '2px' }}>
       {/* Image */}
       <div className="relative overflow-hidden aspect-video">
-        <AircraftPhoto alt="" pendingLabel="Listing photography pending" />
+        <ListingMedia aircraft={aircraft} />
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
           {aircraft.altivelorVerified && (

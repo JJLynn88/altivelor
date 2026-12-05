@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { Search, ArrowRight, BarChart2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type Aircraft, type AircraftListResponse, type AircraftFilters } from '@/lib/aircraft-types';
+import { queryDemoListings } from '@/lib/demo-listings';
+import { isAcademicDemo } from '@/lib/demo-mode';
 import { aircraft_exchange } from 'virtual:content';
 import AircraftCard from '@/components/AircraftCard';
 import AircraftFiltersPanel from '@/components/AircraftFilters';
@@ -17,6 +19,11 @@ export default function AircraftExchangePage() {
 
   const fetchAircraft = useCallback(async (f: AircraftFilters) => {
     setLoading(true);
+    if (isAcademicDemo()) {
+      setData(queryDemoListings(f));
+      setLoading(false);
+      return;
+    }
     try {
       const params = new URLSearchParams();
       Object.entries(f).forEach(([k, v]) => { if (v) params.set(k, v); });
@@ -75,7 +82,9 @@ export default function AircraftExchangePage() {
               </h1>
               <div className="h-px w-24 bg-[hsl(var(--gold))] mb-5" />
               <p className="text-sm font-light text-[hsl(var(--ivory)/0.6)] max-w-xl leading-relaxed" style={{ fontFamily: 'var(--font-sans)' }}>
-                {aircraft_exchange.subheading}
+                {isAcademicDemo()
+                  ? 'Browse synthetic demonstration listings across the model catalog, filter and compare them, and follow a sample enquiry. Nothing here is real inventory.'
+                  : aircraft_exchange.subheading}
               </p>
             </motion.div>
 

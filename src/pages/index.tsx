@@ -1,6 +1,5 @@
-import { lazy, Suspense, useState } from 'react';
-import AircraftPhoto from '@/components/AircraftPhoto';
-import { resolveAircraftMediaUrl, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+import { lazy, Suspense } from 'react';
+import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
@@ -30,23 +29,6 @@ const fadeUpDelayed = (delay: number) => ({
 
 function featuredModel(make: string, model: string) {
   return SHOWROOM_AIRCRAFT.find((entry) => entry.manufacturer === make && entry.model === model);
-}
-
-function FeaturedAircraftMedia({ make, model }: { make: string; model: string }) {
-  const aircraft = featuredModel(make, model);
-  const exterior = aircraft ? resolveAircraftMediaUrl(aircraft, 'Exterior') : null;
-  const cabin = aircraft ? resolveIllustrativeCabinMedia(aircraft)?.url : null;
-  const [failedExterior, setFailedExterior] = useState<string | null>(null);
-  const useExterior = Boolean(exterior && failedExterior !== exterior);
-  if (useExterior && exterior) {
-    return <img src={exterior} alt={`${make} ${model} exterior`} className="w-full h-full object-cover" loading="lazy" width={640} height={360} onError={() => setFailedExterior(exterior)} />;
-  }
-  return (
-    <>
-      <AircraftPhoto src={cabin} alt={`${make} ${model} illustrative cabin concept`} pendingLabel="Model imagery unavailable" className="w-full h-full object-cover" loading="lazy" width={640} height={360} />
-      {cabin && <span className="absolute bottom-3 left-3 bg-[hsl(var(--navy))] text-white px-2 py-1 text-[10px]">Illustrative cabin · Not aircraft photography</span>}
-    </>
-  );
 }
 
 export default function HomePage() {
@@ -197,7 +179,7 @@ export default function HomePage() {
                   style={{ borderRadius: '2px' }}
                 >
                   <div className="relative overflow-hidden aspect-video">
-                    <FeaturedAircraftMedia make={aircraft.make} model={aircraft.model} />
+                    {(() => { const showroom = featuredModel(aircraft.make, aircraft.model); return showroom ? <AircraftExteriorMedia aircraft={showroom} /> : null; })()}
                     <div className="absolute top-3 right-3">
                       <span
                         className="px-2.5 py-1 text-[9px] tracking-[0.2em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--gold))]"

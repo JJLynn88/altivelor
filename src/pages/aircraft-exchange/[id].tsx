@@ -1,10 +1,14 @@
-import AircraftPhoto from '@/components/AircraftPhoto';
+import ListingMedia from '@/components/ListingMedia';
 import { useState } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useLoaderData } from 'react-router';
 import { CheckCircle, MapPin, ArrowLeft, FileText, Eye, Calculator, MessageSquare, BarChart2, Monitor } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type Aircraft, formatPrice, formatInches } from '@/lib/aircraft-types';
+import { getDemoListing } from '@/lib/demo-listings';
+import { isAcademicDemo } from '@/lib/demo-mode';
+import { resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import InquiryModal from '@/components/InquiryModal';
 import { aircraft_detail } from 'virtual:content';
 
@@ -39,6 +43,11 @@ type InquiryType = 'dossier' | 'viewing' | 'ownership_calc' | 'connect_seller' |
 
 
 export async function loader({ params }: { params: Record<string, string | undefined> }) {
+  if (isAcademicDemo()) {
+    const listing = getDemoListing(params['id'] ?? '');
+    if (!listing) throw new Response(null, { status: 404 });
+    return { aircraft: listing };
+  }
   const res = await fetch(`/api/aircraft/${params['id']}`);
   if (!res.ok) throw new Response(null, { status: res.status });
   return { aircraft: await res.json() as Aircraft };
@@ -48,6 +57,9 @@ export default function AircraftDetailPage() {
   const { aircraft } = useLoaderData() as { aircraft: Aircraft };
   const [activeTab, setActiveTab] = useState<'specs' | 'economics' | 'history'>('specs');
   const [inquiry, setInquiry] = useState<InquiryType | null>(null);
+  const demoCabin = aircraft.syntheticDemo && aircraft.showroomId
+    ? resolveIllustrativeCabinMedia({ id: aircraft.showroomId, cabinEnvSlot: SHOWROOM_AIRCRAFT.find((entry) => entry.id === aircraft.showroomId)?.cabinEnvSlot })
+    : null;
 
 
   const specsRows: { label: string; value: string }[] = [
@@ -108,8 +120,24 @@ export default function AircraftDetailPage() {
         <section className="bg-[hsl(var(--navy))] pb-0">
           <div className="max-w-[1440px] mx-auto px-6 lg:px-12 pb-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-              <div className="aspect-video border border-[hsl(var(--gold)/0.25)]">
-                <AircraftPhoto alt="" pendingLabel="Listing photography pending" />
+              <div>
+                <div className="relative aspect-video overflow-hidden border border-[hsl(var(--gold)/0.25)]">
+                  <ListingMedia aircraft={aircraft} loading="eager" />
+                </div>
+                {aircraft.syntheticDemo && (
+                  <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-start">
+                    {demoCabin && (
+                      <div className="relative aspect-video overflow-hidden border border-[hsl(var(--gold)/0.25)]">
+                        <img src={demoCabin.url} alt={`${aircraft.manufacturer} ${aircraft.model} illustrative cabin`} data-showroom-illustration="true" className="h-full w-full object-cover" loading="lazy" />
+                        <span className="absolute bottom-1.5 left-1.5 bg-black/65 px-1.5 py-0.5 text-[9px] text-white" style={{ fontFamily: 'var(--font-sans)' }}>Illustrative cabin · not aircraft photography</span>
+                      </div>
+                    )}
+                    <p className="text-xs leading-relaxed text-[hsl(var(--ivory)/0.6)]" style={{ fontFamily: 'var(--font-sans)' }}>
+                      Synthetic demonstration listing. The year, price and location are invented for the academic presentation, the aircraft shown illustrates the
+                      model only, and there is no seller, serial number or registration. Nothing here is verified or for sale.
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Summary */}
@@ -209,9 +237,9 @@ export default function AircraftDetailPage() {
                 </Link>
 
                 {/* Showroom link */}
-                {getShowroomId(aircraft.manufacturer, aircraft.model) && (
+                {(aircraft.showroomId ?? getShowroomId(aircraft.manufacturer, aircraft.model)) && (
                   <Link
-                    to={`/virtual-showroom/${getShowroomId(aircraft.manufacturer, aircraft.model)!}`}
+                    to={`/virtual-showroom/${(aircraft.showroomId ?? getShowroomId(aircraft.manufacturer, aircraft.model))!}`}
                     className="mt-2 flex items-center justify-center gap-2 py-2.5 text-[10px] tracking-[0.15em] uppercase border border-[hsl(var(--gold)/0.3)] text-[hsl(var(--gold)/0.7)] hover:border-[hsl(var(--gold))] hover:text-[hsl(var(--gold))] transition-all duration-200 w-full"
                     style={{ fontFamily: 'var(--font-sans)' }}
                   >
@@ -228,13 +256,13 @@ export default function AircraftDetailPage() {
         <section className="bg-[hsl(var(--ivory))] py-12">
           <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
             {/* Tab nav */}
-            <div className="flex gap-0 border-b border-[hsl(var(--gold)/0.4)] mb-8">
+            <div className="flex gap-0 overflow-x-auto border-b border-[hsl(var(--gold)/0.4)] mb-8">
               {(['specs', 'economics', 'history'] as const).map(tab => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={[
-                    'px-6 py-3 text-[10px] tracking-[0.2em] uppercase transition-all duration-200 border-b-2 -mb-px',
+                    'shrink-0 px-4 sm:px-6 py-3 text-[10px] tracking-[0.2em] uppercase transition-all duration-200 border-b-2 -mb-px',
                     activeTab === tab
                       ? 'border-[hsl(var(--navy))] text-[hsl(var(--navy))]'
                       : 'border-transparent text-[hsl(var(--navy)/0.4)] hover:text-[hsl(var(--navy)/0.7)]',

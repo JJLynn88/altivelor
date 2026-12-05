@@ -28,6 +28,11 @@ export default function InquiryModal({ aircraft, inquiryType, onClose }: Props) 
     e.preventDefault();
     setSubmitting(true);
     setError('');
+    if (aircraft.syntheticDemo) {
+      setSubmitted(true);
+      setSubmitting(false);
+      return;
+    }
     try {
       const res = await fetch('/api/inquiries', {
         method: 'POST',
@@ -77,7 +82,9 @@ export default function InquiryModal({ aircraft, inquiryType, onClose }: Props) 
               Enquiry Received
             </h4>
             <p className="text-sm text-[hsl(var(--navy)/0.6)] mb-6" style={{ fontFamily: 'var(--font-sans)' }}>
-              A member of the Altivelor team will be in touch within one business day.
+              {aircraft.syntheticDemo
+                ? 'Demonstration only: this synthetic listing sends nothing and stores nothing. In production, the Altivelor team responds within one business day.'
+                : 'A member of the Altivelor team will be in touch within one business day.'}
             </p>
             <button
               onClick={onClose}
@@ -89,6 +96,11 @@ export default function InquiryModal({ aircraft, inquiryType, onClose }: Props) 
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="px-6 py-5">
+            {aircraft.syntheticDemo && (
+              <p className="mb-3 border border-[hsl(var(--gold)/0.5)] bg-[hsl(var(--ivory))] px-3 py-2 text-[11px] text-[hsl(var(--navy)/0.8)]" style={{ fontFamily: 'var(--font-sans)' }}>
+                Synthetic demonstration listing. Nothing you enter is sent or stored; please use fictional details.
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-3 mb-3">
               <FormField label="First Name *" value={form.firstName} onChange={v => set('firstName', v)} required />
               <FormField label="Last Name *" value={form.lastName} onChange={v => set('lastName', v)} required />

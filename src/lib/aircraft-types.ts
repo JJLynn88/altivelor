@@ -31,6 +31,10 @@ export interface Aircraft {
   altivelorVerified: boolean;
   listingType: string;
   featuredListing: boolean;
+  /** Catalog aircraft this listing illustrates; set only on synthetic demonstration listings. */
+  showroomId?: string;
+  /** True for synthetic academic-demonstration listings, which are never real inventory. */
+  syntheticDemo?: boolean;
 }
 
 export interface AircraftListResponse {
@@ -86,12 +90,13 @@ export function formatHours(hours: string | null): string {
 
 export const MANUFACTURERS = [
   'Gulfstream', 'Bombardier', 'Dassault', 'Embraer',
-  'Cessna', 'Pilatus', 'HondaJet', 'Airbus', 'Boeing',
+  'Cessna', 'Beechcraft', 'Pilatus', 'Daher', 'Piper', 'Cirrus',
+  'Honda Aircraft', 'HondaJet', 'Hawker', 'Airbus', 'Boeing',
 ];
 
 export const CABIN_CLASSES = [
   'Light', 'Midsize', 'Super Midsize', 'Large Cabin',
-  'Ultra Long Range', 'Airliner VIP',
+  'Ultra Long Range', 'Turboprop', 'Airliner VIP',
 ];
 
 export const REGIONS = [
