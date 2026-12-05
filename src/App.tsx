@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Outlet, type RouteObject } from 'react-router';
+import { Outlet, isRouteErrorResponse, useRouteError, type RouteObject } from 'react-router';
 
 import AiroErrorBoundary from '../export-plugins/AiroErrorBoundary';
 import { AiroRouterProvider } from '../export-plugins/AiroRouterProvider';
@@ -41,6 +41,22 @@ const rootElement = (
 // route render errors via componentDidCatch — installing window handlers here
 // too would double-forward async errors and stack a second overlay.
 function RouteRecovery() {
+  const error = useRouteError();
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    return (
+      <main role="alert" className="min-h-screen bg-[hsl(var(--ivory))] text-[hsl(var(--navy))] flex items-center justify-center px-6">
+        <section className="max-w-xl text-center">
+          <p className="mb-6 text-xs uppercase tracking-[0.3em]">Altivelor</p>
+          <h1 className="mb-5 text-4xl" style={{ fontFamily: 'var(--font-heading)' }}>We could not find that page.</h1>
+          <p className="mb-8">The listing or page you requested is not available. It may have been withdrawn or the link may be incomplete.</p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <a href="/aircraft-exchange" className="bg-[hsl(var(--navy))] px-6 py-3 text-white">Browse Aircraft Exchange</a>
+            <a href="/" className="border border-[hsl(var(--navy))] px-6 py-3">Return home</a>
+          </div>
+        </section>
+      </main>
+    );
+  }
   return (
     <main role="alert" className="min-h-screen bg-[hsl(var(--ivory))] text-[hsl(var(--navy))] flex items-center justify-center px-6">
       <section className="max-w-xl text-center">

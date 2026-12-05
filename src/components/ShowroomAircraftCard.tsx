@@ -5,7 +5,6 @@ import {
   inchesToFtIn,
 } from '@/lib/showroom-data';
 import { resolveAircraftMediaUrl, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
-import AircraftExteriorIllustration from '@/components/AircraftExteriorIllustration';
 import DemoPhotoCredit from '@/components/DemoPhotoCredit';
 
 interface Props {
@@ -121,19 +120,20 @@ export default function ShowroomAircraftCard({
             height={360}
             onError={() => setExtError(true)}
           />
-        ) : (
-          <div className={`absolute inset-0 transition-opacity duration-300 ${showExterior ? 'opacity-100' : 'opacity-0'}`}>
-            <AircraftExteriorIllustration aircraft={aircraft} variant="bare" />
-          </div>
-        )}
+        ) : null}
 
         {showExterior && !extError && <DemoPhotoCredit src={extSrc} className="!bottom-8" />}
+        {showExterior && !extError && extSrc?.startsWith('/media/renders/') && (
+          <span className="absolute bottom-8 right-1.5 z-10 bg-black/65 px-1.5 py-0.5 text-[9px] leading-tight text-white" style={{ fontFamily: 'var(--font-sans)' }}>
+            Altivelor concept rendering · not photography
+          </span>
+        )}
 
         {/* Gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
 
-        {/* Cabin / Exterior toggle — every aircraft has a labeled illustration for both views */}
-        <div className="absolute bottom-3 left-3 flex gap-1">
+        {/* Cabin / Exterior toggle — offered only when an exterior photograph or rendering resolves */}
+        {extSrc && !extError && <div className="absolute bottom-3 left-3 flex gap-1">
           <button
             onClick={() => setShowExterior(false)}
             className={`text-[8px] tracking-[0.15em] uppercase px-2 py-1 transition-colors ${!showExterior ? 'bg-[hsl(var(--gold))] text-[hsl(var(--navy))]' : 'bg-black/50 text-white/60 hover:text-white'}`}
@@ -148,7 +148,7 @@ export default function ShowroomAircraftCard({
           >
             Exterior
           </button>
-        </div>
+        </div>}
       </div>
 
       {/* Fit indicator */}

@@ -179,7 +179,7 @@ export default function HomePage() {
                   style={{ borderRadius: '2px' }}
                 >
                   <div className="relative overflow-hidden aspect-video">
-                    {(() => { const showroom = featuredModel(aircraft.make, aircraft.model); return showroom ? <AircraftExteriorMedia aircraft={showroom} /> : null; })()}
+                    {(() => { const showroom = featuredModel(aircraft.make, aircraft.model); return showroom ? <AircraftExteriorMedia aircraft={showroom} preferRender /> : null; })()}
                     <div className="absolute top-3 right-3">
                       <span
                         className="px-2.5 py-1 text-[9px] tracking-[0.2em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--gold))]"

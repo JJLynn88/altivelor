@@ -106,6 +106,21 @@ export function resolveIllustrativeCabinMedia(
   };
 }
 
+/** Original Altivelor concept renderings for aircraft without published photography (e.g. pre-production models). */
+const ORIGINAL_EXTERIOR_RENDERS: Record<string, string> = {
+  'falcon-10x': '/media/renders/falcon-10x.jpg',
+  'g700': '/media/renders/g700.jpg',
+  'global-7500': '/media/renders/global-7500.jpg',
+};
+
+const CONCEPT_RENDER_NOTE = 'Original Altivelor concept rendering; not photography of a specific aircraft.';
+
+/** Original concept rendering for marketing surfaces, when one exists for the model. */
+export function resolveConceptRender(aircraft: Pick<ShowroomAircraft, 'id'>): ResolvedMedia | null {
+  const url = ORIGINAL_EXTERIOR_RENDERS[aircraft.id];
+  return url ? { url, label: 'ai-generated', provenanceNote: CONCEPT_RENDER_NOTE } : null;
+}
+
 /**
  * Resolve a verified, available media slot URL for the given aircraft and
  * category. Returns null when no verified image is available — callers MUST
@@ -132,6 +147,8 @@ export function resolveAircraftMedia(
   if (category === 'Exterior' || category === 'Hero') {
     const demo = resolveDemoExterior(aircraft.id);
     if (demo) return { url: demo.file, label: 'demo-licensed', provenanceNote: formatDemoCredit(demo) };
+    const render = resolveConceptRender(aircraft);
+    if (render) return render;
   }
 
   return null;

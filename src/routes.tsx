@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { lazyWithRetry as lazy } from './lib/lazy-with-retry';
 import { RouteObject, Navigate } from 'react-router';
 import HomePage from './pages/index';
 
