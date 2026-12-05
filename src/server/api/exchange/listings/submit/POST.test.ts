@@ -73,7 +73,7 @@ describe('listing submit for review', () => {
     const set = updateSpy();
     const response = responseMock();
     await handler({ body: valid } as unknown as Request, response);
-    expect(set).toHaveBeenCalledWith({ status: 'pending_review' });
+    expect(set).toHaveBeenCalledWith({ status: 'pending_review', publicVerificationId: expect.stringMatching(/^lst_[0-9a-f]{24}$/) });
     expect(JSON.stringify((response.json as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('not verified or public');
   });
 });

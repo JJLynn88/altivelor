@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '../../../../db/client.js';
 import { exchangeListings, exchangeSellers } from '../../../../db/schema.js';
 import { checkListingReadiness } from '../../../../lib/listing-readiness.js';
+import { newPublicVerificationId } from '../../../../lib/verification-credentials.js';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
@@ -28,6 +29,7 @@ export default async function handler(req: Request, res: Response): Promise<void
         askingPrice: exchangeListings.askingPrice,
         priceOnRequest: exchangeListings.priceOnRequest,
         status: exchangeListings.status,
+        publicVerificationId: exchangeListings.publicVerificationId,
       })
       .from(exchangeListings)
       .innerJoin(exchangeSellers, eq(exchangeListings.sellerId, exchangeSellers.id))
@@ -55,13 +57,15 @@ export default async function handler(req: Request, res: Response): Promise<void
       return;
     }
 
+    const publicVerificationId = row.publicVerificationId ?? newPublicVerificationId('lst');
     await db.update(exchangeListings)
-      .set({ status: 'pending_review' })
+      .set({ status: 'pending_review', publicVerificationId })
       .where(and(eq(exchangeListings.id, listingId), eq(exchangeListings.status, 'draft')));
 
     res.json({
       ok: true,
       status: 'pending_review',
+      publicVerificationId,
       message: 'Submitted for review. The listing is not verified or public until Altivelor confirms aircraft identity and your authority to sell.',
     });
   } catch {

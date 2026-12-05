@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 export const VERIFICATION_DIMENSIONS = [
   'identity',
@@ -84,7 +84,45 @@ export function checkIssuance(request: IssuanceRequest): IssuanceCheck {
   return { ok: true };
 }
 
+// Approval needs both facts, from one criteria version; any lapse removes it at once.
+const LISTING_APPROVAL_DIMENSIONS = ['authority', 'aircraft_identity'] as const;
+
+export interface ListingApproval {
+  approved: boolean;
+  criteriaVersion: string | null;
+  missing: VerificationDimension[];
+}
+
+/** Eligibility for the voluntary Approved mark; it is not title, inspection or airworthiness assurance. */
+export function evaluateListingApproval(
+  grants: readonly VerificationGrant[],
+  now: Date,
+): ListingApproval {
+  const active = grants.filter((grant) => grantStatus(grant, now) === 'active');
+  const versions = [...new Set(active.map((grant) => grant.criteriaVersion))].sort().reverse();
+
+  for (const version of versions) {
+    const covered = new Set(
+      active.filter((grant) => grant.criteriaVersion === version).map((grant) => grant.dimension),
+    );
+    if (LISTING_APPROVAL_DIMENSIONS.every((dimension) => covered.has(dimension))) {
+      return { approved: true, criteriaVersion: version, missing: [] };
+    }
+  }
+
+  const covered = new Set(active.map((grant) => grant.dimension));
+  return {
+    approved: false,
+    criteriaVersion: null,
+    missing: LISTING_APPROVAL_DIMENSIONS.filter((dimension) => !covered.has(dimension)),
+  };
+}
+
 const b64url = (value: Buffer | string) => Buffer.from(value).toString('base64url');
+
+export function newPublicVerificationId(prefix: 'lst' | 'slr' | 'brk' | 'byr' | 'prt'): string {
+  return `${prefix}_${randomBytes(12).toString('hex')}`;
+}
 
 export interface CredentialPayload {
   /** Opaque public identifier; never a serial number, registration or person. */

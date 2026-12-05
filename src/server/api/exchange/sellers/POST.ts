@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { exchangeSellers } from '../../../db/schema.js';
 import { randomBytes } from 'crypto';
+import { newPublicVerificationId } from '../../../lib/verification-credentials.js';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
@@ -16,8 +17,10 @@ export default async function handler(req: Request, res: Response): Promise<void
 
     const sessionToken = randomBytes(32).toString('hex');
 
+    const publicVerificationId = newPublicVerificationId('slr');
     const [result] = await db.insert(exchangeSellers).values({
       sessionToken,
+      publicVerificationId,
       firstName: String(body.firstName),
       lastName: String(body.lastName),
       email: String(body.email),
@@ -38,10 +41,11 @@ export default async function handler(req: Request, res: Response): Promise<void
       ok: true,
       id: result.insertId,
       sessionToken,
+      publicVerificationId,
       message: 'Seller registration received. Altivelor will review your identity and authority documentation before activating your account.',
     });
   } catch (err) {
     console.error('Exchange seller POST error:', err);
-    res.status(500).json({ error: 'Registration failed', message: String(err) });
+    res.status(500).json({ error: 'Registration failed' });
   }
 }

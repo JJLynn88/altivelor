@@ -330,9 +330,14 @@ export const exchangeBuyers = mysqlTable('exchange_buyers', {
   additionalNotes: text('additional_notes'),
   status: varchar('status', { length: 50 }).default('pending'), // pending | active | inactive | suspended
 
+  // Opaque identifier for public verification status; never an email or name.
+  publicVerificationId: varchar('public_verification_id', { length: 40 }),
+
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
-});
+}, (table) => [
+  uniqueIndex('exb_public_verification_uq').on(table.publicVerificationId),
+]);
 
 // Seller registrations
 export const exchangeSellers = mysqlTable('exchange_sellers', {
@@ -367,9 +372,14 @@ export const exchangeSellers = mysqlTable('exchange_sellers', {
 
   status: varchar('status', { length: 50 }).default('pending'),
 
+  // Opaque identifier for public verification status; never an email or name.
+  publicVerificationId: varchar('public_verification_id', { length: 40 }),
+
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
-});
+}, (table) => [
+  uniqueIndex('exs_public_verification_uq').on(table.publicVerificationId),
+]);
 
 // Exchange aircraft listings (distinct from the main aircraft catalog)
 export const exchangeListings = mysqlTable('exchange_listings', {
@@ -422,9 +432,13 @@ export const exchangeListings = mysqlTable('exchange_listings', {
 
   status: varchar('status', { length: 50 }).default('draft'), // draft | pending_review | active | under_offer | sold | withdrawn
 
+  // Opaque identifier for public verification status; never derived from the serial.
+  publicVerificationId: varchar('public_verification_id', { length: 40 }),
+
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
 }, (table) => [
+  uniqueIndex('exl_public_verification_uq').on(table.publicVerificationId),
   uniqueIndex('exl_id_airframe_uq').on(table.id, table.airframeId),
 ]);
 
@@ -759,7 +773,7 @@ export const verificationGrants = mysqlTable('verification_grants', {
   id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
   // Opaque public identifier; never a serial number, registration or person.
   subjectPublicId: varchar('subject_public_id', { length: 40 }).notNull(),
-  subjectType: mysqlEnum('subject_type', ['listing', 'broker', 'buyer', 'partner']).notNull(),
+  subjectType: mysqlEnum('subject_type', ['listing', 'seller', 'broker', 'buyer', 'partner']).notNull(),
   dimension: mysqlEnum('dimension', [
     'identity', 'authority', 'aircraft_identity', 'records_reviewed', 'funds_verified',
   ]).notNull(),

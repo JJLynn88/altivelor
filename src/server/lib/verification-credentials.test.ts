@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkIssuance,
+  evaluateListingApproval,
   grantStatus,
+  newPublicVerificationId,
   publicVerificationStatus,
   signCredential,
   verifyCredential,
+  type VerificationDimension,
   type VerificationGrant,
 } from './verification-credentials.js';
 
@@ -99,5 +102,45 @@ describe('signed credentials', () => {
     const later = new Date(now.getTime() + 2 * day);
     expect(verifyCredential(signCredential(payload, secret), secret, later)).toEqual({ valid: false, reason: 'expired' });
     expect(verifyCredential('not-a-token', secret, now)).toEqual({ valid: false, reason: 'malformed' });
+  });
+});
+
+describe('listing approval eligibility', () => {
+  const grant = (dimension: VerificationDimension, changes: Partial<VerificationGrant> = {}): VerificationGrant => ({
+    dimension, scope: 'listing-representation', criteriaVersion: '2026.1',
+    issuedAt: new Date(now.getTime() - day), expiresAt: new Date(now.getTime() + day),
+    revokedAt: null, reviewerId: 'rev-1', ...changes,
+  });
+
+  it('requires both authority and aircraft identity', () => {
+    expect(evaluateListingApproval([grant('authority')], now)).toEqual({
+      approved: false, criteriaVersion: null, missing: ['aircraft_identity'],
+    });
+    expect(evaluateListingApproval([grant('authority'), grant('aircraft_identity')], now))
+      .toEqual({ approved: true, criteriaVersion: '2026.1', missing: [] });
+  });
+
+  it('does not count records review or identity as substitutes', () => {
+    expect(evaluateListingApproval([grant('records_reviewed'), grant('identity')], now).approved).toBe(false);
+  });
+
+  it('loses approval immediately when either grant expires or is revoked', () => {
+    const expired = grant('authority', { expiresAt: new Date(now.getTime() - 1) });
+    const revoked = grant('aircraft_identity', { revokedAt: new Date(now.getTime() - 1) });
+    expect(evaluateListingApproval([expired, grant('aircraft_identity')], now).missing).toEqual(['authority']);
+    expect(evaluateListingApproval([grant('authority'), revoked], now).missing).toEqual(['aircraft_identity']);
+  });
+
+  it('does not combine facts issued under different criteria versions', () => {
+    expect(evaluateListingApproval([
+      grant('authority', { criteriaVersion: '2026.1' }),
+      grant('aircraft_identity', { criteriaVersion: '2026.2' }),
+    ], now).approved).toBe(false);
+  });
+
+  it('generates opaque public identifiers that carry no aircraft data', () => {
+    const id = newPublicVerificationId('lst');
+    expect(id).toMatch(/^lst_[0-9a-f]{24}$/);
+    expect(newPublicVerificationId('lst')).not.toBe(id);
   });
 });
