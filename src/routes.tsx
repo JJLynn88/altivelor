@@ -24,6 +24,7 @@ const ShowroomComparePage = lazy(() => import('./pages/virtual-showroom/compare'
 const AuthPage = lazy(() => import('./pages/auth/AuthPage'));
 const MyAltivelorPage = lazy(() => import('./pages/my-altivelor'));
 const MediaManagementPage = lazy(() => import('./pages/admin/media-management'));
+const VerifyPage = lazy(() => import('./pages/verify'));
 const DemoCreditsPage = lazy(() => import('./pages/demo-credits'));
 const AviationCompletenessPage = lazy(() => import('./pages/admin/aviation-completeness'));
 
@@ -138,6 +139,10 @@ export const routes: RouteObject[] = [
   {
     path: '/my-altivelor',
     element: <MyAltivelorPage />,
+  },
+  {
+    path: '/verify/:subjectId',
+    element: <VerifyPage />,
   },
   // Admin routes — not linked from public navigation; noindex
   {
