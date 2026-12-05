@@ -11,7 +11,8 @@
  *   is displayed.
  * - Dimensions are labeled with leader lines, not embedded in the geometry.
  * - Where manufacturer cross-section geometry is unavailable, a clearly
- *   labeled rectangular envelope is drawn with a disclaimer.
+ *   labeled curved envelope (truncated-ellipse approximation from
+ *   src/lib/cabin-envelope.ts) is drawn with a disclaimer.
  *
  * DATA SOURCES:
  * - Cabin height and width from manufacturer published specifications.
@@ -21,6 +22,7 @@
 import { useState } from 'react';
 import { AlertTriangle, Info } from 'lucide-react';
 import type { ShowroomAircraft } from '@/lib/showroom-data';
+import { cabinEnvelope, crossSectionPath } from '@/lib/cabin-envelope';
 
 // ─── Scale ────────────────────────────────────────────────────────────────────
 // 1 real inch = SCALE_PX SVG pixels. At this scale a 6 ft person is 72 * 2 = 144px.
@@ -646,6 +648,13 @@ export default function CabinCrossSection({
   const rightWall = PAD_SIDE + cabinWpx;
   const centerX = PAD_SIDE + cabinWpx / 2;
 
+  // Curved fuselage envelope (truncated ellipse; illustrative, not OEM geometry)
+  const envelope = cabinEnvelope(cabinH, cabinW);
+  const envelopePath = crossSectionPath(envelope, SCALE_PX, centerX, floorY);
+  const floorHalfPx = (envelope.floorWidthIn / 2) * SCALE_PX;
+  const floorLeft = centerX - floorHalfPx;
+  const floorWidthPx = floorHalfPx * 2;
+
   const personFits = heightIn <= cabinH;
   const personTopY = floorY - personHpx;
 
@@ -735,16 +744,13 @@ export default function CabinCrossSection({
         >
           <defs>
             <clipPath id={clipId}>
-              <rect x={leftWall} y={ceilY} width={cabinWpx} height={cabinHpx} />
+              <path d={envelopePath} />
             </clipPath>
           </defs>
 
-          {/* Cabin envelope */}
-          <rect
-            x={leftWall}
-            y={ceilY}
-            width={cabinWpx}
-            height={cabinHpx}
+          {/* Cabin envelope — curved fuselage hull (truncated-ellipse approximation) */}
+          <path
+            d={envelopePath}
             fill="hsl(var(--navy))"
             fillOpacity="0.03"
             stroke="hsl(var(--navy))"
@@ -752,15 +758,15 @@ export default function CabinCrossSection({
             strokeDasharray="6 3"
           />
 
-          {/* Floor */}
-          <rect x={leftWall} y={floorY} width={cabinWpx} height={5} fill="hsl(var(--navy))" opacity="0.12" />
+          {/* Flat floor */}
+          <rect x={floorLeft} y={floorY} width={floorWidthPx} height={5} fill="hsl(var(--navy))" opacity="0.12" />
           {/* Floor texture lines */}
-          {Array.from({ length: Math.floor(cabinWpx / 18) }, (_, i) => (
+          {Array.from({ length: Math.floor(floorWidthPx / 18) }, (_, i) => (
             <line
               key={i}
-              x1={leftWall + i * 18 + 9}
+              x1={floorLeft + i * 18 + 9}
               y1={floorY}
-              x2={leftWall + i * 18 + 9}
+              x2={floorLeft + i * 18 + 9}
               y2={floorY + 5}
               stroke="hsl(var(--navy))"
               strokeWidth="0.5"
@@ -829,7 +835,7 @@ export default function CabinCrossSection({
                   {inToFtIn(cabinW)}
                 </text>
                 <text x={centerX} y={y + 26} textAnchor="middle" fontSize="8" fill="hsl(var(--muted-foreground))" fontFamily="Inter, sans-serif">
-                  cabin width
+                  max cabin width
                 </text>
               </g>
             );
@@ -885,8 +891,9 @@ export default function CabinCrossSection({
       <div className="flex items-start gap-2 text-xs text-[hsl(var(--muted-foreground))]">
         <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
         <span>
-          Schematic diagram only. Cabin envelope is rectangular — actual fuselage cross-section
-          varies by aircraft type and configuration. Dimensions from manufacturer published
+          Schematic diagram only. The curved envelope is an illustrative truncated-ellipse
+          approximation — not authenticated manufacturer cross-section geometry, which varies by
+          aircraft type and configuration. Height and maximum width from manufacturer published
           specifications; see {aircraft.dimensionNote}. Not an engineering drawing.
         </span>
       </div>

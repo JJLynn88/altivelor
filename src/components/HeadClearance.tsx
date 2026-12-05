@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { clearance, formatInches, MAX_HEIGHT_IN, MIN_HEIGHT_IN, PROPORTIONS, SEAT_HEIGHT_IN, type Sex } from '@/lib/head-clearance';
+import { cabinEnvelope, crossSectionPath } from '@/lib/cabin-envelope';
 
 type Pose = 'standing' | 'seated';
 
@@ -22,9 +23,12 @@ export default function HeadClearance({ cabinHeightIn, cabinWidthIn, aircraftNam
   const fs = Math.max(3.4, vbW / 30);
   const floor = cabinHeightIn + pad;
   const cx = vbW / 2;
+  // Calibrated curved hull (truncated-ellipse approximation; SVG units are inches, so scale = 1)
+  const envelope = cabinEnvelope(cabinHeightIn, cabinWidthIn);
+  const hullPath = crossSectionPath(envelope, 1, cx, floor);
+  const floorHalf = envelope.floorWidthIn / 2;
   const s = height;
   const headH = s * p.head;
-  const shoulder = s * p.shoulder;
 
   const clearanceIn = effective === 'standing' ? c.standingIn : c.seatedIn;
   const headTop = effective === 'standing' ? s : SEAT_HEIGHT_IN + s * p.sitting;
@@ -125,15 +129,15 @@ export default function HeadClearance({ cabinHeightIn, cabinWidthIn, aircraftNam
       </div>
       <p className="mt-3 text-sm" role="status" aria-live="polite" data-clearance-status>{status}</p>
       <svg viewBox={`0 0 ${vbW} ${vbH}`} role="img" aria-label={`Cross-section of the ${aircraftName} cabin, ${formatInches(cabinWidthIn)} wide and ${formatInches(cabinHeightIn)} high, with a ${formatInches(height)} person ${effective}. ${status}.`} className="mt-3 max-h-[360px] w-full">
-        <defs><clipPath id="cabin-clip"><path d={`M ${pad} ${floor} L ${pad} ${pad + cabinHeightIn * 0.35} Q ${pad} ${pad} ${vbW / 2} ${pad} Q ${vbW - pad} ${pad} ${vbW - pad} ${pad + cabinHeightIn * 0.35} L ${vbW - pad} ${floor} Z`} /></clipPath></defs>
-        <path d={`M ${pad} ${floor} L ${pad} ${pad + cabinHeightIn * 0.35} Q ${pad} ${pad} ${vbW / 2} ${pad} Q ${vbW - pad} ${pad} ${vbW - pad} ${pad + cabinHeightIn * 0.35} L ${vbW - pad} ${floor} Z`} fill="#10202f" stroke="#d6b981" strokeWidth={1.4} />
-        <line x1={pad} x2={vbW - pad} y1={floor} y2={floor} stroke="#d6b981" strokeWidth={1} />
+        <defs><clipPath id="cabin-clip"><path d={hullPath} /></clipPath></defs>
+        <path d={hullPath} fill="#10202f" stroke="#d6b981" strokeWidth={1.4} />
+        <line x1={cx - floorHalf} x2={cx + floorHalf} y1={floor} y2={floor} stroke="#d6b981" strokeWidth={1} />
         <g clipPath="url(#cabin-clip)">{effective === 'standing' ? standing : seated}</g>
-        <line x1={cx + shoulder * 0.9} x2={cx + shoulder * 0.9} y1={pad} y2={floor - headTop} stroke="#d6b981" strokeDasharray="3 3" />
-        <text x={cx + shoulder * 0.95} y={pad + (floor - headTop - pad) / 2 + fs / 3} fontSize={fs} fill="#f0d7a3" style={{ fontFamily: 'var(--font-sans)' }}>{formatInches(Math.max(0, clearanceIn))}</text>
+        <line x1={cx} x2={cx} y1={pad} y2={floor - headTop} stroke="#d6b981" strokeDasharray="3 3" />
+        <text x={cx + fs * 0.6} y={pad + (floor - headTop - pad) / 2 + fs / 3} fontSize={fs} fill="#f0d7a3" style={{ fontFamily: 'var(--font-sans)' }}>{formatInches(Math.max(0, clearanceIn))}</text>
         <text x={vbW / 2} y={floor + fs * 1.5} textAnchor="middle" fontSize={fs * 0.9} fill="#b9c3cf" style={{ fontFamily: 'var(--font-sans)' }}>{formatInches(cabinHeightIn)} × {formatInches(cabinWidthIn)}</text>
       </svg>
-      <p className="mt-2 text-[10px] text-[hsl(var(--ivory)/0.45)]">Indicative adult silhouette drawn at the same scale as the cabin from average male or female body proportions (stature is never rescaled to fit). Seated, the knees need about {formatInches(c.buttockKneeIn)} of depth from the seat back and sit {formatInches(Math.max(0, c.kneeToCeilingIn))} below the ceiling; seat pitch is not published for every cabin. Cabin height is the audited maximum at the aisle centreline; headroom is lower toward the walls. Not a manufacturer fit statement.</p>
+      <p className="mt-2 text-[10px] text-[hsl(var(--ivory)/0.45)]">Indicative adult silhouette drawn at the same scale as the cabin from average male or female body proportions (stature is never rescaled to fit). Seated, the knees need about {formatInches(c.buttockKneeIn)} of depth from the seat back and sit {formatInches(Math.max(0, c.kneeToCeilingIn))} below the ceiling; seat pitch is not published for every cabin. Cabin height is the audited maximum at the aisle centreline; headroom is lower toward the walls. The curved hull outline is an illustrative truncated-ellipse envelope, not manufacturer cross-section geometry. Not a manufacturer fit statement.</p>
     </div>
   );
 }

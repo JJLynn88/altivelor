@@ -1,0 +1,827 @@
+[
+  {
+    "name": "king-air-cabin",
+    "path": "/virtual-showroom/king-air-360",
+    "viewport": "desktop",
+    "status": 200,
+    "file": "qa/screenshots/directive-058/king-air-cabin-desktop.png",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "documentWidth": 1440,
+    "viewportWidth": 1440,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [
+      {
+        "href": "/partner-alliance",
+        "text": "Partner Alliance"
+      },
+      {
+        "href": "/transaction-room",
+        "text": "Transaction Room"
+      },
+      {
+        "href": "/aircraft-models",
+        "text": "Aircraft Models"
+      }
+    ],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": []
+  },
+  {
+    "name": "king-air-cabin",
+    "path": "/virtual-showroom/king-air-360",
+    "viewport": "tablet",
+    "status": 200,
+    "file": "qa/screenshots/directive-058/king-air-cabin-tablet.png",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "documentWidth": 834,
+    "viewportWidth": 834,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [
+      {
+        "href": "/partner-alliance",
+        "text": "Partner Alliance"
+      },
+      {
+        "href": "/transaction-room",
+        "text": "Transaction Room"
+      },
+      {
+        "href": "/aircraft-models",
+        "text": "Aircraft Models"
+      }
+    ],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": [
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 687,
+        "right": 839,
+        "width": 152,
+        "text": "Exchange Eligibility"
+      },
+      {
+        "tag": "div",
+        "className": "flex gap-0 border-b border-[hsl(var(--gold)/0.4)] mb-8 min-w-max lg:min-w-0",
+        "left": 24,
+        "right": 1377,
+        "width": 1353,
+        "text": "OverviewExteriorCabin WalkthroughFloor PlansPassenger ExperienceCabin Dimensions"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 777,
+        "right": 892,
+        "width": 115,
+        "text": "Performance"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 892,
+        "right": 990,
+        "width": 98,
+        "text": "Range Map"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 990,
+        "right": 1162,
+        "width": 172,
+        "text": "Ownership Economics"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 1162,
+        "right": 1247,
+        "width": 85,
+        "text": "Compare"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 1247,
+        "right": 1377,
+        "width": 130,
+        "text": "Documentation"
+      }
+    ]
+  },
+  {
+    "name": "king-air-cabin",
+    "path": "/virtual-showroom/king-air-360",
+    "viewport": "mobile",
+    "status": 200,
+    "file": "qa/screenshots/directive-058/king-air-cabin-mobile.png",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "documentWidth": 390,
+    "viewportWidth": 390,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [
+      {
+        "href": "/partner-alliance",
+        "text": "Partner Alliance"
+      },
+      {
+        "href": "/transaction-room",
+        "text": "Transaction Room"
+      },
+      {
+        "href": "/aircraft-models",
+        "text": "Aircraft Models"
+      }
+    ],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": [
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 386,
+        "right": 504,
+        "width": 118,
+        "text": "Specifications"
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 508,
+        "right": 683,
+        "width": 175,
+        "text": "Ownership Intelligence"
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 687,
+        "right": 839,
+        "width": 152,
+        "text": "Exchange Eligibility"
+      },
+      {
+        "tag": "div",
+        "className": "flex gap-0 border-b border-[hsl(var(--gold)/0.4)] mb-8 min-w-max lg:min-w-0",
+        "left": 24,
+        "right": 1377,
+        "width": 1353,
+        "text": "OverviewExteriorCabin WalkthroughFloor PlansPassenger ExperienceCabin Dimensions"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 357,
+        "right": 466,
+        "width": 110,
+        "text": "Floor Plans"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 466,
+        "right": 635,
+        "width": 169,
+        "text": "Passenger Experience"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 635,
+        "right": 777,
+        "width": 142,
+        "text": "Cabin Dimensions"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 777,
+        "right": 892,
+        "width": 115,
+        "text": "Performance"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 892,
+        "right": 990,
+        "width": 98,
+        "text": "Range Map"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 990,
+        "right": 1162,
+        "width": 172,
+        "text": "Ownership Economics"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 1162,
+        "right": 1247,
+        "width": 85,
+        "text": "Compare"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 1247,
+        "right": 1377,
+        "width": 130,
+        "text": "Documentation"
+      }
+    ]
+  },
+  {
+    "name": "citation-latitude-cabin",
+    "path": "/virtual-showroom/citation-latitude",
+    "viewport": "desktop",
+    "status": 200,
+    "file": "qa/screenshots/directive-058/citation-latitude-cabin-desktop.png",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "documentWidth": 1440,
+    "viewportWidth": 1440,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [
+      {
+        "href": "/partner-alliance",
+        "text": "Partner Alliance"
+      },
+      {
+        "href": "/transaction-room",
+        "text": "Transaction Room"
+      },
+      {
+        "href": "/aircraft-models",
+        "text": "Aircraft Models"
+      }
+    ],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": [
+      {
+        "tag": "svg",
+        "className": "",
+        "left": -65,
+        "right": 660,
+        "width": 725,
+        "text": ""
+      },
+      {
+        "tag": "image",
+        "className": "",
+        "left": -65,
+        "right": 660,
+        "width": 725,
+        "text": ""
+      }
+    ]
+  },
+  {
+    "name": "citation-latitude-cabin",
+    "path": "/virtual-showroom/citation-latitude",
+    "viewport": "tablet",
+    "status": 200,
+    "file": "qa/screenshots/directive-058/citation-latitude-cabin-tablet.png",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "documentWidth": 834,
+    "viewportWidth": 834,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [
+      {
+        "href": "/partner-alliance",
+        "text": "Partner Alliance"
+      },
+      {
+        "href": "/transaction-room",
+        "text": "Transaction Room"
+      },
+      {
+        "href": "/aircraft-models",
+        "text": "Aircraft Models"
+      }
+    ],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": [
+      {
+        "tag": "svg",
+        "className": "",
+        "left": -73,
+        "right": 560,
+        "width": 633,
+        "text": ""
+      },
+      {
+        "tag": "image",
+        "className": "",
+        "left": -73,
+        "right": 560,
+        "width": 633,
+        "text": ""
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 687,
+        "right": 839,
+        "width": 152,
+        "text": "Exchange Eligibility"
+      },
+      {
+        "tag": "div",
+        "className": "flex gap-0 border-b border-[hsl(var(--gold)/0.4)] mb-8 min-w-max lg:min-w-0",
+        "left": 24,
+        "right": 1377,
+        "width": 1353,
+        "text": "OverviewExteriorCabin WalkthroughFloor PlansPassenger ExperienceCabin Dimensions"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 777,
+        "right": 892,
+        "width": 115,
+        "text": "Performance"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 892,
+        "right": 990,
+        "width": 98,
+        "text": "Range Map"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 990,
+        "right": 1162,
+        "width": 172,
+        "text": "Ownership Economics"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 1162,
+        "right": 1247,
+        "width": 85,
+        "text": "Compare"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 1247,
+        "right": 1377,
+        "width": 130,
+        "text": "Documentation"
+      }
+    ]
+  },
+  {
+    "name": "citation-latitude-cabin",
+    "path": "/virtual-showroom/citation-latitude",
+    "viewport": "mobile",
+    "status": 200,
+    "file": "qa/screenshots/directive-058/citation-latitude-cabin-mobile.png",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "documentWidth": 390,
+    "viewportWidth": 390,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [
+      {
+        "href": "/partner-alliance",
+        "text": "Partner Alliance"
+      },
+      {
+        "href": "/transaction-room",
+        "text": "Transaction Room"
+      },
+      {
+        "href": "/aircraft-models",
+        "text": "Aircraft Models"
+      }
+    ],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": [
+      {
+        "tag": "svg",
+        "className": "",
+        "left": -6,
+        "right": 254,
+        "width": 259,
+        "text": ""
+      },
+      {
+        "tag": "image",
+        "className": "",
+        "left": -6,
+        "right": 254,
+        "width": 259,
+        "text": ""
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 386,
+        "right": 504,
+        "width": 118,
+        "text": "Specifications"
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 508,
+        "right": 683,
+        "width": 175,
+        "text": "Ownership Intelligence"
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 687,
+        "right": 839,
+        "width": 152,
+        "text": "Exchange Eligibility"
+      },
+      {
+        "tag": "div",
+        "className": "flex gap-0 border-b border-[hsl(var(--gold)/0.4)] mb-8 min-w-max lg:min-w-0",
+        "left": 24,
+        "right": 1377,
+        "width": 1353,
+        "text": "OverviewExteriorCabin WalkthroughFloor PlansPassenger ExperienceCabin Dimensions"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 357,
+        "right": 466,
+        "width": 110,
+        "text": "Floor Plans"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 466,
+        "right": 635,
+        "width": 169,
+        "text": "Passenger Experience"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 635,
+        "right": 777,
+        "width": 142,
+        "text": "Cabin Dimensions"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 777,
+        "right": 892,
+        "width": 115,
+        "text": "Performance"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 892,
+        "right": 990,
+        "width": 98,
+        "text": "Range Map"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 990,
+        "right": 1162,
+        "width": 172,
+        "text": "Ownership Economics"
+      }
+    ]
+  },
+  {
+    "name": "g700-cabin",
+    "path": "/virtual-showroom/g700",
+    "viewport": "desktop",
+    "status": 200,
+    "file": "qa/screenshots/directive-058/g700-cabin-desktop.png",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "documentWidth": 1440,
+    "viewportWidth": 1440,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [
+      {
+        "href": "/partner-alliance",
+        "text": "Partner Alliance"
+      },
+      {
+        "href": "/transaction-room",
+        "text": "Transaction Room"
+      },
+      {
+        "href": "/aircraft-models",
+        "text": "Aircraft Models"
+      }
+    ],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": [
+      {
+        "tag": "svg",
+        "className": "",
+        "left": -65,
+        "right": 660,
+        "width": 725,
+        "text": ""
+      },
+      {
+        "tag": "image",
+        "className": "",
+        "left": -65,
+        "right": 660,
+        "width": 725,
+        "text": ""
+      }
+    ]
+  },
+  {
+    "name": "g700-cabin",
+    "path": "/virtual-showroom/g700",
+    "viewport": "tablet",
+    "status": 200,
+    "file": "qa/screenshots/directive-058/g700-cabin-tablet.png",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "documentWidth": 834,
+    "viewportWidth": 834,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [
+      {
+        "href": "/partner-alliance",
+        "text": "Partner Alliance"
+      },
+      {
+        "href": "/transaction-room",
+        "text": "Transaction Room"
+      },
+      {
+        "href": "/aircraft-models",
+        "text": "Aircraft Models"
+      }
+    ],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": [
+      {
+        "tag": "svg",
+        "className": "",
+        "left": -73,
+        "right": 560,
+        "width": 633,
+        "text": ""
+      },
+      {
+        "tag": "image",
+        "className": "",
+        "left": -73,
+        "right": 560,
+        "width": 633,
+        "text": ""
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 687,
+        "right": 839,
+        "width": 152,
+        "text": "Exchange Eligibility"
+      },
+      {
+        "tag": "div",
+        "className": "flex gap-0 border-b border-[hsl(var(--gold)/0.4)] mb-8 min-w-max lg:min-w-0",
+        "left": 24,
+        "right": 1377,
+        "width": 1353,
+        "text": "OverviewExteriorCabin WalkthroughFloor PlansPassenger ExperienceCabin Dimensions"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 777,
+        "right": 892,
+        "width": 115,
+        "text": "Performance"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 892,
+        "right": 990,
+        "width": 98,
+        "text": "Range Map"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 990,
+        "right": 1162,
+        "width": 172,
+        "text": "Ownership Economics"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 1162,
+        "right": 1247,
+        "width": 85,
+        "text": "Compare"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 1247,
+        "right": 1377,
+        "width": 130,
+        "text": "Documentation"
+      }
+    ]
+  },
+  {
+    "name": "g700-cabin",
+    "path": "/virtual-showroom/g700",
+    "viewport": "mobile",
+    "status": 200,
+    "file": "qa/screenshots/directive-058/g700-cabin-mobile.png",
+    "pageErrors": [],
+    "consoleErrors": [],
+    "documentWidth": 390,
+    "viewportWidth": 390,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [
+      {
+        "href": "/partner-alliance",
+        "text": "Partner Alliance"
+      },
+      {
+        "href": "/transaction-room",
+        "text": "Transaction Room"
+      },
+      {
+        "href": "/aircraft-models",
+        "text": "Aircraft Models"
+      }
+    ],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": [
+      {
+        "tag": "svg",
+        "className": "",
+        "left": -6,
+        "right": 254,
+        "width": 259,
+        "text": ""
+      },
+      {
+        "tag": "image",
+        "className": "",
+        "left": -6,
+        "right": 254,
+        "width": 259,
+        "text": ""
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 386,
+        "right": 504,
+        "width": 118,
+        "text": "Specifications"
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 508,
+        "right": 683,
+        "width": 175,
+        "text": "Ownership Intelligence"
+      },
+      {
+        "tag": "button",
+        "className": "shrink-0 whitespace-nowrap border-l-2 px-3 py-2 text-left text-sm border-transparent text-[hsl(var(--ivory)/0.8)] hover:text-[hsl(var(--gold))]",
+        "left": 687,
+        "right": 839,
+        "width": 152,
+        "text": "Exchange Eligibility"
+      },
+      {
+        "tag": "div",
+        "className": "flex gap-0 border-b border-[hsl(var(--gold)/0.4)] mb-8 min-w-max lg:min-w-0",
+        "left": 24,
+        "right": 1377,
+        "width": 1353,
+        "text": "OverviewExteriorCabin WalkthroughFloor PlansPassenger ExperienceCabin Dimensions"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 357,
+        "right": 466,
+        "width": 110,
+        "text": "Floor Plans"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 466,
+        "right": 635,
+        "width": 169,
+        "text": "Passenger Experience"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 635,
+        "right": 777,
+        "width": 142,
+        "text": "Cabin Dimensions"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 777,
+        "right": 892,
+        "width": 115,
+        "text": "Performance"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 892,
+        "right": 990,
+        "width": 98,
+        "text": "Range Map"
+      },
+      {
+        "tag": "button",
+        "className": "px-4 py-3 text-[9px] tracking-[0.15em] uppercase transition-all duration-200 border-b-2 -mb-px whitespace-nowrap border-transparent text-[hsl(var(--navy)/0.4)] ",
+        "left": 990,
+        "right": 1162,
+        "width": 172,
+        "text": "Ownership Economics"
+      }
+    ]
+  }
+]
