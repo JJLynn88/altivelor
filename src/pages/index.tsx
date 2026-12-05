@@ -1,6 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import AircraftPhoto from '@/components/AircraftPhoto';
-import { resolveAircraftMediaUrl } from '@/lib/aircraft-media-resolver';
+import { resolveAircraftMediaUrl, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
@@ -28,9 +28,25 @@ const fadeUpDelayed = (delay: number) => ({
   },
 });
 
-function featuredExterior(make: string, model: string) {
-  const aircraft = SHOWROOM_AIRCRAFT.find((entry) => entry.manufacturer === make && entry.model === model);
-  return aircraft ? resolveAircraftMediaUrl(aircraft, 'Exterior') : null;
+function featuredModel(make: string, model: string) {
+  return SHOWROOM_AIRCRAFT.find((entry) => entry.manufacturer === make && entry.model === model);
+}
+
+function FeaturedAircraftMedia({ make, model }: { make: string; model: string }) {
+  const aircraft = featuredModel(make, model);
+  const exterior = aircraft ? resolveAircraftMediaUrl(aircraft, 'Exterior') : null;
+  const cabin = aircraft ? resolveIllustrativeCabinMedia(aircraft)?.url : null;
+  const [failedExterior, setFailedExterior] = useState<string | null>(null);
+  const useExterior = Boolean(exterior && failedExterior !== exterior);
+  if (useExterior && exterior) {
+    return <img src={exterior} alt={`${make} ${model} exterior`} className="w-full h-full object-cover" loading="lazy" width={640} height={360} onError={() => setFailedExterior(exterior)} />;
+  }
+  return (
+    <>
+      <AircraftPhoto src={cabin} alt={`${make} ${model} illustrative cabin concept`} pendingLabel="Model imagery unavailable" className="w-full h-full object-cover" loading="lazy" width={640} height={360} />
+      {cabin && <span className="absolute bottom-3 left-3 bg-[hsl(var(--navy))] text-white px-2 py-1 text-[10px]">Illustrative cabin · Not aircraft photography</span>}
+    </>
+  );
 }
 
 export default function HomePage() {
@@ -156,7 +172,7 @@ export default function HomePage() {
                   className="text-3xl md:text-4xl font-normal text-[hsl(var(--navy))] mb-3"
                   style={{ fontFamily: 'var(--font-heading)' }}
                 >
-                  {home.featuredAircraft.heading}
+                  Featured aircraft models
                 </h2>
                 <div className="h-px w-24 bg-[hsl(var(--gold))]" />
               </div>
@@ -177,18 +193,11 @@ export default function HomePage() {
                   whileInView="visible"
                   viewport={{ once: true }}
                   variants={fadeUpDelayed(i * 0.1)}
-                  className="border border-[hsl(var(--gold)/0.5)] bg-white group cursor-pointer"
+                  className="border border-[hsl(var(--gold)/0.5)] bg-white group"
                   style={{ borderRadius: '2px' }}
                 >
                   <div className="relative overflow-hidden aspect-video">
-                    <AircraftPhoto
-                      src={featuredExterior(aircraft.make, aircraft.model)}
-                      alt={aircraft.make + ' ' + aircraft.model}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      loading="lazy"
-                      width={640}
-                      height={360}
-                    />
+                    <FeaturedAircraftMedia make={aircraft.make} model={aircraft.model} />
                     <div className="absolute top-3 right-3">
                       <span
                         className="px-2.5 py-1 text-[9px] tracking-[0.2em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--gold))]"
@@ -211,15 +220,9 @@ export default function HomePage() {
                           className="text-xs tracking-wide text-[hsl(var(--navy)/0.5)] mt-1"
                           style={{ fontFamily: 'var(--font-sans)' }}
                         >
-                          {aircraft.year}
+                          Model showcase
                         </p>
                       </div>
-                      <p
-                        className="text-lg font-medium text-[hsl(var(--navy))] tabular-nums"
-                        style={{ fontFamily: 'var(--font-sans)' }}
-                      >
-                        {aircraft.price}
-                      </p>
                     </div>
                     <div className="pt-4 border-t border-[hsl(var(--gold)/0.3)] flex items-center justify-between">
                       <div>
@@ -251,6 +254,7 @@ export default function HomePage() {
                         </p>
                       </div>
                     </div>
+                    <Link to={featuredModel(aircraft.make, aircraft.model) ? `/virtual-showroom/${featuredModel(aircraft.make, aircraft.model)?.id}` : '/virtual-showroom'} className="mt-5 block border-t border-[hsl(var(--gold)/0.3)] pt-4 text-xs uppercase tracking-[0.12em] text-[hsl(var(--navy))] hover:underline">Explore {aircraft.model} →</Link>
                   </div>
                 </motion.div>
               ))}
@@ -261,7 +265,7 @@ export default function HomePage() {
                 className="text-[10px] italic text-[hsl(var(--navy)/0.4)]"
                 style={{ fontFamily: 'var(--font-sans)' }}
               >
-                {home.featuredAircraft.disclaimer}
+                Model reference only — not aircraft offered for sale. Specifications subject to confirmation.
               </p>
               <Link
                 to="/aircraft-exchange"
