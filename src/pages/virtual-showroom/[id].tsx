@@ -2,6 +2,7 @@ import AircraftPhoto from '@/components/AircraftPhoto';
 import { useState, useEffect, useCallback } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useParams, useNavigate } from 'react-router';
+import CabinTour from '@/components/CabinTour';
 import {
   ArrowLeft, Check, Minus, X, BarChart2,
   Bookmark, BookmarkCheck, Maximize2, Minimize2, ExternalLink,
@@ -557,6 +558,7 @@ export default function ShowroomDetailPage() {
             </div>
           </div>
         </section>
+        <CabinTour aircraft={aircraft} />
         {/* 10-tab detail section */}
         <section className="bg-[hsl(var(--ivory))] py-12">
           <div className="max-w-[1440px] mx-auto px-6 lg:px-12">

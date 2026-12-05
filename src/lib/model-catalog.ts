@@ -4,22 +4,23 @@
  * Visual reference only. Separate from the showroom dataset (audited specifications) and from sale inventory:
  * an entry is NOT a listing, NOT a verified specification record and NOT evidence that an aircraft is for sale.
  *
- * Asset lifecycle, deliberately three separate states:
- *   generated            image exists; nobody has checked it against the real aircraft
- *   visually-approved    a reviewer compared it with the real design (windows, engines, tail, wing, nose)
- *                        and disclosed known deviations; still NOT cleared for public marketing
- *   publication-approved a named human approver signed it off for public use
- * No asset is currently publication-approved: that sign-off has to come from a person, not from this pipeline.
+ * Asset classification is shared with the rest of the platform (see aircraft-assets.ts):
+ *   in-review     image exists; nobody has compared it with the real aircraft yet
+ *   approved      a reviewer compared it with the real design (windows, engines, tail, wing, nose) and disclosed known
+ *                 deviations; allowed on customer-facing surfaces, labelled as a concept rendering
+ *   publish-ready approved AND signed off by a named human; the only class shown in strict publication mode
+ * No asset is currently publish-ready: that sign-off has to come from a person, not from this pipeline.
  */
 import { SHOWROOM_AIRCRAFT } from './showroom-data';
 import { CONCEPT_RENDER_IDS } from './aircraft-media-resolver';
+import type { AssetClass } from './aircraft-assets';
 
-export type AssetStatus = 'generated' | 'visually-approved' | 'publication-approved';
-export const STATUS_ORDER: AssetStatus[] = ['generated', 'visually-approved', 'publication-approved'];
+export type AssetStatus = Exclude<AssetClass, 'legacy'>;
+export const STATUS_ORDER: AssetStatus[] = ['in-review', 'approved', 'publish-ready'];
 export const STATUS_LABEL: Record<AssetStatus, string> = {
-  generated: 'Generated',
-  'visually-approved': 'Visually reviewed',
-  'publication-approved': 'Approved for publication',
+  'in-review': 'In review',
+  approved: 'Approved concept rendering',
+  'publish-ready': 'Publish-ready',
 };
 
 export type CabinClass = 'Light' | 'Midsize' | 'Super Midsize' | 'Large Cabin' | 'Ultra Long Range' | 'Turboprop' | 'Airliner VIP';
@@ -37,7 +38,7 @@ export interface CatalogEntry {
   reviewedOn?: string;
   /** Known visual deviations from the real aircraft, disclosed rather than hidden. */
   knownDeviations: string[];
-  /** Required when status is publication-approved. */
+  /** Required when status is publish-ready. */
   publication?: PublicationApproval;
 }
 
@@ -48,7 +49,7 @@ export const RENDER_LABEL = 'Altivelor concept rendering · not photography';
 
 const reviewed = (e: Omit<CatalogEntry, 'status' | 'reviewedOn' | 'knownDeviations'> & { deviations?: string[] }): CatalogEntry => {
   const { deviations, ...rest } = e;
-  return { ...rest, status: 'visually-approved', reviewedOn: REVIEW_DATE, knownDeviations: deviations ?? [] };
+  return { ...rest, status: 'approved', reviewedOn: REVIEW_DATE, knownDeviations: deviations ?? [] };
 };
 
 export const CATALOG: CatalogEntry[] = [
@@ -60,7 +61,7 @@ export const CATALOG: CatalogEntry[] = [
 ];
 
 /** Showroom renderings were reviewed by eye when generated; none has a window-count audit or a human publication sign-off. */
-export const SHOWROOM_RENDER_STATUS: AssetStatus = 'visually-approved';
+export const SHOWROOM_RENDER_STATUS: AssetStatus = 'approved';
 
 export const catalogImageUrl = (id: string) => `${LIBRARY_DIR}/${id}.jpg`;
 
@@ -103,17 +104,17 @@ export function searchModels(models: ModelRecord[], query: string): ModelRecord[
 }
 
 export function statusCounts(models: ModelRecord[]): Record<AssetStatus, number> {
-  const counts: Record<AssetStatus, number> = { generated: 0, 'visually-approved': 0, 'publication-approved': 0 };
+  const counts: Record<AssetStatus, number> = { 'in-review': 0, approved: 0, 'publish-ready': 0 };
   for (const m of models) counts[m.status] += 1;
   return counts;
 }
 
 /** An entry may only claim publication approval with a named approver and date. */
-export const hasValidPublication = (e: CatalogEntry) => e.status !== 'publication-approved' || Boolean(e.publication?.approver && e.publication.approvedOn);
+export const hasValidPublication = (e: CatalogEntry) => e.status !== 'publish-ready' || Boolean(e.publication?.approver && e.publication.approvedOn);
 
 /** Whether an asset may appear on public surfaces, given the build's review policy. */
 export function isPublishable(status: AssetStatus, requirePublicationApproval: boolean): boolean {
-  return requirePublicationApproval ? status === 'publication-approved' : STATUS_ORDER.indexOf(status) >= STATUS_ORDER.indexOf('visually-approved');
+  return requirePublicationApproval ? status === 'publish-ready' : STATUS_ORDER.indexOf(status) >= STATUS_ORDER.indexOf('approved');
 }
 
 /** Count of distinct models with a rendering, regardless of review state, plus per-state progress toward each batch. */

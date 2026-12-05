@@ -25,7 +25,7 @@ export default function AircraftModelsPage() {
         <div className="mb-6 h-px w-24 bg-[hsl(var(--gold))]" />
         <p className="max-w-3xl text-sm leading-relaxed text-[hsl(var(--navy)/0.75)]" data-library-summary>
           {models.length} models with original Altivelor concept renderings, growing toward 150. Renderings are illustrations, not photographs of any aircraft, and
-          have not been approved for publication ({counts['visually-approved']} visually reviewed, {counts['publication-approved']} publication-approved).
+          have not been approved for publication ({counts.approved} approved concept renderings, {counts['publish-ready']} publish-ready).
           A catalog entry is not a listing: models in the catalog without a showroom page do not yet have audited specifications, and no entry means an aircraft is for sale.
         </p>
 

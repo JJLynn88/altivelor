@@ -23,7 +23,7 @@ describe('model catalog regression gates', () => {
   it('records review metadata, distinguishing features and disclosed deviations', () => {
     for (const c of CATALOG) {
       expect(c.keyFeatures.length, c.id).toBeGreaterThan(0);
-      expect(c.status).toBe('visually-approved');
+      expect(c.status).toBe('approved');
       expect(c.reviewedOn).toBe(REVIEW_DATE);
     }
   });
@@ -47,15 +47,15 @@ describe('model catalog regression gates', () => {
 describe('asset lifecycle separation', () => {
   it('has no publication-approved asset without a named approver and date, and currently none at all', () => {
     expect(CATALOG.every(hasValidPublication)).toBe(true);
-    expect(hasValidPublication({ ...CATALOG[0], status: 'publication-approved' })).toBe(false);
-    expect(statusCounts(allModels())['publication-approved']).toBe(0);
+    expect(hasValidPublication({ ...CATALOG[0], status: 'publish-ready' })).toBe(false);
+    expect(statusCounts(allModels())['publish-ready']).toBe(0);
   });
 
   it('gates publication by policy: generated never shows, strict mode needs publication approval', () => {
-    expect(isPublishable('generated', false)).toBe(false);
-    expect(isPublishable('visually-approved', false)).toBe(true);
-    expect(isPublishable('visually-approved', true)).toBe(false);
-    expect(isPublishable('publication-approved', true)).toBe(true);
+    expect(isPublishable('in-review', false)).toBe(false);
+    expect(isPublishable('approved', false)).toBe(true);
+    expect(isPublishable('approved', true)).toBe(false);
+    expect(isPublishable('publish-ready', true)).toBe(true);
   });
 });
 
