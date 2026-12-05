@@ -1,0 +1,2000 @@
+{
+  "logo/horizontal": {
+    "mediaType": "logo",
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/1b9ae3f6-154a-402e-9392-1a515608dbe8/session/b7731d65-b68c-4337-80d2-a7a7af8d9b01/horizontal-transparent-730bf796-c7ca-4856-9387-be4d9355e38d/logo-logo.png",
+    "darkSurfaceUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/1b9ae3f6-154a-402e-9392-1a515608dbe8/session/b7731d65-b68c-4337-80d2-a7a7af8d9b01/horizontal-transparent-730bf796-c7ca-4856-9387-be4d9355e38d/logo-logo.png",
+    "searchQuery": "",
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:18.049Z",
+    "lastUpdated": "2026-12-03T23:37:18.049Z"
+  },
+  "logo/favicon": {
+    "mediaType": "logo",
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/1b9ae3f6-154a-402e-9392-1a515608dbe8/session/5d66916b-f7a0-42cd-928d-e4007a6a9e6f/favicon-transparent-e456bb77-ac0b-4502-baf2-17783b9119c8/logo-logo.png",
+    "darkSurfaceUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/1b9ae3f6-154a-402e-9392-1a515608dbe8/session/5d66916b-f7a0-42cd-928d-e4007a6a9e6f/favicon-transparent-e456bb77-ac0b-4502-baf2-17783b9119c8/logo-logo.png",
+    "searchQuery": "",
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:18.050Z",
+    "lastUpdated": "2026-12-03T23:37:18.050Z"
+  },
+  "pages/home/hero": {
+    "orientations": "horizontal",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2277752539",
+    "searchQuery": "luxury private jet aircraft tarmac sunset wide exterior",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1495164776",
+      "https://img1.wsimg.com/isteam/getty/1556242372",
+      "https://img1.wsimg.com/isteam/getty/179988391",
+      "https://img1.wsimg.com/isteam/getty/1073242890"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-03T23:37:18.050Z",
+    "lastUpdated": "2026-12-04T04:56:26.763Z",
+    "gettyId": "2277752539",
+    "alternativeGettyIds": [
+      "1495164776",
+      "1556242372",
+      "179988391",
+      "1073242890"
+    ]
+  },
+  "pages/home/aircraft-1": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2277752949",
+    "searchQuery": "",
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:18.051Z",
+    "lastUpdated": "2026-12-03T23:37:18.051Z"
+  },
+  "pages/home/aircraft-2": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1969020465",
+    "searchQuery": "",
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:18.051Z",
+    "lastUpdated": "2026-12-03T23:37:18.051Z"
+  },
+  "pages/home/aircraft-3": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1159768608",
+    "searchQuery": "",
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:18.051Z",
+    "lastUpdated": "2026-12-03T23:37:18.051Z"
+  },
+  "pages/home/private-office": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2103033219",
+    "searchQuery": "",
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:18.051Z",
+    "lastUpdated": "2026-12-03T23:37:18.051Z"
+  },
+  "showroom/hero": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2161602476",
+    "searchQuery": "",
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:18.051Z",
+    "lastUpdated": "2026-12-03T23:37:18.051Z"
+  },
+  "showroom/phenom-300e-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1750609059",
+    "searchQuery": "private jet aircraft parked tarmac full side view luxury",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1492023752",
+      "https://img1.wsimg.com/isteam/getty/1495164773",
+      "https://img1.wsimg.com/isteam/getty/1495164768",
+      "https://img1.wsimg.com/isteam/getty/2291808516"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:18.053Z",
+    "lastUpdated": "2026-12-04T00:58:00.155Z",
+    "gettyId": "1750609059",
+    "alternativeGettyIds": [
+      "1492023752",
+      "1495164773",
+      "1495164768",
+      "2291808516"
+    ]
+  },
+  "showroom/g700-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2259543980",
+    "searchQuery": "large ultra long range business jet aircraft exterior tarmac three-quarter view",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1189399086",
+      "https://img1.wsimg.com/isteam/getty/1556242372",
+      "https://img1.wsimg.com/isteam/getty/2304102988",
+      "https://img1.wsimg.com/isteam/getty/1750609059"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:27.262Z",
+    "lastUpdated": "2026-12-04T03:23:29.865Z",
+    "gettyId": "2259543980",
+    "alternativeGettyIds": [
+      "1189399086",
+      "1556242372",
+      "2304102988",
+      "1750609059"
+    ]
+  },
+  "showroom/challenger-3500-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1189399086",
+    "searchQuery": "midsize business jet aircraft exterior tarmac three quarter view luxury",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1495164776",
+      "https://img1.wsimg.com/isteam/getty/1556242372",
+      "https://img1.wsimg.com/isteam/getty/1750609059",
+      "https://img1.wsimg.com/isteam/getty/1695077051"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:28.101Z",
+    "lastUpdated": "2026-12-04T00:57:48.213Z",
+    "gettyId": "1189399086",
+    "alternativeGettyIds": [
+      "1495164776",
+      "1556242372",
+      "1750609059",
+      "1695077051"
+    ]
+  },
+  "showroom/pc-12-ngx-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "generated",
+    "currentUrl": null,
+    "searchQuery": "blue pc-12 ngx aircraft flying mountains",
+    "alternatives": [
+      "/airo-assets/uploads/photorealistic-aviation-photography-of-a-3TypAP.png",
+      "/airo-assets/uploads/photorealistic-aviation-photography-of-a-VapqfM.png",
+      "/airo-assets/uploads/photorealistic-aviation-photography-of-a-CIb72G.png",
+      "/airo-assets/uploads/photorealistic-aviation-photography-of-a-J2c5ce.png",
+      "https://img1.wsimg.com/isteam/getty/2292917526",
+      "https://img1.wsimg.com/isteam/getty/140412532",
+      "https://img1.wsimg.com/isteam/getty/2292921019",
+      "https://img1.wsimg.com/isteam/getty/2178735418",
+      "https://img1.wsimg.com/isteam/getty/2294229545"
+    ],
+    "userModified": true,
+    "verified": false,
+    "verifiedNote": "Generic turboprop stock photography — not a Pilatus PC-12 NGX. Replace with manufacturer-authorized imagery from Pilatus press resources before publication.",
+    "createdAt": "2026-12-03T23:37:28.113Z",
+    "lastUpdated": "2026-12-04T04:16:27.466Z",
+    "alternativeGettyIds": [
+      "",
+      "",
+      "",
+      "",
+      "2292917526",
+      "140412532",
+      "2292921019",
+      "2178735418",
+      "2294229545"
+    ],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-aviation-photography-of-a-3TypAP.png",
+      "/airo-assets/uploads/photorealistic-aviation-photography-of-a-VapqfM.png",
+      "/airo-assets/uploads/photorealistic-aviation-photography-of-a-CIb72G.png",
+      "/airo-assets/uploads/photorealistic-aviation-photography-of-a-J2c5ce.png"
+    ],
+    "uploadSources": {
+      "/airo-assets/uploads/showroom-pc-12-ngx-exterior-fb86a2df.png": "ohjsf3m60k_1796357292824_file_rWydG6fQvq.png"
+    },
+    "uploadContentHash": "a21afa4f939d7e41885f0cfa1b17bec89933c9988cf8ce90c11640928d3798d4",
+    "caption": "blue pc-12 ngx aircraft flying mountains",
+    "cleared": true,
+    "clearedReason": "D022 P0: slot contained screenshot/mockup, not authentic aircraft media",
+    "clearedAt": "2026-12-04T05:10:19.073Z"
+  },
+  "showroom/global-7500-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2280729737",
+    "searchQuery": "ultra long range large business jet aircraft exterior in flight clouds",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1553228855",
+      "https://img1.wsimg.com/isteam/getty/2299407130",
+      "https://img1.wsimg.com/isteam/getty/1492023752",
+      "https://img1.wsimg.com/isteam/getty/1138781757"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:29.851Z",
+    "lastUpdated": "2026-12-04T00:58:00.607Z",
+    "gettyId": "2280729737",
+    "alternativeGettyIds": [
+      "1553228855",
+      "2299407130",
+      "1492023752",
+      "1138781757"
+    ]
+  },
+  "showroom/challenger-3500-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1210053038",
+    "searchQuery": "midsize jet cabin interior club seating luxury wood trim executive",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/2228605989",
+      "https://img1.wsimg.com/isteam/getty/1183366100",
+      "https://img1.wsimg.com/isteam/getty/1145831498"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:37.464Z",
+    "lastUpdated": "2026-12-04T00:58:16.018Z",
+    "gettyId": "1210053038",
+    "alternativeGettyIds": [
+      "2161602476",
+      "2228605989",
+      "1183366100",
+      "1145831498"
+    ]
+  },
+  "showroom/g700-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2161602476",
+    "searchQuery": "ultra luxury large cabin private jet interior full standing height lounge",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1438630873",
+      "https://img1.wsimg.com/isteam/getty/471884691",
+      "https://img1.wsimg.com/isteam/getty/1492025838",
+      "https://img1.wsimg.com/isteam/getty/1505453234"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:38.196Z",
+    "lastUpdated": "2026-12-04T00:58:14.953Z",
+    "gettyId": "2161602476",
+    "alternativeGettyIds": [
+      "1438630873",
+      "471884691",
+      "1492025838",
+      "1505453234"
+    ]
+  },
+  "showroom/phenom-300e-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2278360740",
+    "searchQuery": "private jet cabin interior empty seats leather no people luxury",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2103033219",
+      "https://img1.wsimg.com/isteam/getty/2228605989",
+      "https://img1.wsimg.com/isteam/getty/1992294653",
+      "https://img1.wsimg.com/isteam/getty/1186732739"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:39.043Z",
+    "lastUpdated": "2026-12-04T00:58:28.372Z",
+    "gettyId": "2278360740",
+    "alternativeGettyIds": [
+      "2103033219",
+      "2228605989",
+      "1992294653",
+      "1186732739"
+    ]
+  },
+  "showroom/pc-12-ngx-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-executive-cabi-7JOS4A.png",
+    "searchQuery": "pilatus pc-12 ngx executive cabin interior",
+    "alternatives": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--obhGf6.png",
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--izG32-.png",
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--lL_2v6.png",
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--cTTfgJ.png",
+      "https://img1.wsimg.com/isteam/getty/182869931",
+      "https://img1.wsimg.com/isteam/getty/2260637176",
+      "https://img1.wsimg.com/isteam/getty/2262898553",
+      "https://img1.wsimg.com/isteam/getty/659635564",
+      "https://img1.wsimg.com/isteam/getty/861012698"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-03T23:37:39.808Z",
+    "lastUpdated": "2026-12-04T04:16:44.624Z",
+    "alternativeGettyIds": [
+      "",
+      "",
+      "",
+      "",
+      "182869931",
+      "2260637176",
+      "2262898553",
+      "659635564",
+      "861012698"
+    ],
+    "caption": "pilatus pc-12 ngx executive cabin interior",
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/crop-and-isolate-only-the-executive-cabi-7JOS4A.png",
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--obhGf6.png",
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--izG32-.png",
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--lL_2v6.png",
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--cTTfgJ.png"
+    ]
+  },
+  "showroom/global-7500-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1438630873",
+    "searchQuery": "private jet cabin interior lounge suite bedroom luxury no people",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/2242438427",
+      "https://img1.wsimg.com/isteam/getty/2228605989",
+      "https://img1.wsimg.com/isteam/getty/2103033219"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:39.822Z",
+    "lastUpdated": "2026-12-04T00:58:28.837Z",
+    "gettyId": "1438630873",
+    "alternativeGettyIds": [
+      "2161602476",
+      "2242438427",
+      "2228605989",
+      "2103033219"
+    ]
+  },
+  "showroom/pc-12-ngx-cockpit": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-flight-deck-co-_VqTXU.png",
+    "searchQuery": "pilatus pc-12 ngx cockpit interior",
+    "alternatives": [
+      "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-11xF6l.png",
+      "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-Hq-Pfi.png",
+      "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-aDnDeI.png",
+      "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-I37AvP.png",
+      "https://img1.wsimg.com/isteam/getty/2210790073",
+      "https://img1.wsimg.com/isteam/getty/473437920",
+      "https://img1.wsimg.com/isteam/getty/1496863813"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-03T23:37:48.575Z",
+    "lastUpdated": "2026-12-04T04:17:01.336Z",
+    "alternativeGettyIds": [
+      "",
+      "",
+      "",
+      "",
+      "2210790073",
+      "473437920",
+      "1496863813"
+    ],
+    "caption": "pilatus pc-12 ngx cockpit interior",
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/crop-and-isolate-only-the-flight-deck-co-_VqTXU.png",
+      "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-11xF6l.png",
+      "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-Hq-Pfi.png",
+      "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-aDnDeI.png",
+      "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-I37AvP.png"
+    ]
+  },
+  "showroom/g700-cockpit": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/625238402",
+    "searchQuery": "ultra modern business jet flight deck cockpit glass avionics touchscreen symmetry",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2210790073",
+      "https://img1.wsimg.com/isteam/getty/610436026",
+      "https://img1.wsimg.com/isteam/getty/2161728663",
+      "https://img1.wsimg.com/isteam/getty/2248077208"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:49.421Z",
+    "lastUpdated": "2026-12-04T03:23:29.342Z",
+    "gettyId": "625238402",
+    "alternativeGettyIds": [
+      "2210790073",
+      "610436026",
+      "2161728663",
+      "2248077208"
+    ]
+  },
+  "showroom/phenom-300e-cockpit": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1419112619",
+    "searchQuery": "private jet flight deck cockpit avionics glass display",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2210790073",
+      "https://img1.wsimg.com/isteam/getty/2161728663"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-03T23:37:50.215Z",
+    "lastUpdated": "2026-12-03T23:37:50.215Z",
+    "gettyId": "1419112619",
+    "alternativeGettyIds": [
+      "2210790073",
+      "2161728663"
+    ]
+  },
+  "showroom/tbm-960-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/471884691",
+    "searchQuery": "high performance turboprop aircraft cabin interior four seat executive",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/511483506",
+      "https://img1.wsimg.com/isteam/getty/491144669",
+      "https://img1.wsimg.com/isteam/getty/1992294653",
+      "https://img1.wsimg.com/isteam/getty/2193342318"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T00:00:42.443Z",
+    "lastUpdated": "2026-12-04T00:57:33.222Z",
+    "gettyId": "471884691",
+    "alternativeGettyIds": [
+      "511483506",
+      "491144669",
+      "1992294653",
+      "2193342318"
+    ]
+  },
+  "charter-network/hero": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1495164776",
+    "searchQuery": "large cabin private jet aircraft on tarmac sunset golden hour door open stairs",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1492023752",
+      "https://img1.wsimg.com/isteam/getty/1556242372",
+      "https://img1.wsimg.com/isteam/getty/655342508",
+      "https://img1.wsimg.com/isteam/getty/179988391"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T00:00:43.467Z",
+    "lastUpdated": "2026-12-04T00:00:43.467Z",
+    "gettyId": "1495164776",
+    "alternativeGettyIds": [
+      "1492023752",
+      "1556242372",
+      "655342508",
+      "179988391"
+    ]
+  },
+  "showroom/king-air-360-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-interior-9e7c0c67.png",
+    "searchQuery": "luxury private jet interior cabin",
+    "alternatives": [
+      "/airo-assets/uploads/add-a-man-and-woman-seated-across-from-e-8lZFqq.png",
+      "/airo-assets/uploads/add-a-well-dressed-businessman-in-his-40-FtSpv0.png",
+      "https://img1.wsimg.com/isteam/getty/1199172726",
+      "https://img1.wsimg.com/isteam/getty/2103033219",
+      "https://img1.wsimg.com/isteam/getty/2262898553",
+      "https://img1.wsimg.com/isteam/getty/659635564",
+      "https://img1.wsimg.com/isteam/getty/495961356"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T00:00:44.415Z",
+    "lastUpdated": "2026-12-04T04:56:21.446Z",
+    "alternativeGettyIds": [
+      "",
+      "",
+      "1199172726",
+      "2103033219",
+      "2262898553",
+      "659635564",
+      "495961356"
+    ],
+    "uploadSources": {
+      "/airo-assets/uploads/showroom-king-air-360-interior-9e7c0c67.png": "ohjsf3m60k_1796359753128_file_f9b0EHVsFZ.png"
+    },
+    "uploadContentHash": "22302e302099355d7f744297c8367718e496f87a86da19e4c33aed0bafbbaaf9",
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/add-a-man-and-woman-seated-across-from-e-8lZFqq.png",
+      "/airo-assets/uploads/add-a-well-dressed-businessman-in-his-40-FtSpv0.png"
+    ],
+    "caption": "luxury private jet interior cabin"
+  },
+  "showroom/tbm-960-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2256152293",
+    "searchQuery": "high performance single engine turboprop aircraft exterior ramp sunset",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2051833587",
+      "https://img1.wsimg.com/isteam/getty/1207557648",
+      "https://img1.wsimg.com/isteam/getty/1343339986",
+      "https://img1.wsimg.com/isteam/getty/628209232"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T00:00:56.585Z",
+    "lastUpdated": "2026-12-04T00:57:15.503Z",
+    "gettyId": "2256152293",
+    "alternativeGettyIds": [
+      "2051833587",
+      "1207557648",
+      "1343339986",
+      "628209232"
+    ]
+  },
+  "showroom/piper-m600-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2103033219",
+    "searchQuery": "small private aircraft cabin interior leather seats four passengers",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2278360740",
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/2193342270",
+      "https://img1.wsimg.com/isteam/getty/2256350380"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T00:00:57.383Z",
+    "lastUpdated": "2026-12-04T00:57:47.621Z",
+    "gettyId": "2103033219",
+    "alternativeGettyIds": [
+      "2278360740",
+      "2161602476",
+      "2193342270",
+      "2256350380"
+    ]
+  },
+  "showroom/piper-m600-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2263146321",
+    "searchQuery": "small turboprop aircraft exterior tarmac side profile",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2256152293",
+      "https://img1.wsimg.com/isteam/getty/628963494",
+      "https://img1.wsimg.com/isteam/getty/2249144978",
+      "https://img1.wsimg.com/isteam/getty/1766168017"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T00:00:57.394Z",
+    "lastUpdated": "2026-12-04T00:57:15.517Z",
+    "gettyId": "2263146321",
+    "alternativeGettyIds": [
+      "2256152293",
+      "628963494",
+      "2249144978",
+      "1766168017"
+    ]
+  },
+  "showroom/king-air-360-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-exterior-62f096aa.png",
+    "searchQuery": "red turboprop aircraft on runway",
+    "alternatives": [
+      "/airo-assets/uploads/showroom-king-air-360-exterior-6261c954.png",
+      "https://img1.wsimg.com/isteam/getty/1387114354",
+      "https://img1.wsimg.com/isteam/getty/2259543980",
+      "https://img1.wsimg.com/isteam/getty/1203138215",
+      "https://img1.wsimg.com/isteam/getty/2157553605",
+      "https://img1.wsimg.com/isteam/getty/1470427137"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T00:00:59.081Z",
+    "lastUpdated": "2026-12-04T04:48:25.515Z",
+    "alternativeGettyIds": [
+      "",
+      "1387114354",
+      "2259543980",
+      "1203138215",
+      "2157553605",
+      "1470427137"
+    ],
+    "uploadSources": {
+      "/airo-assets/uploads/showroom-king-air-360-exterior-6261c954.png": "ohjsf3m60k_1796357217703_file_9JbLJoK67K.png",
+      "/airo-assets/uploads/showroom-king-air-360-exterior-62f096aa.png": "ohjsf3m60k_1796359689505_file_8_Q8726C85.png"
+    },
+    "uploadContentHash": "3e34f8f57284d94155d09aceabd1c9007c03d2ed53c71aa7044b48c7cb95a5f8",
+    "caption": "red turboprop aircraft on runway"
+  },
+  "pages/mission-studio/hero": {
+    "orientations": "horizontal",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1495164736",
+    "searchQuery": "private jet aircraft hangar sunset luxury aviation",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1556242372",
+      "https://img1.wsimg.com/isteam/getty/186258169"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T00:41:25.913Z",
+    "lastUpdated": "2026-12-04T00:41:25.913Z",
+    "gettyId": "1495164736",
+    "alternativeGettyIds": [
+      "1556242372",
+      "186258169"
+    ]
+  },
+  "showroom/citation-latitude-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2178619694",
+    "searchQuery": "midsize private jet aircraft parked tarmac full exterior no people",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1492023752",
+      "https://img1.wsimg.com/isteam/getty/1495164776",
+      "https://img1.wsimg.com/isteam/getty/2259544054",
+      "https://img1.wsimg.com/isteam/getty/2193342293"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:02:09.633Z",
+    "lastUpdated": "2026-12-04T01:02:09.633Z",
+    "gettyId": "2178619694",
+    "alternativeGettyIds": [
+      "1492023752",
+      "1495164776",
+      "2259544054",
+      "2193342293"
+    ]
+  },
+  "showroom/citation-latitude-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1463384346",
+    "searchQuery": "midsize jet cabin interior stand-up height leather seats luxury empty",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/2103033219",
+      "https://img1.wsimg.com/isteam/getty/1438630873",
+      "https://img1.wsimg.com/isteam/getty/1199172726"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:02:18.256Z",
+    "lastUpdated": "2026-12-04T01:02:18.256Z",
+    "gettyId": "1463384346",
+    "alternativeGettyIds": [
+      "2161602476",
+      "2103033219",
+      "1438630873",
+      "1199172726"
+    ]
+  },
+  "showroom/g280-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2304102988",
+    "searchQuery": "super midsize business jet white aircraft exterior tarmac side profile clear sky",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1492023752",
+      "https://img1.wsimg.com/isteam/getty/2211340540",
+      "https://img1.wsimg.com/isteam/getty/156966945",
+      "https://img1.wsimg.com/isteam/getty/2236761883",
+      "https://img1.wsimg.com/isteam/getty/496417162",
+      "https://img1.wsimg.com/isteam/getty/475700116",
+      "https://img1.wsimg.com/isteam/getty/472691994"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:02:24.744Z",
+    "lastUpdated": "2026-12-04T02:39:36.708Z",
+    "gettyId": "2304102988",
+    "alternativeGettyIds": [
+      "1492023752",
+      "2211340540",
+      "156966945",
+      "2236761883",
+      "496417162",
+      "475700116",
+      "472691994"
+    ]
+  },
+  "showroom/g280-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1177285462",
+    "searchQuery": "super midsize private jet cabin interior cream leather club seating dark wood trim empty",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/2278360740",
+      "https://img1.wsimg.com/isteam/getty/2103033219",
+      "https://img1.wsimg.com/isteam/getty/1210053038",
+      "https://img1.wsimg.com/isteam/getty/2193342270",
+      "https://img1.wsimg.com/isteam/getty/2256350380",
+      "https://img1.wsimg.com/isteam/getty/2193342271"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:02:31.994Z",
+    "lastUpdated": "2026-12-04T02:39:36.212Z",
+    "gettyId": "1177285462",
+    "alternativeGettyIds": [
+      "2161602476",
+      "2278360740",
+      "2103033219",
+      "1210053038",
+      "2193342270",
+      "2256350380",
+      "2193342271"
+    ]
+  },
+  "showroom/g500-exterior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1969020465",
+    "searchQuery": "large cabin private jet aircraft parked tarmac exterior no people luxury",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1492023752",
+      "https://img1.wsimg.com/isteam/getty/1969468368",
+      "https://img1.wsimg.com/isteam/getty/2291808516",
+      "https://img1.wsimg.com/isteam/getty/1495164776"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:02:39.891Z",
+    "lastUpdated": "2026-12-04T01:02:39.891Z",
+    "gettyId": "1969020465",
+    "alternativeGettyIds": [
+      "1492023752",
+      "1969468368",
+      "2291808516",
+      "1495164776"
+    ]
+  },
+  "showroom/g500-interior": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2193342270",
+    "searchQuery": "luxury private jet cabin interior empty leather seats wood trim no people",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/1210052693",
+      "https://img1.wsimg.com/isteam/getty/2278360819",
+      "https://img1.wsimg.com/isteam/getty/1438630873"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:02:45.449Z",
+    "lastUpdated": "2026-12-04T01:02:51.839Z",
+    "gettyId": "2193342270",
+    "alternativeGettyIds": [
+      "2161602476",
+      "1210052693",
+      "2278360819",
+      "1438630873"
+    ]
+  },
+  "showroom/g280-seating": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2273319244",
+    "searchQuery": "super midsize private jet executive club seating cream beige leather facing seats dark wood floor",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/468672551",
+      "https://img1.wsimg.com/isteam/getty/2193342270",
+      "https://img1.wsimg.com/isteam/getty/2278360740",
+      "https://img1.wsimg.com/isteam/getty/2256350380",
+      "https://img1.wsimg.com/isteam/getty/1463384346"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T02:25:15.091Z",
+    "lastUpdated": "2026-12-04T02:39:22.401Z",
+    "gettyId": "2273319244",
+    "alternativeGettyIds": [
+      "468672551",
+      "2193342270",
+      "2278360740",
+      "2256350380",
+      "1463384346"
+    ]
+  },
+  "showroom/g280-forward-cabin": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2152453363",
+    "searchQuery": "private jet forward cabin interior looking aft cream leather seats oval windows luxury",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/2278360819",
+      "https://img1.wsimg.com/isteam/getty/2256350380",
+      "https://img1.wsimg.com/isteam/getty/1438630873",
+      "https://img1.wsimg.com/isteam/getty/2103033219"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T02:25:16.069Z",
+    "lastUpdated": "2026-12-04T02:39:23.773Z",
+    "gettyId": "2152453363",
+    "alternativeGettyIds": [
+      "2161602476",
+      "2278360819",
+      "2256350380",
+      "1438630873",
+      "2103033219"
+    ]
+  },
+  "showroom/g280-galley": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1492025838",
+    "searchQuery": "private jet galley forward cabinetry appliances compact kitchen aircraft interior",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1438630873",
+      "https://img1.wsimg.com/isteam/getty/2207245850",
+      "https://img1.wsimg.com/isteam/getty/1171959988",
+      "https://img1.wsimg.com/isteam/getty/472502202"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T02:25:16.912Z",
+    "lastUpdated": "2026-12-04T02:39:47.393Z",
+    "gettyId": "1492025838",
+    "alternativeGettyIds": [
+      "1438630873",
+      "2207245850",
+      "1171959988",
+      "472502202"
+    ]
+  },
+  "showroom/g280-lavatory": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2103033218",
+    "searchQuery": "private jet lavatory bathroom interior luxury compact aircraft",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/1438630873",
+      "https://img1.wsimg.com/isteam/getty/1145831371",
+      "https://img1.wsimg.com/isteam/getty/527048567"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T02:25:16.928Z",
+    "lastUpdated": "2026-12-04T02:39:47.858Z",
+    "gettyId": "2103033218",
+    "alternativeGettyIds": [
+      "2161602476",
+      "1438630873",
+      "1145831371",
+      "527048567"
+    ]
+  },
+  "showroom/g280-aft-cabin": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1303117939",
+    "searchQuery": "luxury private jet cabin interior rear seating leather chairs oval windows",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2103033219",
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/1183366100",
+      "https://img1.wsimg.com/isteam/getty/2193342270",
+      "https://img1.wsimg.com/isteam/getty/2278360819"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T02:25:16.942Z",
+    "lastUpdated": "2026-12-04T02:39:48.347Z",
+    "gettyId": "1303117939",
+    "alternativeGettyIds": [
+      "2103033219",
+      "2161602476",
+      "1183366100",
+      "2193342270",
+      "2278360819"
+    ]
+  },
+  "showroom/g280-baggage": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2233138713",
+    "searchQuery": "private jet baggage compartment luggage storage interior aircraft hold",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2293650386",
+      "https://img1.wsimg.com/isteam/getty/2228446859",
+      "https://img1.wsimg.com/isteam/getty/2278392919",
+      "https://img1.wsimg.com/isteam/getty/2274377395"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T02:25:20.384Z",
+    "lastUpdated": "2026-12-04T02:39:48.332Z",
+    "gettyId": "2233138713",
+    "alternativeGettyIds": [
+      "2293650386",
+      "2228446859",
+      "2278392919",
+      "2274377395"
+    ]
+  },
+  "showroom/g280-flight-deck": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/610436026",
+    "searchQuery": "business jet cockpit flight deck glass avionics displays pilot seats no people",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2287374930",
+      "https://img1.wsimg.com/isteam/getty/1419112619",
+      "https://img1.wsimg.com/isteam/getty/981611152",
+      "https://img1.wsimg.com/isteam/getty/625238402",
+      "https://img1.wsimg.com/isteam/getty/529426124"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T02:25:29.681Z",
+    "lastUpdated": "2026-12-04T02:39:35.214Z",
+    "gettyId": "610436026",
+    "alternativeGettyIds": [
+      "2287374930",
+      "1419112619",
+      "981611152",
+      "625238402",
+      "529426124"
+    ]
+  },
+  "showroom/g700-galley": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2278360819",
+    "searchQuery": "ultra luxury private jet full size galley kitchen catering marble countertop",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1969468368",
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/2103032684",
+      "https://img1.wsimg.com/isteam/getty/154199519"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T03:23:16.381Z",
+    "lastUpdated": "2026-12-04T03:23:16.381Z",
+    "gettyId": "2278360819",
+    "alternativeGettyIds": [
+      "1969468368",
+      "2161602476",
+      "2103032684",
+      "154199519"
+    ]
+  },
+  "showroom/g700-dining": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1528856665",
+    "searchQuery": "ultra luxury private jet cabin dining conference table white leather seats oval windows",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2273319244",
+      "https://img1.wsimg.com/isteam/getty/154191655",
+      "https://img1.wsimg.com/isteam/getty/2103032684",
+      "https://img1.wsimg.com/isteam/getty/2278360819"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T03:23:17.411Z",
+    "lastUpdated": "2026-12-04T03:23:17.411Z",
+    "gettyId": "1528856665",
+    "alternativeGettyIds": [
+      "2273319244",
+      "154191655",
+      "2103032684",
+      "2278360819"
+    ]
+  },
+  "showroom/g700-private-suite": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/154135918",
+    "searchQuery": "ultra luxury private jet stateroom bedroom flat bed suite private aviation interior",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1438630873",
+      "https://img1.wsimg.com/isteam/getty/186841642",
+      "https://img1.wsimg.com/isteam/getty/483655814",
+      "https://img1.wsimg.com/isteam/getty/488535854"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T03:23:17.432Z",
+    "lastUpdated": "2026-12-04T03:23:17.432Z",
+    "gettyId": "154135918",
+    "alternativeGettyIds": [
+      "1438630873",
+      "186841642",
+      "483655814",
+      "488535854"
+    ]
+  },
+  "showroom/g700-lavatory": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2273194069",
+    "searchQuery": "ultra luxury private jet lavatory shower bathroom marble vanity private aviation",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/1389950227",
+      "https://img1.wsimg.com/isteam/getty/2175972963",
+      "https://img1.wsimg.com/isteam/getty/2192615415",
+      "https://img1.wsimg.com/isteam/getty/2161602476"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T03:23:19.355Z",
+    "lastUpdated": "2026-12-04T03:23:19.355Z",
+    "gettyId": "2273194069",
+    "alternativeGettyIds": [
+      "1389950227",
+      "2175972963",
+      "2192615415",
+      "2161602476"
+    ]
+  },
+  "showroom/g700-forward-cabin": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2256350380",
+    "searchQuery": "ultra luxury large cabin private jet forward lounge club seating white leather oval windows",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2278360819",
+      "https://img1.wsimg.com/isteam/getty/2103033219",
+      "https://img1.wsimg.com/isteam/getty/2161602476",
+      "https://img1.wsimg.com/isteam/getty/1303117939"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T03:23:29.879Z",
+    "lastUpdated": "2026-12-04T03:23:29.879Z",
+    "gettyId": "2256350380",
+    "alternativeGettyIds": [
+      "2278360819",
+      "2103033219",
+      "2161602476",
+      "1303117939"
+    ]
+  },
+  "showroom/passenger-lifestyle-2": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2302975980",
+    "searchQuery": "businessman working dining private jet cabin luxury interior flight attendant service",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2300303005",
+      "https://img1.wsimg.com/isteam/getty/2245977532",
+      "https://img1.wsimg.com/isteam/getty/2271736127",
+      "https://img1.wsimg.com/isteam/getty/1487345385"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T03:24:14.931Z",
+    "lastUpdated": "2026-12-04T03:24:14.931Z",
+    "gettyId": "2302975980",
+    "alternativeGettyIds": [
+      "2300303005",
+      "2245977532",
+      "2271736127",
+      "1487345385"
+    ]
+  },
+  "showroom/passenger-lifestyle-1": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2296182363",
+    "searchQuery": "elegant businesswoman relaxing private jet cabin leather seat window view",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/2256350380",
+      "https://img1.wsimg.com/isteam/getty/2246121602",
+      "https://img1.wsimg.com/isteam/getty/2284293785",
+      "https://img1.wsimg.com/isteam/getty/2290767170"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T03:24:15.866Z",
+    "lastUpdated": "2026-12-04T03:24:15.866Z",
+    "gettyId": "2296182363",
+    "alternativeGettyIds": [
+      "2256350380",
+      "2246121602",
+      "2284293785",
+      "2290767170"
+    ]
+  },
+  "showroom/passenger-lifestyle-3": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2260637176",
+    "searchQuery": "couple sleeping flat bed private jet ultra long range stateroom luxury",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/507243617",
+      "https://img1.wsimg.com/isteam/getty/1198523723",
+      "https://img1.wsimg.com/isteam/getty/2259543891",
+      "https://img1.wsimg.com/isteam/getty/2193342291"
+    ],
+    "userModified": false,
+    "createdAt": "2026-12-04T03:24:15.884Z",
+    "lastUpdated": "2026-12-04T03:24:15.884Z",
+    "gettyId": "2260637176",
+    "alternativeGettyIds": [
+      "507243617",
+      "1198523723",
+      "2259543891",
+      "2193342291"
+    ]
+  },
+  "showroom/king-air-360-cockpit": {
+    "orientations": "horizontal",
+    "graphicalStyles": "photography",
+    "minimumSize": "large",
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-cockpit-e218668b.png",
+    "searchQuery": "aircraft cockpit with navigation displays",
+    "alternatives": [
+      "https://img1.wsimg.com/isteam/getty/177698209",
+      "https://img1.wsimg.com/isteam/getty/2210790073",
+      "https://img1.wsimg.com/isteam/getty/2161728663",
+      "https://img1.wsimg.com/isteam/getty/1720399817",
+      "https://img1.wsimg.com/isteam/getty/1422090269"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T03:39:12.063Z",
+    "lastUpdated": "2026-12-04T04:51:01.056Z",
+    "alternativeGettyIds": [
+      "177698209",
+      "2210790073",
+      "2161728663",
+      "1720399817",
+      "1422090269"
+    ],
+    "uploadSources": {
+      "/airo-assets/uploads/showroom-king-air-360-cockpit-e218668b.png": "ohjsf3m60k_1796359829112_file_7B0DVz7_4H.png"
+    },
+    "uploadContentHash": "343e6179ec42960640d5f1d5a7cd46eb87675d96d08cf4d402e4ecf194071f56",
+    "caption": "aircraft cockpit with navigation displays"
+  },
+  "showroom/passenger-female-standing": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-professional-woman-5-ft-1-zAEizO.png",
+    "searchQuery": "woman standing luxury jet cabin aisle",
+    "caption": "woman standing luxury jet cabin aisle",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-professional-woman-5-ft-1-zAEizO.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T03:56:13.204Z",
+    "lastUpdated": "2026-12-04T03:56:13.204Z"
+  },
+  "showroom/passenger-female-seated": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-professional-woman-seated-fqg3QW.png",
+    "searchQuery": "woman seated luxury jet cabin",
+    "caption": "woman seated luxury jet cabin",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-professional-woman-seated-fqg3QW.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T03:56:29.099Z",
+    "lastUpdated": "2026-12-04T03:56:29.099Z"
+  },
+  "showroom/passenger-male-standing": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-professional-man-5-ft-10---giiyj.png",
+    "searchQuery": "man standing luxury jet cabin aisle",
+    "caption": "man standing luxury jet cabin aisle",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-professional-man-5-ft-10---giiyj.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T03:56:43.875Z",
+    "lastUpdated": "2026-12-04T03:56:43.875Z"
+  },
+  "showroom/passenger-male-seated": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-professional-man-seated-i-UFwanI.png",
+    "searchQuery": "businessman relaxing luxury private jet cabin",
+    "caption": "businessman relaxing luxury private jet cabin",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-professional-man-seated-i-UFwanI.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T03:56:58.021Z",
+    "lastUpdated": "2026-12-04T03:56:58.021Z"
+  },
+  "showroom/pc-12-ngx-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-a-pilatus-pc--GSs6PF.png",
+    "searchQuery": "pilatus pc-12 executive cabin interior forward",
+    "caption": "pilatus pc-12 executive cabin interior forward",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-of-a-pilatus-pc--GSs6PF.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:06:50.237Z",
+    "lastUpdated": "2026-12-04T04:06:50.237Z"
+  },
+  "showroom/king-air-360-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--BoBWnM.png",
+    "searchQuery": "beechcraft king air executive cabin interior",
+    "caption": "beechcraft king air executive cabin interior",
+    "alternatives": [
+      "/airo-assets/uploads/photorealistic-interior-of-a-beechcraft--C59E51.png"
+    ],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--BoBWnM.png",
+      "/airo-assets/uploads/photorealistic-interior-of-a-beechcraft--C59E51.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:07:06.624Z",
+    "lastUpdated": "2026-12-04T04:20:01.146Z"
+  },
+  "showroom/phenom-300e-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-an-embraer-ph-LCO-k8.png",
+    "searchQuery": "embraer phenom 300e luxury jet cabin",
+    "caption": "embraer phenom 300e luxury jet cabin",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-of-an-embraer-ph-LCO-k8.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:07:21.463Z",
+    "lastUpdated": "2026-12-04T04:07:21.463Z"
+  },
+  "showroom/challenger-3500-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-a-bombardier--tsMTcA.png",
+    "searchQuery": "luxury jet cabin interior empty",
+    "caption": "luxury jet cabin interior empty",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-of-a-bombardier--tsMTcA.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:07:36.241Z",
+    "lastUpdated": "2026-12-04T04:07:36.241Z"
+  },
+  "showroom/g700-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-a-gulfstream--0bjICR.png",
+    "searchQuery": "gulfstream g700 jet cabin interior luxury",
+    "caption": "gulfstream g700 jet cabin interior luxury",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-of-a-gulfstream--0bjICR.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:07:53.651Z",
+    "lastUpdated": "2026-12-04T04:07:53.651Z"
+  },
+  "showroom/pc-12-ngx-passenger-female-seated": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-Iu3cGB.png",
+    "searchQuery": "woman writing notebook luxury aircraft cabin",
+    "caption": "woman writing notebook luxury aircraft cabin",
+    "alternatives": [
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-wxbr0z.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-WPK9wn.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg--iG8F-.png"
+    ],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-Iu3cGB.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-wxbr0z.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-WPK9wn.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg--iG8F-.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:09:07.216Z",
+    "lastUpdated": "2026-12-04T04:09:07.216Z"
+  },
+  "showroom/pc-12-ngx-passenger-male-standing": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-editorial-photograph-conf-Cwzzxl.png",
+    "searchQuery": "businessman in luxury aircraft cabin interior",
+    "caption": "businessman in luxury aircraft cabin interior",
+    "alternatives": [
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-qUDT-l.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-dQhlVL.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-AkD7_P.png"
+    ],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-Cwzzxl.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-qUDT-l.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-dQhlVL.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-AkD7_P.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:09:25.270Z",
+    "lastUpdated": "2026-12-04T04:09:25.270Z"
+  },
+  "showroom/pc-12-ngx-passenger-female-standing": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-SjyB0K.png",
+    "searchQuery": "professional woman in executive aircraft cabin",
+    "caption": "professional woman in executive aircraft cabin",
+    "alternatives": [
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-owzt73.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-pi5qOZ.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-nKRKVz.png"
+    ],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-SjyB0K.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-owzt73.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-pi5qOZ.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-nKRKVz.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:10:57.878Z",
+    "lastUpdated": "2026-12-04T04:10:57.878Z"
+  },
+  "showroom/pc-12-ngx-passenger-male-seated": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-editorial-photograph-conf-54GHC0.png",
+    "searchQuery": "man relaxed in executive aircraft cabin",
+    "caption": "man relaxed in executive aircraft cabin",
+    "alternatives": [
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-Dt7G3B.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-Jc9nJV.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-MfcHwz.png"
+    ],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-54GHC0.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-Dt7G3B.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-Jc9nJV.png",
+      "/airo-assets/uploads/photorealistic-editorial-photograph-conf-MfcHwz.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:10:58.721Z",
+    "lastUpdated": "2026-12-04T04:10:58.721Z"
+  },
+  "showroom/g500-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--PIDwWE.png",
+    "searchQuery": "luxury jet interior cabin forward view",
+    "caption": "luxury jet interior cabin forward view",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--PIDwWE.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:19:22.367Z",
+    "lastUpdated": "2026-12-04T04:19:22.367Z"
+  },
+  "showroom/citation-latitude-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--7LbQAV.png",
+    "searchQuery": "citation latitude jet cabin interior empty",
+    "caption": "citation latitude jet cabin interior empty",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--7LbQAV.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:19:23.268Z",
+    "lastUpdated": "2026-12-04T04:19:23.268Z"
+  },
+  "showroom/g600-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--MoX9KS.png",
+    "searchQuery": "luxury jet interior cabin design",
+    "caption": "luxury jet interior cabin design",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--MoX9KS.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:19:23.279Z",
+    "lastUpdated": "2026-12-04T04:19:23.279Z"
+  },
+  "showroom/g800-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--VmUYsi.png",
+    "searchQuery": "gulfstream g800 luxury jet cabin interior",
+    "caption": "gulfstream g800 luxury jet cabin interior",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--VmUYsi.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:19:41.192Z",
+    "lastUpdated": "2026-12-04T04:19:41.192Z"
+  },
+  "showroom/g650er-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--SF0pCI.png",
+    "searchQuery": "luxury jet cabin interior spacious elegant",
+    "caption": "luxury jet cabin interior spacious elegant",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--SF0pCI.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:19:41.987Z",
+    "lastUpdated": "2026-12-04T04:19:41.987Z"
+  },
+  "showroom/global-7500-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--H54--Z.png",
+    "searchQuery": "bombardier global 7500 luxury jet cabin",
+    "caption": "bombardier global 7500 luxury jet cabin",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--H54--Z.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:19:41.996Z",
+    "lastUpdated": "2026-12-04T04:19:41.996Z"
+  },
+  "showroom/g280-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--TSLxKl.png",
+    "searchQuery": "gulfstream g280 luxury business jet cabin",
+    "caption": "gulfstream g280 luxury business jet cabin",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--TSLxKl.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:19:42.004Z",
+    "lastUpdated": "2026-12-04T04:19:42.004Z"
+  },
+  "showroom/falcon-8x-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--5cHgeJ.png",
+    "searchQuery": "luxury private jet cabin interior",
+    "caption": "luxury private jet cabin interior",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--5cHgeJ.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:01.804Z",
+    "lastUpdated": "2026-12-04T04:20:01.804Z"
+  },
+  "showroom/global-8000-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--rxl44-.png",
+    "searchQuery": "luxury jet cabin interior design",
+    "caption": "luxury jet cabin interior design",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--rxl44-.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:01.837Z",
+    "lastUpdated": "2026-12-04T04:20:01.837Z"
+  },
+  "showroom/falcon-10x-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--p0ONtd.png",
+    "searchQuery": "luxury jet cabin interior wide spacious",
+    "caption": "luxury jet cabin interior wide spacious",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--p0ONtd.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:01.866Z",
+    "lastUpdated": "2026-12-04T04:20:01.866Z"
+  },
+  "showroom/piper-m600-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--v4ROmg.png",
+    "searchQuery": "piper m600 turboprop cabin interior",
+    "caption": "piper m600 turboprop cabin interior",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--v4ROmg.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:20.862Z",
+    "lastUpdated": "2026-12-04T04:20:20.862Z"
+  },
+  "showroom/vision-jet-sf50-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--mxsHKv.png",
+    "searchQuery": "cirrus vision jet cabin interior seats",
+    "caption": "cirrus vision jet cabin interior seats",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--mxsHKv.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:21.838Z",
+    "lastUpdated": "2026-12-04T04:20:21.838Z"
+  },
+  "showroom/tbm-960-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--bCOhJf.png",
+    "searchQuery": "turboprop executive cabin interior forward view",
+    "caption": "turboprop executive cabin interior forward view",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--bCOhJf.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:21.859Z",
+    "lastUpdated": "2026-12-04T04:20:21.859Z"
+  },
+  "showroom/hondajet-elite-ii-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--1k8eKl.png",
+    "searchQuery": "hondajet elite cabin interior luxury",
+    "caption": "hondajet elite cabin interior luxury",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--1k8eKl.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:23.390Z",
+    "lastUpdated": "2026-12-04T04:20:23.390Z"
+  },
+  "showroom/citation-cj4-gen2-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--8WmVa-.png",
+    "searchQuery": "cessna citation cj4 luxury jet cabin interior",
+    "caption": "cessna citation cj4 luxury jet cabin interior",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--8WmVa-.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:40.236Z",
+    "lastUpdated": "2026-12-04T04:20:40.236Z"
+  },
+  "showroom/learjet-75-liberty-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--wJXeKd.png",
+    "searchQuery": "bombardier learjet luxury jet cabin interior",
+    "caption": "bombardier learjet luxury jet cabin interior",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--wJXeKd.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:41.000Z",
+    "lastUpdated": "2026-12-04T04:20:41.000Z"
+  },
+  "showroom/hawker-900xp-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--rpeIQc.png",
+    "searchQuery": "hawker 900xp jet cabin interior empty",
+    "caption": "hawker 900xp jet cabin interior empty",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--rpeIQc.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:41.014Z",
+    "lastUpdated": "2026-12-04T04:20:41.014Z"
+  },
+  "showroom/citation-xls-gen2-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--TGcYe8.png",
+    "searchQuery": "cessna citation xls jet cabin interior",
+    "caption": "cessna citation xls jet cabin interior",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--TGcYe8.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:20:42.775Z",
+    "lastUpdated": "2026-12-04T04:20:42.775Z"
+  },
+  "showroom/king-air-260-exterior": {
+    "mediaType": "image",
+    "currentUrl": null,
+    "searchQuery": "private jet interior cabin layouts",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:24:46.186Z",
+    "lastUpdated": "2026-12-04T04:24:46.186Z",
+    "uploadSources": {
+      "/airo-assets/uploads/showroom-king-air-260-exterior-74df3fc1.png": "ohjsf3m60k_1796357311643_file_3YF2JmRFxU.png"
+    },
+    "uploadContentHash": "2300d4face294750c56e017a62063ad8d1e3f86a2786ddd5b24e9ac0d721538a",
+    "caption": "private jet interior cabin layouts",
+    "cleared": true,
+    "clearedReason": "D022 P0: slot contained screenshot/mockup, not authentic aircraft media",
+    "clearedAt": "2026-12-04T05:10:19.073Z"
+  },
+  "showroom/king-air-360er-exterior": {
+    "mediaType": "image",
+    "currentUrl": null,
+    "searchQuery": "altivelor cto product assessment dashboard scores",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:24:49.214Z",
+    "lastUpdated": "2026-12-04T04:24:49.214Z",
+    "uploadSources": {
+      "/airo-assets/uploads/showroom-king-air-360er-exterior-24291975.png": "ohjsf3m60k_1796357448636_file_P04Ab5s4L3.png"
+    },
+    "uploadContentHash": "e8c6bd950da33feb1a171a0a3ee9dbb89684ded096e74f67e3696e53975af8a5",
+    "caption": "altivelor cto product assessment dashboard scores",
+    "cleared": true,
+    "clearedReason": "D022 P0: slot contained screenshot/mockup, not authentic aircraft media",
+    "clearedAt": "2026-12-04T05:10:19.072Z"
+  },
+  "showroom/king-air-260-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--9kJX6T.png",
+    "searchQuery": "beechcraft king air executive cabin interior",
+    "caption": "beechcraft king air executive cabin interior",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--9kJX6T.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:32:13.735Z",
+    "lastUpdated": "2026-12-04T04:32:13.735Z"
+  },
+  "showroom/king-air-360er-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--PXRro6.png",
+    "searchQuery": "beechcraft king air 360 cabin interior",
+    "caption": "beechcraft king air 360 cabin interior",
+    "alternatives": [],
+    "aiGeneratedUrls": [
+      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--PXRro6.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:32:29.261Z",
+    "lastUpdated": "2026-12-04T04:32:29.261Z"
+  },
+  "showroom/king-air-360-floor-plan": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-floor-plan-ac617925.png",
+    "searchQuery": "twin engine aircraft top down view",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:48:21.668Z",
+    "lastUpdated": "2026-12-04T04:48:21.668Z",
+    "uploadSources": {
+      "/airo-assets/uploads/showroom-king-air-360-floor-plan-ac617925.png": "ohjsf3m60k_1796359689501_file_98UDLJb8iX.png"
+    },
+    "uploadContentHash": "26178e550fb52819b8b4fd28081c665585fa4266c68bc3c9084edc3656e8462c",
+    "caption": "twin engine aircraft top down view"
+  },
+  "showroom/king-air-360-cabin-config": {
+    "mediaType": "image",
+    "currentUrl": null,
+    "searchQuery": "beechcraft king air 360 cabin interior dimensions",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:57:48.892Z",
+    "lastUpdated": "2026-12-04T04:57:48.892Z",
+    "uploadSources": {
+      "/airo-assets/uploads/showroom-king-air-360-cabin-config-1f8fc080.png": "ohjsf3m60k_1796355771103_file_2gDIP7LLSW.png"
+    },
+    "uploadContentHash": "e1bcc381bcd5c1d85409bed3d440ca40a0ef8a1e831a2c45afe23334a330b933",
+    "caption": "beechcraft king air 360 cabin interior dimensions",
+    "cleared": true,
+    "clearedReason": "D022 P0: slot contained screenshot/mockup, not authentic aircraft media",
+    "clearedAt": "2026-12-04T05:10:19.073Z"
+  },
+  "showroom/king-air-360-passenger-male-seated": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/add-a-well-dressed-businessman-in-his-40-FtSpv0.png",
+    "searchQuery": "businessman sitting inside private jet cabin",
+    "alternatives": [
+      "/airo-assets/uploads/add-a-well-dressed-businessman-in-his-40-FtSpv0.png",
+      "/airo-assets/uploads/showroom-king-air-360-interior-9e7c0c67.png"
+    ],
+    "userModified": true,
+    "createdAt": "2026-12-04T04:57:52.688Z",
+    "lastUpdated": "2026-12-04T05:03:27.383Z",
+    "uploadSources": {
+      "/airo-assets/uploads/showroom-king-air-360-passenger-male-seated-9e7c0c67.png": "ohjsf3m60k_1796359753128_file_f9b0EHVsFZ.png",
+      "/airo-assets/uploads/showroom-king-air-360-passenger-male-seated-8153e6cb.png": "ohjsf3m60k_1796360593609_file_gH40v8hqXQ.png"
+    },
+    "uploadContentHash": "1ae4a6041add7fc913104d870d45877765bbed90442da90064e225e1adafffa5",
+    "caption": "businessman sitting inside private jet cabin"
+  },
+  "showroom/pc-12-ngx-exterior-auth": {
+    "mediaType": "image",
+    "aspect": "16:7",
+    "label": "exterior-auth",
+    "aircraft": "Pilatus PC-12 NGX",
+    "description": "Manufacturer-authorized exterior photograph — 16:7 aspect, three-quarter front view preferred. Source: Pilatus Aircraft press resources (pilatus-aircraft.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/pc-12-ngx-cabin-auth": {
+    "mediaType": "image",
+    "aspect": "16:10",
+    "label": "cabin-auth",
+    "aircraft": "Pilatus PC-12 NGX",
+    "description": "Manufacturer-authorized cabin interior photograph — 16:10 aspect, main cabin looking aft, empty configuration. Source: Pilatus Aircraft press resources (pilatus-aircraft.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/phenom-300e-exterior-auth": {
+    "mediaType": "image",
+    "aspect": "16:7",
+    "label": "exterior-auth",
+    "aircraft": "Embraer Phenom 300E",
+    "description": "Manufacturer-authorized exterior photograph — 16:7 aspect, three-quarter front view preferred. Source: Embraer executive aviation press resources (executive.embraer.com).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/phenom-300e-cabin-auth": {
+    "mediaType": "image",
+    "aspect": "16:10",
+    "label": "cabin-auth",
+    "aircraft": "Embraer Phenom 300E",
+    "description": "Manufacturer-authorized cabin interior photograph — 16:10 aspect, main cabin looking aft, empty configuration. Source: Embraer executive aviation press resources (executive.embraer.com).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/citation-latitude-exterior-auth": {
+    "mediaType": "image",
+    "aspect": "16:7",
+    "label": "exterior-auth",
+    "aircraft": "Cessna Citation Latitude",
+    "description": "Manufacturer-authorized exterior photograph — 16:7 aspect, three-quarter front view preferred. Source: Textron Aviation press resources (txtav.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/citation-latitude-cabin-auth": {
+    "mediaType": "image",
+    "aspect": "16:10",
+    "label": "cabin-auth",
+    "aircraft": "Cessna Citation Latitude",
+    "description": "Manufacturer-authorized cabin interior photograph — 16:10 aspect, full stand-up cabin looking aft, empty configuration. Source: Textron Aviation press resources (txtav.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/challenger-3500-exterior-auth": {
+    "mediaType": "image",
+    "aspect": "16:7",
+    "label": "exterior-auth",
+    "aircraft": "Bombardier Challenger 3500",
+    "description": "Manufacturer-authorized exterior photograph — 16:7 aspect, three-quarter front view preferred. Source: Bombardier business aircraft press resources (businessaircraft.bombardier.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/challenger-3500-cabin-auth": {
+    "mediaType": "image",
+    "aspect": "16:10",
+    "label": "cabin-auth",
+    "aircraft": "Bombardier Challenger 3500",
+    "description": "Manufacturer-authorized cabin interior photograph — 16:10 aspect, Nuage seat forward cabin looking aft, empty configuration. Source: Bombardier business aircraft press resources (businessaircraft.bombardier.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/g280-exterior-auth": {
+    "mediaType": "image",
+    "aspect": "16:7",
+    "label": "exterior-auth",
+    "aircraft": "Gulfstream G280",
+    "description": "Manufacturer-authorized exterior photograph — 16:7 aspect, three-quarter front view preferred. Source: Gulfstream press resources (gulfstream.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/g280-cabin-auth": {
+    "mediaType": "image",
+    "aspect": "16:10",
+    "label": "cabin-auth",
+    "aircraft": "Gulfstream G280",
+    "description": "Manufacturer-authorized cabin interior photograph — 16:10 aspect, main cabin looking aft, empty configuration. Source: Gulfstream press resources (gulfstream.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/g500-exterior-auth": {
+    "mediaType": "image",
+    "aspect": "16:7",
+    "label": "exterior-auth",
+    "aircraft": "Gulfstream G500",
+    "description": "Manufacturer-authorized exterior photograph — 16:7 aspect, three-quarter front view preferred. Source: Gulfstream press resources (gulfstream.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/g500-cabin-auth": {
+    "mediaType": "image",
+    "aspect": "16:10",
+    "label": "cabin-auth",
+    "aircraft": "Gulfstream G500",
+    "description": "Manufacturer-authorized cabin interior photograph — 16:10 aspect, forward living area looking aft, empty configuration. Source: Gulfstream press resources (gulfstream.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/g700-exterior-auth": {
+    "mediaType": "image",
+    "aspect": "16:7",
+    "label": "exterior-auth",
+    "aircraft": "Gulfstream G700",
+    "description": "Manufacturer-authorized exterior photograph — 16:7 aspect, three-quarter front view preferred. Source: Gulfstream press resources (gulfstream.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/g700-cabin-auth": {
+    "mediaType": "image",
+    "aspect": "16:10",
+    "label": "cabin-auth",
+    "aircraft": "Gulfstream G700",
+    "description": "Manufacturer-authorized cabin interior photograph — 16:10 aspect, forward lounge looking aft, empty configuration. Source: Gulfstream press resources (gulfstream.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/global-7500-exterior-auth": {
+    "mediaType": "image",
+    "aspect": "16:7",
+    "label": "exterior-auth",
+    "aircraft": "Bombardier Global 7500",
+    "description": "Manufacturer-authorized exterior photograph — 16:7 aspect, three-quarter front view preferred. Source: Bombardier business aircraft press resources (businessaircraft.bombardier.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  },
+  "showroom/global-7500-cabin-auth": {
+    "mediaType": "image",
+    "aspect": "16:10",
+    "label": "cabin-auth",
+    "aircraft": "Bombardier Global 7500",
+    "description": "Manufacturer-authorized cabin interior photograph — 16:10 aspect, four-zone cabin forward living area looking aft, empty configuration. Source: Bombardier business aircraft press resources (businessaircraft.bombardier.com/media).",
+    "available": true,
+    "verified": false,
+    "awaitingManufacturerMedia": true,
+    "currentUrl": null,
+    "alternatives": [],
+    "userModified": false,
+    "createdAt": "2026-12-04T01:06:42.000Z",
+    "lastUpdated": "2026-12-04T01:06:42.000Z"
+  }
+}

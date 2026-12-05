@@ -1,0 +1,2 @@
+ALTER TABLE `exchange_listings` ADD `public_verification_id` varchar(40);--> statement-breakpoint
+ALTER TABLE `exchange_listings` ADD CONSTRAINT `exl_public_verification_uq` UNIQUE(`public_verification_id`);

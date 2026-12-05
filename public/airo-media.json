@@ -1,0 +1,424 @@
+{
+  "logo/horizontal": {
+    "mediaType": "logo",
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/1b9ae3f6-154a-402e-9392-1a515608dbe8/session/b7731d65-b68c-4337-80d2-a7a7af8d9b01/horizontal-transparent-730bf796-c7ca-4856-9387-be4d9355e38d/logo-logo.png",
+    "darkSurfaceUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/1b9ae3f6-154a-402e-9392-1a515608dbe8/session/b7731d65-b68c-4337-80d2-a7a7af8d9b01/horizontal-transparent-730bf796-c7ca-4856-9387-be4d9355e38d/logo-logo.png"
+  },
+  "logo/favicon": {
+    "mediaType": "logo",
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/1b9ae3f6-154a-402e-9392-1a515608dbe8/session/5d66916b-f7a0-42cd-928d-e4007a6a9e6f/favicon-transparent-e456bb77-ac0b-4502-baf2-17783b9119c8/logo-logo.png",
+    "darkSurfaceUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/1b9ae3f6-154a-402e-9392-1a515608dbe8/session/5d66916b-f7a0-42cd-928d-e4007a6a9e6f/favicon-transparent-e456bb77-ac0b-4502-baf2-17783b9119c8/logo-logo.png"
+  },
+  "pages/home/hero": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2277752539"
+  },
+  "pages/home/aircraft-1": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2277752949"
+  },
+  "pages/home/aircraft-2": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1969020465"
+  },
+  "pages/home/aircraft-3": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1159768608"
+  },
+  "pages/home/private-office": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2103033219"
+  },
+  "showroom/hero": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2161602476"
+  },
+  "showroom/phenom-300e-exterior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1750609059"
+  },
+  "showroom/g700-exterior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2259543980"
+  },
+  "showroom/challenger-3500-exterior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1189399086"
+  },
+  "showroom/pc-12-ngx-exterior": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/showroom-pc-12-ngx-exterior-fb86a2df.png"
+  },
+  "showroom/global-7500-exterior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2280729737"
+  },
+  "showroom/challenger-3500-interior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1210053038"
+  },
+  "showroom/g700-interior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2161602476"
+  },
+  "showroom/phenom-300e-interior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2278360740"
+  },
+  "showroom/pc-12-ngx-interior": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-executive-cabi-7JOS4A.png"
+  },
+  "showroom/global-7500-interior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1438630873"
+  },
+  "showroom/pc-12-ngx-cockpit": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-flight-deck-co-_VqTXU.png"
+  },
+  "showroom/g700-cockpit": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/625238402"
+  },
+  "showroom/phenom-300e-cockpit": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1419112619"
+  },
+  "showroom/tbm-960-interior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/471884691"
+  },
+  "charter-network/hero": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1495164776"
+  },
+  "showroom/king-air-360-interior": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-interior-9e7c0c67.png"
+  },
+  "showroom/tbm-960-exterior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2256152293"
+  },
+  "showroom/piper-m600-interior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2103033219"
+  },
+  "showroom/piper-m600-exterior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2263146321"
+  },
+  "showroom/king-air-360-exterior": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-exterior-62f096aa.png"
+  },
+  "pages/mission-studio/hero": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1495164736"
+  },
+  "showroom/citation-latitude-exterior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2178619694"
+  },
+  "showroom/citation-latitude-interior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1463384346"
+  },
+  "showroom/g280-exterior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2304102988"
+  },
+  "showroom/g280-interior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1177285462"
+  },
+  "showroom/g500-exterior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1969020465"
+  },
+  "showroom/g500-interior": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2193342270"
+  },
+  "showroom/g280-seating": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2273319244"
+  },
+  "showroom/g280-forward-cabin": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2152453363"
+  },
+  "showroom/g280-galley": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1492025838"
+  },
+  "showroom/g280-lavatory": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2103033218"
+  },
+  "showroom/g280-aft-cabin": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1303117939"
+  },
+  "showroom/g280-baggage": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2233138713"
+  },
+  "showroom/g280-flight-deck": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/610436026"
+  },
+  "showroom/g700-galley": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2278360819"
+  },
+  "showroom/g700-dining": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/1528856665"
+  },
+  "showroom/g700-private-suite": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/154135918"
+  },
+  "showroom/g700-lavatory": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2273194069"
+  },
+  "showroom/g700-forward-cabin": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2256350380"
+  },
+  "showroom/passenger-lifestyle-2": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2302975980"
+  },
+  "showroom/passenger-lifestyle-1": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2296182363"
+  },
+  "showroom/passenger-lifestyle-3": {
+    "mediaType": "image",
+    "currentUrl": "https://img1.wsimg.com/isteam/getty/2260637176"
+  },
+  "showroom/king-air-360-cockpit": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-cockpit-e218668b.png"
+  },
+  "showroom/passenger-female-standing": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-professional-woman-5-ft-1-zAEizO.png"
+  },
+  "showroom/passenger-female-seated": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-professional-woman-seated-fqg3QW.png"
+  },
+  "showroom/passenger-male-standing": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-professional-man-5-ft-10---giiyj.png"
+  },
+  "showroom/passenger-male-seated": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-professional-man-seated-i-UFwanI.png"
+  },
+  "showroom/pc-12-ngx-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-a-pilatus-pc--GSs6PF.png"
+  },
+  "showroom/king-air-360-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--BoBWnM.png"
+  },
+  "showroom/phenom-300e-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-an-embraer-ph-LCO-k8.png"
+  },
+  "showroom/challenger-3500-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-a-bombardier--tsMTcA.png"
+  },
+  "showroom/g700-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-a-gulfstream--0bjICR.png"
+  },
+  "showroom/pc-12-ngx-passenger-female-seated": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-Iu3cGB.png"
+  },
+  "showroom/pc-12-ngx-passenger-male-standing": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-editorial-photograph-conf-Cwzzxl.png"
+  },
+  "showroom/pc-12-ngx-passenger-female-standing": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-editorial-photograph-eleg-SjyB0K.png"
+  },
+  "showroom/pc-12-ngx-passenger-male-seated": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-editorial-photograph-conf-54GHC0.png"
+  },
+  "showroom/g500-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--PIDwWE.png"
+  },
+  "showroom/citation-latitude-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--7LbQAV.png"
+  },
+  "showroom/g600-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--MoX9KS.png"
+  },
+  "showroom/g800-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--VmUYsi.png"
+  },
+  "showroom/g650er-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--SF0pCI.png"
+  },
+  "showroom/global-7500-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--H54--Z.png"
+  },
+  "showroom/g280-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--TSLxKl.png"
+  },
+  "showroom/falcon-8x-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--5cHgeJ.png"
+  },
+  "showroom/global-8000-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--rxl44-.png"
+  },
+  "showroom/falcon-10x-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--p0ONtd.png"
+  },
+  "showroom/piper-m600-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--v4ROmg.png"
+  },
+  "showroom/vision-jet-sf50-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--mxsHKv.png"
+  },
+  "showroom/tbm-960-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--bCOhJf.png"
+  },
+  "showroom/hondajet-elite-ii-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--1k8eKl.png"
+  },
+  "showroom/citation-cj4-gen2-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--8WmVa-.png"
+  },
+  "showroom/learjet-75-liberty-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--wJXeKd.png"
+  },
+  "showroom/hawker-900xp-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--rpeIQc.png"
+  },
+  "showroom/citation-xls-gen2-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--TGcYe8.png"
+  },
+  "showroom/king-air-260-exterior": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-260-exterior-74df3fc1.png"
+  },
+  "showroom/king-air-360er-exterior": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360er-exterior-24291975.png"
+  },
+  "showroom/king-air-260-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--9kJX6T.png"
+  },
+  "showroom/king-air-360er-cabin-env": {
+    "mediaType": "generated",
+    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--PXRro6.png"
+  },
+  "showroom/king-air-360-floor-plan": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-floor-plan-ac617925.png"
+  },
+  "showroom/king-air-360-cabin-config": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-cabin-config-1f8fc080.png"
+  },
+  "showroom/king-air-360-passenger-male-seated": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/showroom-king-air-360-passenger-male-seated-8153e6cb.png"
+  },
+  "showroom/pc-12-ngx-exterior-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/pc-12-ngx-cabin-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/phenom-300e-exterior-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/phenom-300e-cabin-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/citation-latitude-exterior-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/citation-latitude-cabin-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/challenger-3500-exterior-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/challenger-3500-cabin-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/g280-exterior-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/g280-cabin-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/g500-exterior-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/g500-cabin-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/g700-exterior-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/g700-cabin-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/global-7500-exterior-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  },
+  "showroom/global-7500-cabin-auth": {
+    "mediaType": "image",
+    "currentUrl": null
+  }
+}

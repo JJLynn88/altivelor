@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "eyebrow": "MISSION STUDIO",
+    "headingLine1": "Plan your mission.",
+    "headingLine2": "Find your aircraft.",
+    "subheading": "Enter your route, passenger count, and preferences. Mission Studio calculates the great-circle distance and instantly matches aircraft from the Altivelor marketplace that can fly your mission."
+  },
+  "cta": {
+    "heading": "Can't find the right aircraft?",
+    "body": "Register a confidential buyer mandate and our team will source aircraft to your exact mission profile from our global network.",
+    "buttonLabel": "Register a buyer mandate"
+  },
+  "disclaimer": "Mission Studio disclaimer. Range figures are manufacturer-published maximums under NBAA IFR reserves and may vary with payload, weather, routing, and operational conditions. Flight time and fuel estimates are indicative only. Actual performance must be confirmed with the aircraft operator and qualified flight crew. Altivelor does not guarantee aircraft availability or performance. All transactions are subject to independent inspection, title search, and legal review.",
+  "resultsRankedNote": "Ranked by range fit · Verified aircraft first",
+  "noMatchHeading": "No aircraft matched this mission profile.",
+  "noMatchBody": "Try reducing the range, adjusting passenger count, or removing the cabin class filter. You can also register a buyer mandate and we'll source aircraft to your specification.",
+  "inquirySuccessHeading": "Inquiry submitted",
+  "inquirySuccessBody": "An Altivelor advisor will contact you within one business day to discuss this aircraft and your mission requirements.",
+  "inquiryDisclaimer": "Altivelor acts as a marketplace intermediary. All inquiries are handled by licensed aviation professionals. Altivelor does not represent buyers or sellers as a licensed broker unless separately disclosed."
+}

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "my-altivelor",
+    "path": "/my-altivelor",
+    "viewport": "desktop",
+    "status": 200,
+    "file": "qa/screenshots/directive-034-member-guest/my-altivelor-desktop.png",
+    "pageErrors": [],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "documentWidth": 1440,
+    "viewportWidth": 1440,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": []
+  },
+  {
+    "name": "my-altivelor",
+    "path": "/my-altivelor",
+    "viewport": "tablet",
+    "status": 200,
+    "file": "qa/screenshots/directive-034-member-guest/my-altivelor-tablet.png",
+    "pageErrors": [],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "documentWidth": 834,
+    "viewportWidth": 834,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": []
+  },
+  {
+    "name": "my-altivelor",
+    "path": "/my-altivelor",
+    "viewport": "mobile",
+    "status": 200,
+    "file": "qa/screenshots/directive-034-member-guest/my-altivelor-mobile.png",
+    "pageErrors": [],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "documentWidth": 390,
+    "viewportWidth": 390,
+    "horizontalOverflow": false,
+    "brokenImages": [],
+    "brokenLinks": [],
+    "formIssues": [],
+    "illustrationCoverage": {
+      "count": 0,
+      "loaded": 0
+    },
+    "offendingElements": []
+  }
+]

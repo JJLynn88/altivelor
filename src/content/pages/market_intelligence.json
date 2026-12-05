@@ -1,0 +1,191 @@
+{
+  "eyebrow": "Market Intelligence",
+  "heading": "The private aviation intelligence terminal",
+  "subheading": "Institutional-grade market data, aircraft valuation tools, and permanent digital aircraft records — built for owners, family offices, financial institutions, insurers, and aviation professionals.",
+  "dataIntegrityStatement": "Altivelor Market Intelligence maintains a strict separation between data types. Observed asking prices from public listings are clearly labeled as such and are never presented as verified transaction prices. Actual transaction prices are confidential and are not disclosed without the explicit written consent of all parties. Aggregated or anonymized transaction data is used only when legally and contractually permitted. Seller-supplied aircraft information is clearly distinguished from independently verified data. We do not invent, estimate, or fabricate historical transaction prices.",
+  "marketOverviewIntro": "The following market reference data is derived from publicly listed aircraft on major aviation marketplaces. It represents observed asking prices — not verified transaction prices. Sample sizes are small. This data is indicative only and should not be relied upon for valuation, financing, insurance, or investment decisions.",
+  "valueEstimatorIntro": "The Aircraft Value Estimator applies a documented, rules-based adjustment model to observed asking-price ranges. It is not a certified appraisal. For financing, insurance, estate, or legal purposes, engage a qualified aviation appraiser (NAAA member or equivalent). Altivelor can coordinate a referral.",
+  "passportIntro": "The Digital Aircraft Passport is a permanent, MSN-anchored record organized by manufacturer serial number. It clearly distinguishes public type-certificate data, seller-supplied information, and independently verified information. Confidential transaction details are never disclosed.",
+  "passportDataClassification": [
+    {
+      "id": "public",
+      "label": "Public information",
+      "color": "blue",
+      "description": "Type certificate data, manufacturer specifications, and publicly available fleet information. Sourced from FAA, EASA, manufacturer publications, and other public records."
+    },
+    {
+      "id": "seller_supplied",
+      "label": "Seller-supplied",
+      "color": "amber",
+      "description": "Airframe hours, engine hours, maintenance records, inspection status, interior condition, damage history, and other information provided by the seller or operator. Not independently verified unless explicitly noted."
+    },
+    {
+      "id": "independently_verified",
+      "label": "Independently verified",
+      "color": "green",
+      "description": "Information confirmed by an independent third party — inspection facility, maintenance provider, title search company, or other qualified party. The verifying party is identified."
+    },
+    {
+      "id": "confidential",
+      "label": "Confidential",
+      "color": "red",
+      "description": "Transaction prices, buyer and seller identities, and certain title details. Never disclosed without explicit written consent of all parties."
+    }
+  ],
+  "subscriptionTiers": [
+    {
+      "id": "observer",
+      "name": "Observer",
+      "tagline": "Market awareness for aircraft owners",
+      "targetAudience": "Individual aircraft owners and operators",
+      "features": [
+        "Quarterly market reference reports for selected aircraft types",
+        "Aircraft Value Estimator — up to 4 estimates per quarter",
+        "Digital Aircraft Passport — 1 aircraft",
+        "Market trend summaries — asking price ranges and days on market",
+        "Fleet availability data — units listed for sale by type",
+        "Email delivery of quarterly reports"
+      ],
+      "notIncluded": [
+        "Real-time data access",
+        "Aggregated transaction data",
+        "API access",
+        "Custom reports",
+        "Dedicated analyst support"
+      ],
+      "pricingNote": "Pricing available on inquiry. Annual subscription.",
+      "bestFor": "Aircraft owners who want market context for their asset"
+    },
+    {
+      "id": "analyst",
+      "name": "Analyst",
+      "tagline": "Active market monitoring for advisors",
+      "targetAudience": "Aviation advisors, brokers, and consultants",
+      "features": [
+        "Monthly market reference reports — all covered aircraft types",
+        "Aircraft Value Estimator — unlimited estimates",
+        "Digital Aircraft Passport — up to 10 aircraft",
+        "Days-on-market tracking and trend analysis",
+        "Fleet availability and absorption rate data",
+        "Production backlog and delivery timeline data",
+        "Depreciation curve analysis by type and vintage",
+        "Downloadable data exports (CSV)",
+        "Email and web portal delivery"
+      ],
+      "notIncluded": [
+        "Verified transaction data",
+        "API access",
+        "Custom reports",
+        "Dedicated analyst support"
+      ],
+      "pricingNote": "Pricing available on inquiry. Annual subscription.",
+      "bestFor": "Advisors and brokers who need current market context for client work"
+    },
+    {
+      "id": "professional",
+      "name": "Professional",
+      "tagline": "Institutional data for serious professionals",
+      "targetAudience": "Family offices, aviation finance professionals, and insurers",
+      "features": [
+        "Real-time market reference data — web portal and API",
+        "Aircraft Value Estimator — unlimited, with full methodology disclosure",
+        "Digital Aircraft Passport — unlimited aircraft",
+        "Aggregated, anonymized transaction data where contractually permitted",
+        "Depreciation modeling and residual value analysis",
+        "Fleet trend analysis — deliveries, retirements, and absorption",
+        "Production backlog and OEM delivery timeline tracking",
+        "Custom report requests — up to 4 per year",
+        "Dedicated analyst support — email response within 1 business day",
+        "API access for data integration"
+      ],
+      "notIncluded": [
+        "Individual transaction prices",
+        "Buyer/seller identity disclosure"
+      ],
+      "pricingNote": "Pricing available on inquiry. Annual subscription with volume pricing available.",
+      "bestFor": "Family offices, lenders, and insurers requiring institutional-grade data"
+    },
+    {
+      "id": "institutional",
+      "name": "Institutional",
+      "tagline": "Enterprise intelligence for financial institutions",
+      "targetAudience": "Banks, asset managers, and large family offices",
+      "features": [
+        "All Professional tier features",
+        "Dedicated senior analyst relationship",
+        "Custom research and valuation projects",
+        "Portfolio-level fleet analysis and reporting",
+        "Regulatory and compliance data support",
+        "White-label data licensing available",
+        "SLA-backed data delivery",
+        "Quarterly strategy briefings",
+        "Unlimited API access with priority support",
+        "Custom data integration and delivery formats"
+      ],
+      "notIncluded": [],
+      "pricingNote": "Custom pricing. Contact Altivelor for a proposal.",
+      "bestFor": "Financial institutions, asset managers, and large family offices with significant aviation exposure"
+    }
+  ],
+  "coveredAircraftTypes": [
+    {
+      "manufacturer": "Gulfstream",
+      "models": [
+        "G650ER",
+        "G700",
+        "G600",
+        "G550",
+        "G500",
+        "G450"
+      ],
+      "id": "8BMBdM2I_lFV99HxFlw1p"
+    },
+    {
+      "manufacturer": "Bombardier",
+      "models": [
+        "Global 7500",
+        "Global 6500",
+        "Global 5500",
+        "Challenger 650",
+        "Challenger 350"
+      ],
+      "id": "2xTZlhRW0D4uwydAHIMGS"
+    },
+    {
+      "manufacturer": "Dassault",
+      "models": [
+        "Falcon 10X",
+        "Falcon 8X",
+        "Falcon 6X",
+        "Falcon 2000LXS"
+      ],
+      "id": "9uEmuxl2lF4Gm75Nu-0Ho"
+    },
+    {
+      "manufacturer": "Cessna",
+      "models": [
+        "Citation Longitude",
+        "Citation Latitude",
+        "Citation CJ4 Gen2"
+      ],
+      "id": "lPrVbJwrzFpJ2PfPUPly5"
+    },
+    {
+      "manufacturer": "Embraer",
+      "models": [
+        "Praetor 600",
+        "Praetor 500",
+        "Phenom 300E"
+      ],
+      "id": "XNYMx5XJ6A0tfEUr88-UN"
+    },
+    {
+      "manufacturer": "Pilatus",
+      "models": [
+        "PC-24"
+      ],
+      "id": "hwVLorLs__VPCHIKwTv_A"
+    }
+  ],
+  "disclaimerFull": "Altivelor Market Intelligence data is provided for informational purposes only. Observed asking prices are derived from publicly listed aircraft and are not verified transaction prices. Actual transaction prices are confidential. Aggregated or anonymized transaction data is used only when legally and contractually permitted. The Aircraft Value Estimator produces indicative ranges based on a rules-based model applied to observed asking-price data — it is not a certified appraisal and should not be relied upon for financing, insurance, legal, estate, or investment decisions. For certified appraisals, engage a qualified aviation appraiser (NAAA member or equivalent). Digital Aircraft Passport records include seller-supplied information that has not been independently verified unless explicitly noted. Altivelor does not warrant the accuracy, completeness, or timeliness of any data. Use of this platform does not create an advisory, fiduciary, or professional relationship. Altivelor is not a licensed appraiser, financial advisor, or legal counsel."
+}
