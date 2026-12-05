@@ -178,6 +178,21 @@ illustrative. Generated passengers are registered at the same scale, with
 standing height used for the calibration and seated pose registration used for
 visual alignment. An over-height standing figure appears beside the cabin.
 
+## Altivelor One member preferences
+
+The initial authenticated member slice stores only a user's home-airport
+preference, distance units, and three optional communication preferences in
+`member_preferences`. All communication flags default off. Changes to those
+flags are appended to `member_consent_events` with a policy version and
+timestamp. `GET`, `PUT`, and `DELETE /api/member/preferences` derive the user ID
+from the Better Auth session; request bodies cannot select another account.
+The GET response supports personal JSON export, and DELETE removes only that
+account's member preference and consent history, not its authentication account.
+There is no owner aircraft, maintenance, quote, reminder schedule, billing, or
+saved mission data in this initial slice. A stored airport IATA code does not
+map to a city-center coordinate and therefore does not alter Mission Studio
+calculations.
+
 `MEDIA_ACQUISITION.md` records candidate photos and OEM plans awaiting license
 and registry approval. Cabin artwork is identified as illustration and is
 independent of gallery photography.

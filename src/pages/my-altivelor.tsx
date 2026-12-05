@@ -16,6 +16,8 @@ import { my_altivelor } from 'virtual:content';
 
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
+import MemberPreferencesPanel from '@/components/MemberPreferencesPanel';
+import { useSession } from '@/lib/auth/auth-client';
 import {
   Plane, BarChart2, FileText, Users, Shield,
   ArrowRight, Lock, ChevronRight,
@@ -44,6 +46,8 @@ const DASHBOARD_SECTIONSMeta = [
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function MyAltivelorPage() {
+  const { user, isAuthenticated, isPending } = useSession();
+
   return (
     <>
       <Helmet>
@@ -76,6 +80,12 @@ export default function MyAltivelorPage() {
         {/* ── Authentication notice ─────────────────────────────────────── */}
         <section className="py-10 bg-[hsl(var(--ivory))]">
           <div className="max-w-5xl mx-auto px-6">
+
+            {isPending ? (
+              <div role="status" className="py-12 text-sm text-[hsl(var(--muted-foreground))]">Checking your private account session…</div>
+            ) : isAuthenticated && user ? (
+              <MemberPreferencesPanel displayName={user.name || 'Member'} />
+            ) : <>
 
             {/* Sign-in prompt */}
             <div className="bg-white border border-[hsl(var(--border))] rounded-lg p-8 mb-8 max-w-md">
@@ -163,6 +173,7 @@ export default function MyAltivelorPage() {
                 ))}
               </div>
             </div>
+            </>}
           </div>
         </section>
       </main>

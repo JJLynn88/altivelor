@@ -1,11 +1,10 @@
-# CTO Progress - Directive 031
+# CTO Progress - Directives 031-034
 
 ## Resume point
 
 - Branch: `integration/directive-029`
-- Head before this QA update: `a6b2bca` (`Clarify Ownership Intelligence value provenance`)
-- Open PRs: #1, #2, #8, #9; PR #9 targets `main` and currently has no reported checks.
-- Open issues: #3, #4, #5, #6. Issue #7 is closed.
+- Current branch: `integration/directive-029`; latest committed base for Directive 034 work: `01e3471` plus integrated lifecycle specification commits.
+- Open PRs include #1, #2, #8, #9, and #12; Issues #3, #4, #5, #6, #10, #11, #13, and #14 remain open.
 - The database and showroom branches are already integrated in this branch's ancestry. No separate Directive 031 document was found during this resume.
 - No public deployment, DNS change, spending, credential exposure, or regulated financial activation authorized.
 
@@ -75,7 +74,18 @@
 
 ## Exact next assignment
 
-Advance aircraft-specific exterior imagery and publication-rights verification. Keep the complete 25-model illustrated cabin fallback active. Replace only with exact-model manufacturer or commercially authorized photography once rights evidence is documented.
+Implement the next Altivelor One member workflow: saved mission profiles and member service requests with explicit lifecycle states, authenticated account isolation, and no fabricated provider quotes or aircraft records. Separately, authenticated browser acceptance remains blocked until a founder supplies `BETTER_AUTH_SECRET` through the local secret manager; do not request or commit the secret.
+
+## Directive 034 — member preferences and consent slice
+
+- Integrated the two lifecycle specification commits from PR #12 into `integration/directive-029`; PR #12 CI was green. The documents remain specifications, not feature completion.
+- Removed deprecated TypeScript `baseUrl` and its `ignoreDeprecations` suppression. `npm run type-check` passes with the installed TypeScript 5.9.3 compiler; editor diagnostics for the touched configuration are clear.
+- Added `member_preferences` and `member_consent_events`, both keyed to the existing Better Auth user. Communication preferences default off; consent changes are append-only under normal settings operations.
+- Added session-derived GET/PUT/DELETE `/api/member/preferences`. The API ignores no identity field: unknown body keys including `userId` are rejected. Export includes current settings and consent history; deletion removes only that user's preferences/history, not the login account.
+- Added member dashboard settings, explicit consent toggles, JSON export, confirmed preference deletion, and accurate empty aircraft/saved-mission states. Home airport remains a private preference and does not change mission calculations because the city database contains metropolitan centers, not airport IATA coordinates.
+- Validation: 15 focused member domain/API tests pass; full suite passes 369 tests across 22 files; type-check and lint pass; local Drizzle migration applies; both member tables are present; disposable-MySQL importer regression passes; guest portal screenshots pass at desktop/tablet/mobile; client and SSR builds pass.
+- Authenticated local browser/API validation is blocked by `BETTER_AUTH_SECRET` being absent (`better_auth_secret_present=false`). The live endpoint returned 503, while route-level mocked tests cover two-account isolation, default opt-out, consent revocation, export scope, and deletion scope. Founder/ops owner: provide the secret only through the local secret manager, then rerun authenticated browser checks.
+- Existing uncommitted screenshots and unrelated showroom page edits were not staged or reverted.
 
 ## Test and validation record
 
@@ -86,3 +96,5 @@ Advance aircraft-specific exterior imagery and publication-rights verification. 
 - 2026-12-04: disposable-MySQL importer integration passed.
 - 2026-12-04: Final `npm run lint`, `npm run type-check`, `npm test -- --run` (351 tests), and `npm run build` passed.
 - 2026-12-04: Directive 032 resolver suite passed 10 tests. Browser captured 27 showroom route/viewport views with zero failures.
+- 2026-12-05: Directive 034 member preference suites passed 15 tests; full repository suite passed 369 tests across 22 files. Lint, type-check, client/SSR builds, local migration, and disposable-MySQL importer regression passed. Guest portal captures passed at desktop/tablet/mobile.
+- 2026-12-05: Build remains successful with actionable Vite warnings: aircraft detail/compare modules are both statically and dynamically imported, and the largest client chunk is 539.33 kB. Zod Rollup annotation warnings remain dependency-originated.

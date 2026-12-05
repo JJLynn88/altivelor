@@ -217,3 +217,26 @@ visually similar images require registry review.
   illustrative. The feature reports the published centerline dimension
   and does not certify seated headroom. See `MEDIA_ACQUISITION.md` for the
   rights hold and unresolved G700 source files.
+
+## Directive 034 — Altivelor One member preferences
+
+- Added an additive migration for per-user `member_preferences` and
+  `member_consent_events`, linked to the existing auth `user` table. Migration
+  generation and local application passed; both new tables were confirmed in
+  the development schema. The disposable-MySQL aviation importer regression
+  also passed after this migration.
+- Added authenticated member GET/PUT/DELETE APIs. User identity comes only from
+  the Better Auth session. Unknown fields (including caller-supplied `userId`)
+  are rejected. Consent defaults are off; state changes are recorded with
+  policy version; export is scoped to the current account; deletion removes
+  only member preferences and consent history.
+- Focused validation passed: 15 preference and API tests, TypeScript, and ESLint.
+  The signed-out member route captured successfully at desktop/tablet/mobile.
+- Authenticated live API/browser verification could not run because the local
+  environment has no `BETTER_AUTH_SECRET`; the protected endpoint returned 503.
+  Do not place the secret in source or ask for it in chat. Complete authenticated
+  two-account browser verification after the operator configures it locally.
+- The saved home-airport IATA preference does not prefill Mission Studio: the
+  existing city data uses metro-center coordinates and has no authoritative
+  airport mapping. Mapping airport codes to metro centers would misrepresent
+  route distance, so this remains an explicit integration gap.

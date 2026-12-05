@@ -728,6 +728,33 @@ export const verification = mysqlTable('verification', {
   updatedAt: timestamp('updated_at').defaultNow(),
 });
 
+export const memberPreferences = mysqlTable('member_preferences', {
+  userId: varchar('user_id', { length: 36 }).primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  homeAirportIata: varchar('home_airport_iata', { length: 3 }),
+  distanceUnits: mysqlEnum('distance_units', ['imperial', 'metric']).notNull().default('imperial'),
+  serviceUpdatesEnabled: boolean('service_updates_enabled').notNull().default(false),
+  monthlyDigestEnabled: boolean('monthly_digest_enabled').notNull().default(false),
+  lifecycleRemindersEnabled: boolean('lifecycle_reminders_enabled').notNull().default(false),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+});
+
+export const memberConsentEvents = mysqlTable('member_consent_events', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  userId: varchar('user_id', { length: 36 }).notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  consentType: mysqlEnum('consent_type', [
+    'service_updates', 'monthly_digest', 'lifecycle_reminders',
+  ]).notNull(),
+  enabled: boolean('enabled').notNull(),
+  policyVersion: varchar('policy_version', { length: 32 }).notNull(),
+  source: varchar('source', { length: 32 }).notNull().default('member-settings'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [
+  index('member_consent_user_created_idx').on(table.userId, table.createdAt),
+]);
+
 // ─── Aircraft Media Assets ─────────────────────────────────────────────────────
 // Persistent approval workflow for all aircraft photography and floor plans.
 // Replaces React-state approvals in media-management.tsx.
