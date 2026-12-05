@@ -1,0 +1,11 @@
+{
+  "heading": "Aircraft Comparison",
+  "breadcrumb": "Aircraft Exchange",
+  "subheading": "Up to 4 aircraft supported.",
+  "noSelectionText": "No aircraft selected for comparison.",
+  "browseLabel": "Browse Aircraft",
+  "addAircraftLabel": "Add Aircraft",
+  "viewListingLabel": "View Listing",
+  "disclaimer": "Demonstration data only. Ownership economics are indicative estimates and do not constitute financial advice.",
+  "specificationLabel": "Specification"
+}

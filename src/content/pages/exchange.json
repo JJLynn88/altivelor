@@ -1,0 +1,79 @@
+{
+  "eyebrow": "Altivelor Exchange",
+  "heading": "Direct. Verified. Confidential.",
+  "subheading": "Altivelor Exchange eliminates unnecessary intermediary chains by connecting qualified buyers directly with verified aircraft owners and their authorized representatives — under a structured framework of identity verification, protected introductions, and disclosed compensation.",
+  "buyerHeading": "Buyer Portal",
+  "buyerDescription": "Submit your acquisition requirements, budget, and mission profile. Altivelor will verify your identity and financial capability before facilitating any introduction.",
+  "sellerHeading": "Seller Portal",
+  "sellerDescription": "List your aircraft with full specifications, maintenance records, and evidence of authority to sell. Altivelor verifies all information before your aircraft is presented to qualified buyers.",
+  "mandatesHeading": "Private Buyer Mandates",
+  "mandatesDescription": "Verified buyers may confidentially advertise the aircraft they are seeking. Qualified sellers and brokers may respond. Buyer identity is never disclosed without consent.",
+  "processHeading": "The Exchange Process",
+  "processSteps": [
+    {
+      "step": 1,
+      "title": "Buyer submits requirements",
+      "description": "Acquisition criteria, budget, timeline, and mission profile are submitted through the secure Buyer Portal.",
+      "id": "wgzCeJhSToo-OcgzDoQZJ"
+    },
+    {
+      "step": 2,
+      "title": "Altivelor verifies buyer",
+      "description": "Identity documentation and proof of financial capability are reviewed. No introduction proceeds until verification is complete.",
+      "id": "i1ZS6DlJCHwR39u4-MFOP"
+    },
+    {
+      "step": 3,
+      "title": "Aircraft and seller verified",
+      "description": "Aircraft specifications, maintenance records, and the seller's authority to sell are independently verified by Altivelor.",
+      "id": "oZzKFVt0nUxKccz5pH8sK"
+    },
+    {
+      "step": 4,
+      "title": "Commission and introduction agreements reviewed",
+      "description": "Both parties review applicable commission rates and protected introduction terms before any contact is made.",
+      "id": "Q_0lM84BnchRIdl1WWWzo"
+    },
+    {
+      "step": 5,
+      "title": "Seller approves the introduction",
+      "description": "The seller reviews the buyer profile and approves or declines the introduction. No buyer information is shared without seller approval.",
+      "id": "MZk0ei9xQPR_NAo46lyrt"
+    },
+    {
+      "step": 6,
+      "title": "Direct access granted",
+      "description": "The buyer receives authorized direct access to the seller, chief pilot, aircraft manager, or designated representative.",
+      "id": "XWelM6vKyxW9Lzz8pdG3Y"
+    },
+    {
+      "step": 7,
+      "title": "Private transaction room",
+      "description": "Parties communicate directly through a secure, private transaction room with document sharing and viewing request capabilities.",
+      "id": "sqKrljFuu2cN8eTQXhNOB"
+    },
+    {
+      "step": 8,
+      "title": "Negotiation and purchase agreement",
+      "description": "Parties negotiate and execute purchase agreements directly, with Altivelor available to facilitate.",
+      "id": "DNKZ7MoBvl2Q44r-WcrUl"
+    },
+    {
+      "step": 9,
+      "title": "Inspection and title verification",
+      "description": "Pre-purchase inspections and title verification are completed by qualified independent parties.",
+      "id": "rfY9eFzVa7y7Tc-whn-s2"
+    },
+    {
+      "step": 10,
+      "title": "Escrow and settlement",
+      "description": "The transaction proceeds through an authorized escrow and settlement process.",
+      "id": "ye51OHe786_J8sllivg1P"
+    }
+  ],
+  "brokerNote": "Authorized brokers may participate when their relationship to a party and their compensation are fully disclosed to all parties and to Altivelor prior to any introduction.",
+  "verificationDisclaimer": "Altivelor does not simulate, confirm, or guarantee identity verification, financial verification, or the execution of legal agreements. All verification steps require manual review by Altivelor personnel. Submission of documentation does not constitute verified status.",
+  "buyerCta": "Register as a buyer",
+  "sellerCta": "List your aircraft",
+  "mandatesCta": "View buyer mandates"
+}

@@ -1,0 +1,12 @@
+{
+  "eyebrow": "Seller Registration",
+  "heading": "List your aircraft",
+  "subheading": "Register as a seller and submit your aircraft for verification. Altivelor will independently verify your identity, your authority to sell, and the aircraft information before presenting it to qualified buyers.",
+  "verificationNote": "Submission of this form does not constitute verified status or an active listing. Altivelor will contact you to initiate the verification process. Aircraft will not be presented to buyers until all verification steps are complete.",
+  "msnNote": "Aircraft serial numbers (MSN) are used to prevent duplicate listings. If an active listing for your aircraft already exists in the Exchange, you will be notified.",
+  "authorityNote": "If you are not the registered owner, you must provide documentation establishing your authority to sell — such as a power of attorney, trustee appointment, estate authorization, or corporate resolution.",
+  "brokerDisclosureNote": "If you are represented by a broker, their identity and compensation arrangement must be fully disclosed to Altivelor and to any prospective buyer before any introduction is made.",
+  "successHeading": "Listing submitted",
+  "successMessage": "Altivelor will review your aircraft information and contact you to complete the verification process. Your aircraft will not be presented to buyers until verification is complete.",
+  "submitLabel": "Submit aircraft listing"
+}

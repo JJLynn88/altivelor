@@ -1,0 +1,34 @@
+{
+  "DASHBOARD_SECTIONS": [
+    {
+      "id": "portfolio",
+      "label": "Aircraft Portfolio",
+      "description": "Manage your owned and managed aircraft, track valuations, and monitor airframe status.",
+      "href": "/my-altivelor/portfolio"
+    },
+    {
+      "id": "analytics",
+      "label": "Fleet Analytics",
+      "description": "Utilisation reports, cost-per-hour tracking, and charter revenue performance.",
+      "href": "/my-altivelor/analytics"
+    },
+    {
+      "id": "documents",
+      "label": "Document Vault",
+      "description": "Maintenance records, title documents, insurance certificates, and regulatory filings.",
+      "href": "/my-altivelor/documents"
+    },
+    {
+      "id": "team",
+      "label": "Team Access",
+      "description": "Manage advisor, pilot, and aircraft manager access with role-based permissions.",
+      "href": "/my-altivelor/team"
+    },
+    {
+      "id": "mandates",
+      "label": "Active Mandates",
+      "description": "Track your confidential buyer mandates and seller listings under management.",
+      "href": "/exchange/mandates"
+    }
+  ]
+}

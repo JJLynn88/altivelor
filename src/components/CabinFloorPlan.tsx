@@ -1,0 +1,68 @@
+import type { Plan } from '@/lib/cabin-layout';
+
+interface Props {
+  plan: Plan;
+  activeZone: string;
+  /** Omit for a static preview: regions then carry no button semantics or focus stops. */
+  onSelect?: (zone: string) => void;
+  label: string;
+  zoneLabels: Record<string, string>;
+  tall?: boolean;
+}
+
+const FILL: Record<string, string> = { seat: '#c9ab72', divan: '#b99a63', table: '#6b5a3c', bed: '#d8cfc0', unit: '#3b4f63' };
+
+/** Overhead cabin plan drawn from the layout engine at the audited cabin dimensions. Technical context. */
+export default function CabinFloorPlan({ plan, activeZone, onSelect, label, zoneLabels, tall }: Props) {
+  const pad = 24;
+  const tail = 36;
+  const x0 = -plan.cockpit - 26;
+  const totalX = plan.length + tail - x0;
+  const W = plan.width;
+  const vbW = totalX + pad * 2;
+  const vbH = W + pad * 2 + 10;
+  const tx = (x: number) => x - x0 + pad;
+  const ty = (y: number) => y + W / 2 + pad;
+  const body = `M ${tx(x0)} ${ty(0)} Q ${tx(x0)} ${ty(-W / 2)} ${tx(x0 + 60)} ${ty(-W / 2)} L ${tx(plan.length + tail - 30)} ${ty(-W / 2)} Q ${tx(plan.length + tail)} ${ty(-W / 2)} ${tx(plan.length + tail)} ${ty(-W * 0.18)} L ${tx(plan.length + tail)} ${ty(W * 0.18)} Q ${tx(plan.length + tail)} ${ty(W / 2)} ${tx(plan.length + tail - 30)} ${ty(W / 2)} L ${tx(x0 + 60)} ${ty(W / 2)} Q ${tx(x0)} ${ty(W / 2)} ${tx(x0)} ${ty(0)} Z`;
+  const fs = Math.max(6, vbW / 85);
+  const windows = Math.max(4, Math.round(plan.length / 34));
+
+  return (
+    <div data-technical-context data-floor-plan>
+      <svg viewBox={`0 0 ${vbW} ${vbH}`} role="group" aria-label={label} className={`w-full ${tall ? 'max-h-[360px]' : 'max-h-[200px]'}`}>
+        <path d={body} fill="#0d1b2a" stroke="#d6b981" strokeWidth={1.6} />
+        {Array.from({ length: windows }).map((_, i) => {
+          const x = tx(8 + (i + 0.5) * ((plan.length - 16) / windows));
+          return (<g key={i}><rect x={x - 5} y={ty(-W / 2) - 1} width={10} height={3} rx={1.5} fill="#e8dcc0" opacity={0.7} /><rect x={x - 5} y={ty(W / 2) - 2} width={10} height={3} rx={1.5} fill="#e8dcc0" opacity={0.7} /></g>);
+        })}
+        {plan.regions.map((r, i) => {
+          const selectable = Boolean(r.zone) && Boolean(onSelect);
+          const active = r.zone === activeZone;
+          const name = r.zone ? zoneLabels[r.zone] ?? r.label : r.label;
+          return (
+            <g key={i} data-floor-zone={r.zone ?? undefined} data-region={r.kind}
+              role={selectable ? 'button' : undefined} tabIndex={selectable ? 0 : undefined} aria-label={selectable ? `Go to ${name}` : undefined} aria-pressed={selectable ? active : undefined}
+              onClick={selectable ? () => onSelect!(r.zone!) : undefined}
+              onKeyDown={selectable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect!(r.zone!); } } : undefined}
+              style={{ cursor: selectable ? 'pointer' : 'default', outline: 'none' }}>
+              <rect x={tx(r.x0)} y={ty(-W / 2)} width={tx(r.x1) - tx(r.x0)} height={W} fill={active ? '#d6b981' : selectable ? '#d6b981' : 'transparent'} opacity={active ? 0.3 : selectable ? 0.07 : 0} stroke={active ? '#d6b981' : 'transparent'} strokeWidth={1.2} />
+              <line x1={tx(r.x1)} x2={tx(r.x1)} y1={ty(-W / 2)} y2={ty(W / 2)} stroke="#d6b981" strokeOpacity={0.25} strokeDasharray="3 3" />
+              {(() => {
+                const room = (r.x1 - r.x0) / (fs * 0.58);
+                const text = name.length <= room ? name : name.split(/[ &]/)[0]!.length <= room ? name.split(/[ &]/)[0]! : '';
+                return text ? <text pointerEvents="none" x={(tx(r.x0) + tx(r.x1)) / 2} y={ty(W / 2) + fs * 1.6} textAnchor="middle" fontSize={fs} fill={active ? '#f0d7a3' : '#b9c3cf'} style={{ fontFamily: 'var(--font-sans)' }}>{text}</text> : null;
+              })()}
+            </g>
+          );
+        })}
+        {plan.elements.map((e, i) => (
+          <rect key={i} x={tx(e.x)} y={ty(e.y)} width={e.w} height={e.h} rx={e.type === 'seat' ? 5 : 3} fill={FILL[e.type]} stroke="#0d1b2a" strokeWidth={0.8} pointerEvents="none">
+            {e.label ? <title>{e.label}</title> : null}
+          </rect>
+        ))}
+        <path pointerEvents="none" d={`M ${tx(x0 + 30)} ${ty(0) - 6} L ${tx(x0 + 14)} ${ty(0)} L ${tx(x0 + 30)} ${ty(0) + 6}`} fill="none" stroke="#d6b981" strokeWidth={1.2} />
+        <text pointerEvents="none" x={tx(x0 + 38)} y={ty(0) + 4} fontSize={fs} fill="#d6b981" style={{ fontFamily: 'var(--font-sans)' }}>FWD</text>
+      </svg>
+    </div>
+  );
+}

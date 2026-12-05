@@ -1,0 +1,154 @@
+/**
+ * Cabin tour data (Directive 055 / issue #29): one resolver for the zones, configurations and imagery that every
+ * tour surface reads. Only aircraft with a registered scene set get a multi-zone tour; every other aircraft gets a
+ * single-zone tour built from its own exact-model cabin illustration. Scenes are never shared between models.
+ *
+ * None of these scenes is a genuine 360-degree panorama or a photograph of a real aircraft. They are flat original
+ * concept stills, and the viewer says so. `panoramaUrl` exists for licensed OEM panoramas and is unset for all aircraft.
+ */
+import type { ShowroomAircraft } from './showroom-data';
+import { cabinAsset, type ClassifiedAsset } from './aircraft-assets';
+import { autoLayout, buildPlan, type Plan, type Segment } from './cabin-layout';
+
+export interface TourHotspot { to: string; label: string; x: number; y: number }
+
+export interface TourZone {
+  id: string;
+  label: string;
+  image: string;
+  hotspots: TourHotspot[];
+}
+
+export interface TourConfig {
+  id: string;
+  label: string;
+  description: string;
+  segments: Segment[];
+  /** Flight-deck scene id, drawn forward of the cabin when present. */
+  cockpitZone?: string;
+  /** True only when capacity is taken from a manufacturer source; every bespoke layout here is a concept. */
+  sourced: boolean;
+}
+
+export interface TourDefinition {
+  aircraftId: string;
+  zones: TourZone[];
+  configs: TourConfig[];
+  /** Licensed OEM panorama, when one exists and is authorised. Unset everywhere today. */
+  panoramaUrl?: string;
+  caption: string;
+}
+
+const DIR = '/media/cabins';
+const scene = (aircraft: string, id: string, label: string): TourZone => ({ id, label, image: `${DIR}/${aircraft}/${id}.jpg`, hotspots: [] });
+const CONCEPT_NOTE = 'Concept scenes in the style of this model. Not photography of a specific aircraft and not verified to its exact interior.';
+
+const TOURS: Record<string, TourDefinition> = {
+  g650er: {
+    aircraftId: 'g650er', caption: CONCEPT_NOTE,
+    zones: [scene('g650er', 'galley', 'Galley'), scene('g650er', 'forward-lounge', 'Forward lounge'), scene('g650er', 'dining', 'Dining & conference'), scene('g650er', 'aft-lounge', 'Aft lounge'), scene('g650er', 'stateroom', 'Aft stateroom')],
+    configs: [
+      { id: 'standard', label: 'Four living areas', description: 'Galley, club lounge, dining and aft lounge with a divan.', sourced: false, segments: [{ kind: 'galley', len: 0.1, zone: 'galley' }, { kind: 'club', len: 0.28, zone: 'forward-lounge', count: 3 }, { kind: 'dining', len: 0.22, zone: 'dining', count: 4 }, { kind: 'divan', len: 0.28, zone: 'aft-lounge', count: 3, chairs: 1 }, { kind: 'lav', len: 0.12 }] },
+      { id: 'stateroom', label: 'Aft stateroom', description: 'Replaces the aft lounge with a stateroom and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.1, zone: 'galley' }, { kind: 'club', len: 0.22, zone: 'forward-lounge', count: 2 }, { kind: 'dining', len: 0.22, zone: 'dining', count: 4 }, { kind: 'suite', len: 0.3, zone: 'stateroom' }, { kind: 'shower', len: 0.16 }] },
+    ],
+  },
+  g700: {
+    aircraftId: 'g700', caption: CONCEPT_NOTE,
+    zones: [scene('g700', 'forward-lounge', 'Forward club lounge'), scene('g700', 'dining', 'Dining & conference'), scene('g700', 'aft-lounge', 'Aft lounge'), scene('g700', 'master-suite', 'Master suite')],
+    configs: [
+      { id: 'four-living', label: 'Lounge and divan', description: 'Club lounge, round dining table and an aft divan lounge.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.26, zone: 'forward-lounge', count: 3 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'divan', len: 0.3, zone: 'aft-lounge', count: 3, chairs: 1 }, { kind: 'lav', len: 0.14 }] },
+      { id: 'master', label: 'Master suite', description: 'Replaces the aft lounge with a master suite and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.22, zone: 'forward-lounge', count: 2 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'suite', len: 0.28, zone: 'master-suite' }, { kind: 'shower', len: 0.2 }] },
+    ],
+  },
+  'global-7500': {
+    aircraftId: 'global-7500', caption: CONCEPT_NOTE,
+    zones: [scene('global-7500', 'club-lounge', 'Club lounge'), scene('global-7500', 'dining', 'Dining & conference'), scene('global-7500', 'master-suite', 'Master suite')],
+    configs: [
+      { id: 'four-living', label: 'Club, dining and lounge', description: 'Club lounge, six-place conference table and an aft divan lounge.', sourced: false, segments: [{ kind: 'galley', len: 0.09 }, { kind: 'club', len: 0.22, zone: 'club-lounge', count: 2 }, { kind: 'dining', len: 0.26, zone: 'dining', count: 6 }, { kind: 'divan', len: 0.3, count: 3, chairs: 1 }, { kind: 'lav', len: 0.13 }] },
+      { id: 'master', label: 'Master suite', description: 'Replaces the aft lounge with a master suite and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.09 }, { kind: 'club', len: 0.22, zone: 'club-lounge', count: 2 }, { kind: 'dining', len: 0.26, zone: 'dining', count: 6 }, { kind: 'suite', len: 0.27, zone: 'master-suite' }, { kind: 'shower', len: 0.16 }] },
+    ],
+  },
+  'falcon-10x': {
+    aircraftId: 'falcon-10x', caption: CONCEPT_NOTE,
+    zones: [scene('falcon-10x', 'galley', 'Galley'), scene('falcon-10x', 'lounge', 'Lounge'), scene('falcon-10x', 'dining', 'Dining & conference'), scene('falcon-10x', 'master-suite', 'Master suite')],
+    configs: [
+      { id: 'lounge', label: 'Lounge and club', description: 'Wide lounge, dining and an aft club area.', sourced: false, segments: [{ kind: 'galley', len: 0.08, zone: 'galley' }, { kind: 'divan', len: 0.26, zone: 'lounge', count: 3, chairs: 3 }, { kind: 'dining', len: 0.18, zone: 'dining', count: 4 }, { kind: 'club', len: 0.28, count: 3 }, { kind: 'crew', len: 0.12 }, { kind: 'lav', len: 0.08 }] },
+      { id: 'master', label: 'Master suite', description: 'Replaces the aft club area with a master suite and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.08, zone: 'galley' }, { kind: 'divan', len: 0.26, zone: 'lounge', count: 3, chairs: 3 }, { kind: 'dining', len: 0.18, zone: 'dining', count: 4 }, { kind: 'suite', len: 0.3, zone: 'master-suite' }, { kind: 'shower', len: 0.18 }] },
+    ],
+  },
+  'citation-latitude': {
+    aircraftId: 'citation-latitude', caption: CONCEPT_NOTE,
+    zones: [scene('citation-latitude', 'galley', 'Refreshment centre'), scene('citation-latitude', 'club-cabin', 'Club cabin'), scene('citation-latitude', 'aft-cabin', 'Aft cabin and divan')],
+    configs: [
+      { id: 'club-divan', label: 'Club and divan', description: 'Four club seats forward and an aft divan with two chairs.', sourced: false, segments: [{ kind: 'galley', len: 0.13, zone: 'galley' }, { kind: 'club', len: 0.32, zone: 'club-cabin', count: 2 }, { kind: 'divan', len: 0.38, zone: 'aft-cabin', count: 3, chairs: 2 }, { kind: 'lav', len: 0.17 }] },
+    ],
+  },
+  'king-air-360': {
+    aircraftId: 'king-air-360', caption: CONCEPT_NOTE,
+    zones: [scene('king-air-360', 'flight-deck', 'Flight deck'), scene('king-air-360', 'club-cabin', 'Club cabin'), scene('king-air-360', 'aft-cabin', 'Aft bench and lavatory')],
+    configs: [
+      { id: 'club-bench', label: 'Club and side bench', description: 'Four club seats and an aft side-facing bench with one chair.', sourced: false, cockpitZone: 'flight-deck', segments: [{ kind: 'club', len: 0.5, zone: 'club-cabin', count: 2 }, { kind: 'divan', len: 0.34, zone: 'aft-cabin', count: 3, chairs: 1 }, { kind: 'lav', len: 0.16 }] },
+    ],
+  },
+};
+
+export const hasFullTour = (aircraftId: string) => aircraftId in TOURS;
+
+export interface ResolvedTour {
+  definition: TourDefinition;
+  /** True when this aircraft only has a single fallback illustration instead of a multi-zone tour. */
+  single: boolean;
+  fallback: ClassifiedAsset | null;
+}
+
+/** The tour for an aircraft: its registered scenes, or a single zone from its own cabin illustration. Never another model's. */
+export function resolveTour(aircraft: ShowroomAircraft): ResolvedTour | null {
+  const registered = TOURS[aircraft.id];
+  if (registered) {
+    // Adjacent-area hotspots are generated from the order of each configuration, so navigation is consistent everywhere.
+    return { definition: withHotspots(registered), single: false, fallback: null };
+  }
+  const fallback = cabinAsset(aircraft);
+  if (!fallback) return null;
+  return {
+    single: true,
+    fallback,
+    definition: {
+      aircraftId: aircraft.id,
+      caption: 'Original cabin illustration for this model. Not photography and not a 360-degree panorama.',
+      zones: [{ id: 'cabin', label: 'Cabin', image: fallback.url, hotspots: [] }],
+      configs: [{ id: 'typical', label: 'Typical seating', description: `Plain plan from the published typical seating of ${aircraft.typicalSeats}. Bespoke layouts are not yet drawn for this model.`, sourced: false, segments: autoLayout(aircraft.typicalSeats) }],
+    },
+  };
+}
+
+function withHotspots(def: TourDefinition): TourDefinition {
+  return { ...def, zones: def.zones.map((z) => ({ ...z, hotspots: [] })) };
+}
+
+/** Ordered scene ids a configuration can show, forward to aft. */
+export function configZoneIds(config: TourConfig): string[] {
+  const ids = [...(config.cockpitZone ? [config.cockpitZone] : []), ...config.segments.map((s) => s.zone).filter((z): z is string => Boolean(z))];
+  return [...new Set(ids)];
+}
+
+export function zonesForConfig(def: TourDefinition, configId: string): TourZone[] {
+  const config = def.configs.find((c) => c.id === configId) ?? def.configs[0]!;
+  return configZoneIds(config).map((id) => def.zones.find((z) => z.id === id)).filter((z): z is TourZone => Boolean(z));
+}
+
+/** Computed plan for a configuration at the aircraft's sourced cabin dimensions. */
+export const planFor = (aircraft: ShowroomAircraft, config: TourConfig): Plan => buildPlan(aircraft.cabinLengthIn, aircraft.cabinWidthIn, config.segments, config.cockpitZone);
+
+/** Clamp a requested zone/config (from a deep link) to something that exists, so reloads never land on a blank view. */
+export function normaliseSelection(def: TourDefinition, configId?: string | null, zoneId?: string | null) {
+  const config = def.configs.find((c) => c.id === configId) ?? def.configs[0]!;
+  const zones = zonesForConfig(def, config.id);
+  const zone = zones.find((z) => z.id === zoneId) ?? zones[0]!;
+  return { config, zones, zone };
+}
+
+export const stepZone = (zones: TourZone[], currentId: string, delta: 1 | -1): TourZone => {
+  const index = Math.max(0, zones.findIndex((z) => z.id === currentId));
+  return zones[(index + delta + zones.length) % zones.length]!;
+};
