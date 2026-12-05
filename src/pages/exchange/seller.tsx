@@ -43,6 +43,7 @@ interface FormState {
   // Broker
   representedByBroker: boolean; brokerName: string; brokerFirm: string;
   brokerEmail: string; brokerCompensationDisclosed: boolean; brokerCompensationTerms: string;
+  attestAuthority: boolean;
 }
 
 const EMPTY: FormState = {
@@ -60,6 +61,7 @@ const EMPTY: FormState = {
   titleClearDescription: '', sellerNotes: '',
   representedByBroker: false, brokerName: '', brokerFirm: '',
   brokerEmail: '', brokerCompensationDisclosed: false, brokerCompensationTerms: '',
+  attestAuthority: false,
 };
 
 export default function ExchangeSellerPage() {
@@ -193,6 +195,21 @@ export default function ExchangeSellerPage() {
         if (!photoRes.ok) {
           console.warn('Photo upload failed but listing was saved:', await photoRes.text());
         }
+      }
+
+      const reviewRes = await fetch('/api/exchange/listings/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sellerId: sellerData.id,
+          listingId: listingData.id,
+          sessionToken: sellerData.sessionToken,
+          attestAuthority: form.attestAuthority,
+        }),
+      });
+      if (!reviewRes.ok) {
+        const review = await reviewRes.json() as { missing?: string[]; error?: string };
+        throw new Error(review.missing?.join(' ') ?? review.error ?? 'Listing could not be submitted for review.');
       }
 
       setSubmittedRef(`ALT-L-${String(listingData.id ?? 0).padStart(4, '0')}`);
@@ -466,6 +483,20 @@ export default function ExchangeSellerPage() {
                     </div>
 
                     {/* Disclaimer */}
+                    <div className="mb-4 flex items-start gap-3">
+                      <input
+                        id="attest-authority"
+                        type="checkbox"
+                        required
+                        checked={form.attestAuthority}
+                        onChange={(e) => set({ attestAuthority: e.target.checked })}
+                        className="mt-0.5 h-4 w-4 accent-[hsl(var(--navy))]"
+                      />
+                      <label htmlFor="attest-authority" className="text-xs leading-relaxed text-[hsl(var(--navy)/0.7)]" style={{ fontFamily: 'var(--font-sans)' }}>
+                        I attest that I am the registered owner or hold written authority to offer this aircraft for sale, and I can provide evidence of that authority for review. The listing stays private and unverified until Altivelor confirms aircraft identity and authority.
+                      </label>
+                    </div>
+
                     <div className="mb-6 p-4 bg-[hsl(var(--warning)/0.06)] border border-[hsl(var(--warning)/0.3)]" style={{ borderRadius: '1px' }}>
                       <div className="flex items-start gap-2">
                         <AlertTriangle className="w-3.5 h-3.5 text-[hsl(var(--warning))] flex-shrink-0 mt-0.5" />
