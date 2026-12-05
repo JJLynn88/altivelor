@@ -13,3 +13,11 @@ export function isAcademicDemo(): boolean {
 
 export const DEMO_DATA_NOTICE =
   'Academic demonstration: synthetic listings and illustrative content. No real aircraft are offered, no transactions occur, and nothing entered is stored or sent.';
+
+/**
+ * When VITE_REQUIRE_PUBLICATION_APPROVAL=true, only renderings with a recorded human publication sign-off may appear.
+ * No rendering has that sign-off yet, so enabling this hides all concept renderings. Off by default for staging.
+ */
+export function requirePublicationApproval(): boolean {
+  return import.meta.env.VITE_REQUIRE_PUBLICATION_APPROVAL === 'true';
+}

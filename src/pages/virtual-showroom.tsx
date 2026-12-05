@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import { SlidersHorizontal, BarChart2, X, ChevronDown, ChevronUp, Info } from 'lucide-react';
 import {
@@ -140,6 +140,9 @@ export default function VirtualShowroomPage() {
             <p className="text-sm font-light text-[hsl(var(--ivory)/0.6)] max-w-2xl leading-relaxed" style={{ fontFamily: 'var(--font-sans)' }}>
               {virtual_showroom.description}
             </p>
+            <Link to="/aircraft-models" className="mt-4 inline-block text-xs uppercase tracking-[0.15em] text-[hsl(var(--gold))] underline-offset-4 hover:underline" style={{ fontFamily: 'var(--font-sans)' }}>
+              Search the full model catalog →
+            </Link>
 
             {/* Stats — derived from authoritative aircraft database */}
             <div className="flex flex-wrap gap-6 mt-8">

@@ -1,6 +1,7 @@
 import type { ShowroomAircraft, MediaZone, FloorPlanConfig } from './showroom-data';
 import mediaManifest from 'virtual:aircraft-media';
 import { formatDemoCredit, resolveDemoExterior } from './demo-media';
+import { requirePublicationApproval } from './demo-mode';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -119,6 +120,8 @@ export const isConceptRenderUrl = (url: string | null | undefined): boolean => B
 
 /** Original concept rendering for marketing surfaces, when one exists for the model. */
 export function resolveConceptRender(aircraft: Pick<ShowroomAircraft, 'id'>): ResolvedMedia | null {
+  // No showroom rendering has a human publication sign-off yet, so the strict policy hides them all.
+  if (requirePublicationApproval()) return null;
   return (CONCEPT_RENDER_IDS as readonly string[]).includes(aircraft.id)
     ? { url: `/media/renders/${aircraft.id}.jpg`, label: 'ai-generated', provenanceNote: CONCEPT_RENDER_NOTE }
     : null;

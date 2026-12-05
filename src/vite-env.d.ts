@@ -11,6 +11,7 @@ interface ImportMetaEnv {
   readonly VITE_ENABLE_SSR: string
   /** 'true' enables the private academic demonstration mode. Never set for public production builds. */
   readonly VITE_ACADEMIC_DEMO?: string
+  readonly VITE_REQUIRE_PUBLICATION_APPROVAL?: string
   /** Unique site/app identifier set by the container runtime (local-control-plane sets SITE_ID). */
   readonly SITE_ID: string | undefined
 }

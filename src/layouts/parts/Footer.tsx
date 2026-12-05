@@ -11,6 +11,7 @@ const footerLinks: Record<string, { label: string; href: string }[]> = {
   ],
   Services: [
     { label: 'Aircraft Exchange', href: '/aircraft-exchange' },
+    { label: 'Aircraft Models', href: '/aircraft-models' },
     { label: 'Mission Studio', href: '/mission-studio' },
     { label: 'Charter Network', href: '/charter-network' },
     { label: 'Escrow & Settlement', href: '/escrow-settlement' },
