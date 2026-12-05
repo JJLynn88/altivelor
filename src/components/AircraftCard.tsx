@@ -3,30 +3,16 @@ import { Link } from 'react-router';
 import { CheckCircle, MapPin, Clock } from 'lucide-react';
 import { type Aircraft, formatPrice } from '@/lib/aircraft-types';
 
-/** Map manufacturer + model to a Virtual Showroom aircraft ID, if one exists. */
-function getShowroomId(manufacturer: string, model: string): string | null {
-  const key = `${manufacturer.toLowerCase()} ${model.toLowerCase()}`;
-  const MAP: Record<string, string> = {
-    'embraer phenom 300e': 'phenom-300e',
-    'embraer phenom 300': 'phenom-300e',
-    'cessna citation latitude': 'citation-latitude',
-    'bombardier challenger 3500': 'challenger-3500',
-    'bombardier challenger 350': 'challenger-3500',
-    'gulfstream g280': 'g280',
-    'gulfstream g500': 'g500',
-    'gulfstream g600': 'g600',
-    'gulfstream g650er': 'g650er',
-    'gulfstream g650': 'g650er',
-    'gulfstream g700': 'g700',
-    'gulfstream g800': 'g800',
-    'bombardier global 7500': 'global-7500',
-    'bombardier global 8000': 'global-8000',
-    'dassault falcon 8x': 'falcon-8x',
-    'dassault falcon 10x': 'falcon-10x',
-    'pilatus pc-12 ngx': 'pc-12-ngx',
-    'pilatus pc-12': 'pc-12-ngx',
-  };
-  return MAP[key] ?? null;
+import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
+import { resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+
+/** Only exact model identities qualify for reference imagery and showroom links. */
+function findShowroomModel(manufacturer: string, model: string) {
+  const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+  return SHOWROOM_AIRCRAFT.find((entry) =>
+    normalize(entry.manufacturer) === normalize(manufacturer) &&
+    normalize(entry.model) === normalize(model)
+  );
 }
 
 interface Props {
@@ -38,13 +24,28 @@ interface Props {
 export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: Props) {
   const inCompare = compareIds.includes(aircraft.id);
   const compareDisabled = !inCompare && compareIds.length >= 4;
-  const showroomId = getShowroomId(aircraft.manufacturer, aircraft.model);
+  const showroom = findShowroomModel(aircraft.manufacturer, aircraft.model);
+  const showroomId = showroom?.id;
+  const illustration = showroom ? resolveIllustrativeCabinMedia(showroom) : null;
 
   return (
     <article className="bg-white border border-[hsl(var(--gold)/0.4)] group" style={{ borderRadius: '2px' }}>
       {/* Image */}
       <div className="relative overflow-hidden aspect-video">
-        <AircraftPhoto alt="" pendingLabel="Listing photography pending" />
+        <AircraftPhoto
+          src={illustration?.url}
+          alt={illustration ? `${aircraft.manufacturer} ${aircraft.model} illustrative cabin concept` : ''}
+          pendingLabel="Individual aircraft photography unavailable"
+          className="w-full h-full object-cover"
+          loading="lazy"
+          width={640}
+          height={360}
+        />
+        {illustration && (
+          <span className="absolute bottom-3 left-3 right-3 w-fit bg-[hsl(var(--navy))] px-2 py-1 text-[10px] text-white">
+            Model illustration · Not listing photography
+          </span>
+        )}
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
           {aircraft.altivelorVerified && (
