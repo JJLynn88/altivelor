@@ -1,5 +1,12 @@
 # CTO Progress - Directives 031-034
 
+## Directive 049 — Partner Alliance (slice 1 of ALTIVELOR_PARTNER_ALLIANCE.md delivery step 3)
+
+- Integrated PR #27 (specification) and began implementation. `src/lib/partner-alliance.ts` is a pure, tested domain core: five fictional demo partners, field-level consent with per-partner allow-lists, idempotent submission, referral state machine (submitted/acknowledged/fulfilled/declined/withdrawn) with actor checks, withdrawal that erases shared data, partner tenant isolation, owner export and deletion, audit events.
+- `/partner-alliance` is a private browser sandbox (in-memory, nothing sent anywhere, footer link only so the homepage stays uncluttered): discover, consent and request, owner introduction list with withdraw, partner console preview, export/delete, Mission Studio link. Chromium run: 12 checks pass (required-field rejection, un-consented field hidden from partner, second partner isolated, withdraw erases, partner cannot progress a withdrawn referral, delete, mobile no overflow). Screenshots in `qa/screenshots/directive-049/`. A flaw I found in my first draft (idempotency key derived from typed values) is fixed and covered.
+- Validation: lint, type-check, 519 tests pass.
+- NOT done: no server persistence or DB migration (needs authenticated sessions, blocked on `BETTER_AUTH_SECRET`, and a schema audit); no Altivelor One integration, alerts, availability calendar, concierge, Reserve invitations/entitlements, partner admin, metrics, or destination-prefilled Mission Studio handoff (the link is plain). Two-account isolation is proven in the domain tests only, not against real accounts. No partner agreement exists; THIRDHOME is not referenced in the product.
+
 ## Directive 048B — catalog imagery and specification audit
 
 - Original concept renderings now cover all 25 aircraft (`public/media/renders/<id>.jpg`), each labelled "Altivelor concept rendering · not photography". Prompts named each model's distinguishing features (e.g. Falcon 8X trijet, XLS+ low tail, HondaJet over-wing engines, Vision Jet V-tail). They are AI-generated concepts, not dimensionally exact; I eyeballed each and did not measure fidelity.
