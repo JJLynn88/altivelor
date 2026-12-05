@@ -9,7 +9,7 @@ import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 const byId = (id: string) => SHOWROOM_AIRCRAFT.find((a) => a.id === id)!;
 
 describe('original concept renderings', () => {
-  it.each(['g700', 'global-7500', 'falcon-10x'])('%s has a shipped, labelled rendering', (id) => {
+  it.each(SHOWROOM_AIRCRAFT.map((a) => a.id))('%s has a shipped, labelled rendering', (id) => {
     const render = resolveConceptRender(byId(id));
     expect(render?.label).toBe('ai-generated');
     expect(existsSync(resolve(__dirname, '../../../public', render!.url.slice(1)))).toBe(true);
@@ -20,13 +20,28 @@ describe('original concept renderings', () => {
   });
 
   it('marketing media shows the labelled rendering, never the technical drawing', () => {
-    const html = renderToStaticMarkup(<AircraftExteriorMedia aircraft={byId('g700')} preferRender />);
+    const html = renderToStaticMarkup(<AircraftExteriorMedia aircraft={byId('g700')} />);
     expect(html).toContain('/media/renders/g700.jpg');
     expect(html).toContain('concept rendering');
     expect(html).not.toContain('<svg');
   });
 
-  it('does not invent renderings for other models', () => {
-    expect(resolveConceptRender(byId('g500'))).toBeNull();
+  it('does not invent renderings for unknown models', () => {
+    expect(resolveConceptRender({ id: 'not-a-model' })).toBeNull();
+  });
+});
+
+describe('manufacturer-verified specification overlay', () => {
+  it('applies audited values and cites the manufacturer source', () => {
+    const g800 = byId('g800');
+    expect(g800.maxRangeNm).toBe(8200);
+    expect(g800.cabinLengthIn).toBe(562);
+    const ref = g800.sourceRefs.find((r) => r.field === 'cabinLengthIn');
+    expect(ref?.verified).toBe(true);
+    expect(ref?.url).toMatch(/^https:\/\/www\.gulfstream\.com\//);
+  });
+
+  it('leaves unaudited aircraft untouched', () => {
+    expect(byId('hawker-900xp').cabinLengthIn).toBe(216);
   });
 });

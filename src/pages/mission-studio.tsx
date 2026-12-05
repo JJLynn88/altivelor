@@ -35,6 +35,7 @@ import {
   type City,
 } from '@/lib/city-database';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
+import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import MissionMap from '@/components/MissionMap';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -969,8 +970,18 @@ export default function MissionStudioPage() {
                         key={rec.id}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="border border-[hsl(var(--border))] rounded p-5 hover:border-[hsl(var(--navy))] transition-colors"
+                        className="border border-[hsl(var(--border))] rounded overflow-hidden hover:border-[hsl(var(--navy))] transition-colors"
+                        data-recommendation={rec.id}
                       >
+                        {rec.showroomId && (
+                          <div className="relative aspect-[21/9] bg-[hsl(var(--navy-deep))]">
+                            {(() => {
+                              const model = SHOWROOM_AIRCRAFT.find((entry) => entry.id === rec.showroomId);
+                              return model ? <AircraftExteriorMedia aircraft={model} width={960} height={411} /> : null;
+                            })()}
+                          </div>
+                        )}
+                        <div className="p-5">
                         <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
                           <div>
                             <div className="flex items-center gap-3 mb-1">
@@ -1019,6 +1030,7 @@ export default function MissionStudioPage() {
                               </Link>
                             </>
                           )}
+                        </div>
                         </div>
                       </motion.div>
                     ))}

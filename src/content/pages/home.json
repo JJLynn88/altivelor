@@ -21,7 +21,7 @@
         "price": "$75,000,000",
         "range": "7,750 nm",
         "cabinClass": "Ultra Long Range",
-        "cabinLength": "56 ft 2 in / 17.1 m",
+        "cabinLength": "56 ft 11 in / 17.3 m",
         "cabinWidth": "8 ft 2 in / 2.49 m",
         "passengers": 19
       },
@@ -34,7 +34,7 @@
         "range": "7,700 nm",
         "cabinClass": "Ultra Long Range",
         "cabinLength": "54 ft 5 in / 16.6 m",
-        "cabinWidth": "8 ft 2 in / 2.49 m",
+        "cabinWidth": "8 ft 0 in / 2.44 m",
         "passengers": 19
       },
       {
@@ -45,7 +45,7 @@
         "price": "$80,000,000",
         "range": "7,500 nm",
         "cabinClass": "Ultra Long Range",
-        "cabinLength": "52 ft 10 in / 16.1 m",
+        "cabinLength": "53 ft 10 in / 16.2 m",
         "cabinWidth": "9 ft 1 in / 2.77 m",
         "passengers": 16
       }

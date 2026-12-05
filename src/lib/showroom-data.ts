@@ -1,3 +1,4 @@
+import { AUDIT_DATE, SPEC_FIELDS, VERIFIED_SPECS } from './aircraft-spec-reference';
 /**
  * Altivelor Virtual Showroom -- Aircraft Cabin Data
  * Dimensions sourced from manufacturer published specifications.
@@ -209,7 +210,8 @@ const SOURCE_REFS_PENDING: ShowroomAircraft['sourceRefs'] = [
 
 /**
  * PHENOM 300E CABIN WIDTH VERIFICATION NOTE:
- * The Embraer Phenom 300E cabin width is recorded as 68 inches (5 ft 8 in).
+ * Superseded 2026-12-05: Embraer's brochure gives 5 ft 1 in (61 in); see aircraft-spec-reference.ts.
+ * Historical note: the Embraer Phenom 300E cabin width had been recorded as 68 inches (5 ft 8 in).
  * Source: Embraer Phenom 300E Pilot Operating Handbook and published spec sheet.
  * The 68-inch figure represents the maximum interior width at the widest point
  * of the fuselage cross-section. This is consistent with Embraer's published
@@ -294,7 +296,7 @@ const SOURCE_REFS_G700: ShowroomAircraft['sourceRefs'] = [
   { field: 'indicativeCosts', source: 'Industry estimate', url: null, verified: false, note: 'Cost figures are indicative estimates only. Not an appraisal, offer or operator quotation.' },
 ];
 
-export const SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
+const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
   // ─── PILATUS PC-12 NGX ───────────────────────────────────────────────────
   {
     id: 'pc-12-ngx',
@@ -802,7 +804,7 @@ export const SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
       baggageInFlight: 'standard',
     },
     tagline: 'Large cabin. Transcontinental range.',
-    description: "The G500 brings Gulfstream's advanced Symmetry Flight Deck and large-cabin comfort to the transcontinental market. With 5,200 nm of range and a cabin altitude of 4,850 ft at 51,000 ft, the G500 delivers a passenger experience that arrives refreshed.",
+    description: "The G500 brings Gulfstream's advanced Symmetry Flight Deck and large-cabin comfort to the transcontinental market. With 5,300 nm of range and a cabin altitude of 4,850 ft at 51,000 ft, the G500 delivers a passenger experience that arrives refreshed.",
     cabinHighlights: [
       'Gulfstream Symmetry Flight Deck',
       'Cabin altitude 4,850 ft at 51,000 ft',
@@ -880,7 +882,7 @@ export const SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     tagline: 'Intercontinental range. Large-cabin comfort.',
     description: "The G600 extends the G500 platform with additional range and cabin space, connecting virtually any city pair in the northern hemisphere non-stop. The same Symmetry Flight Deck and 100% fresh air cabin make the G600 the benchmark for intercontinental travel.",
     cabinHighlights: [
-      '6,500 nm intercontinental range',
+      '6,600 nm intercontinental range',
       'Gulfstream Symmetry Flight Deck',
       'Cabin altitude 4,850 ft at 51,000 ft',
       '100% fresh air — no recirculated cabin air',
@@ -1188,9 +1190,9 @@ export const SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
       baggageInFlight: 'standard',
     },
     tagline: 'The longest range. The largest Gulfstream cabin.',
-    description: "The G800 extends the G700 platform to achieve 8,000 nm of range — making it one of the longest-range business jets ever built. The same five-zone cabin and Symmetry Flight Deck, now with the ability to connect virtually any two cities on earth non-stop.",
+    description: "The G800 extends the G700 platform to achieve 8,200 nm of range — making it one of the longest-range business jets ever built. The same five-zone cabin and Symmetry Flight Deck, now with the ability to connect virtually any two cities on earth non-stop.",
     cabinHighlights: [
-      '8,000 nm non-stop range',
+      '8,200 nm non-stop range',
       'Shares G700 five-zone cabin',
       'Cabin altitude 4,850 ft at 51,000 ft',
       '100% fresh air — no recirculated cabin air',
@@ -2751,6 +2753,29 @@ export const SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
   },
 
 ];
+
+/** Base records overlaid with manufacturer-verified figures (see aircraft-spec-reference.ts). */
+export const SHOWROOM_AIRCRAFT: ShowroomAircraft[] = BASE_SHOWROOM_AIRCRAFT.map((aircraft) => {
+  const verified = VERIFIED_SPECS[aircraft.id];
+  if (!verified) return aircraft;
+  const corrected = SPEC_FIELDS.filter((field) => verified[field] !== undefined);
+  const next: ShowroomAircraft = { ...aircraft };
+  for (const field of corrected) (next as unknown as Record<string, number>)[field] = verified[field] as number;
+  const retained = aircraft.sourceRefs.filter((ref) => !corrected.some((field) => ref.field.includes(field)));
+  const dropped = aircraft.sourceRefs.length - retained.length;
+  next.sourceRefs = [
+    ...corrected.map((field) => ({
+      field,
+      source: verified.source,
+      url: verified.url,
+      verified: true,
+      note: `Manufacturer value ${verified[field]}${field.endsWith('In') ? ' in' : field === 'maxRangeNm' ? ' nm' : ''}, audited ${AUDIT_DATE}.${verified.note ? ' ' + verified.note : ''}`,
+    })),
+    ...retained,
+    ...(dropped > 0 ? [{ field: 'other dimensions', source: 'Not covered by manufacturer audit', url: null, verified: false, note: `Fields not listed above were not confirmed in the ${AUDIT_DATE} manufacturer audit and remain unverified.` }] : []),
+  ];
+  return next;
+});
 
 // ─── Utility functions ────────────────────────────────────────────────────────
 

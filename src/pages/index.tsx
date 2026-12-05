@@ -47,7 +47,7 @@ function EditorialAircraft({ make, model }: { make: string; model: string }) {
     <article className="relative isolate overflow-hidden rounded-md bg-[hsl(var(--navy))] text-white w-full min-w-0 aspect-[4/3] md:aspect-[16/10] group" data-featured-aircraft={aircraft?.id}>
       {aircraft && (
         <div className="absolute inset-0 transition-transform duration-700 motion-reduce:transition-none group-hover:scale-[1.03]">
-          <AircraftExteriorMedia aircraft={aircraft} preferRender width={800} height={500} />
+          <AircraftExteriorMedia aircraft={aircraft} width={800} height={500} />
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-[#081520] via-[#081520]/10 to-black/25 pointer-events-none" />

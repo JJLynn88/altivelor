@@ -41,11 +41,12 @@ describe('public aircraft media', () => {
     { sourceUrl: null },
   ] as const)('rejects invalid approval metadata %o', (changes) => {
     const zone = { ...approved, photoClassification: { ...approved.photoClassification!, ...changes } };
-    expect(resolveAircraftMediaUrl({ ...kingAir, mediaZones: [zone] }, 'Exterior')).toBeNull();
+    // An unapproved zone must never surface; only the labelled original rendering may resolve.
+    expect(resolveAircraftMediaUrl({ ...kingAir, mediaZones: [zone] }, 'Exterior')).toBe('/media/renders/king-air-360.jpg');
   });
 
   it('rejects legacy hero slots and floor plans pending rights', () => {
-    expect(resolveAircraftMediaUrl(kingAir, 'Hero')).toBeNull();
+    expect(resolveAircraftMediaUrl(kingAir, 'Hero')).toBe('/media/renders/king-air-360.jpg');
     for (const config of kingAir.floorPlanConfigs) {
       expect(resolveFloorPlanUrl(kingAir, config)).toBeNull();
     }

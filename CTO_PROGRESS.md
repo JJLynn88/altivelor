@@ -1,5 +1,13 @@
 # CTO Progress - Directives 031-034
 
+## Directive 048B — catalog imagery and specification audit
+
+- Original concept renderings now cover all 25 aircraft (`public/media/renders/<id>.jpg`), each labelled "Altivelor concept rendering · not photography". Prompts named each model's distinguishing features (e.g. Falcon 8X trijet, XLS+ low tail, HondaJet over-wing engines, Vision Jet V-tail). They are AI-generated concepts, not dimensionally exact; I eyeballed each and did not measure fidelity.
+- Marketing surfaces (homepage, Exchange, comparison, Mission Studio results, detail hero) show renderings; licensed photos remain secondary in demonstration mode. The technical side-profile drawing is now only in the showroom detail Exterior tab, labelled as an engineering diagram. Mission Studio recommendation cards gained renderings.
+- Spec audit: a research agent compared all 25 aircraft with manufacturer pages. Manufacturer-sourced corrections for 14 aircraft are in `src/lib/aircraft-spec-reference.ts` and overlaid in `showroom-data.ts` with verified source refs, so every surface reads one source. Homepage card cabin figures and several descriptions were corrected.
+- NOT applied (no usable manufacturer source or ambiguous variant): Hawker 900XP, Learjet 75 Liberty, Vision Jet G2+ (page covers G3), HondaJet Elite II cabin length, Phenom 300E and Vision Jet cabin length, Piper M600 cabin/seats. Max-speed and altitude fields were not compared in code. Some speeds shown on cards may still differ from manufacturer figures.
+- Validation: lint, type-check, 508 tests, build; browser sweep unchanged (only auth routes fail, no `BETTER_AUTH_SECRET`). Screenshots in `qa/screenshots/directive-048b/`.
+
 ## Directive 048 — homepage refinement (partial; directive text truncated after item 1)
 
 - Hero height cut (about 700 to 500 px at desktop), nav scrim added for Client Login contrast, tighter featured spacing. At 1920×1080 all three featured cards are fully above the fold; at 1440×900 their titles sit at the fold edge. Validation: lint, type-check, 484 tests pass; 3 viewports captured in `qa/screenshots/directive-048/`. The approved reference image was still not available, so no side-by-side comparison has been done.

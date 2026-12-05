@@ -106,19 +106,28 @@ export function resolveIllustrativeCabinMedia(
   };
 }
 
-/** Original Altivelor concept renderings for aircraft without published photography (e.g. pre-production models). */
-const ORIGINAL_EXTERIOR_RENDERS: Record<string, string> = {
-  'falcon-10x': '/media/renders/falcon-10x.jpg',
-  'g700': '/media/renders/g700.jpg',
-  'global-7500': '/media/renders/global-7500.jpg',
-};
+/** Every catalog aircraft has an original Altivelor concept rendering in public/media/renders/<id>.jpg. */
+export const CONCEPT_RENDER_IDS = [
+  'pc-12-ngx', 'phenom-300e', 'citation-latitude', 'challenger-3500', 'g280', 'g500', 'g600', 'g650er', 'g700', 'g800',
+  'global-7500', 'global-8000', 'falcon-8x', 'falcon-10x', 'king-air-360', 'king-air-260', 'king-air-360er', 'tbm-960',
+  'vision-jet-sf50', 'piper-m600', 'hondajet-elite-ii', 'citation-cj4-gen2', 'citation-xls-gen2', 'learjet-75-liberty', 'hawker-900xp',
+] as const;
 
 const CONCEPT_RENDER_NOTE = 'Original Altivelor concept rendering; not photography of a specific aircraft.';
 
+export const isConceptRenderUrl = (url: string | null | undefined): boolean => Boolean(url?.startsWith('/media/renders/'));
+
 /** Original concept rendering for marketing surfaces, when one exists for the model. */
 export function resolveConceptRender(aircraft: Pick<ShowroomAircraft, 'id'>): ResolvedMedia | null {
-  const url = ORIGINAL_EXTERIOR_RENDERS[aircraft.id];
-  return url ? { url, label: 'ai-generated', provenanceNote: CONCEPT_RENDER_NOTE } : null;
+  return (CONCEPT_RENDER_IDS as readonly string[]).includes(aircraft.id)
+    ? { url: `/media/renders/${aircraft.id}.jpg`, label: 'ai-generated', provenanceNote: CONCEPT_RENDER_NOTE }
+    : null;
+}
+
+/** Openly licensed reference photograph (academic demonstration mode only). */
+export function resolveLicensedPhoto(aircraft: Pick<ShowroomAircraft, 'id'>): ResolvedMedia | null {
+  const demo = resolveDemoExterior(aircraft.id);
+  return demo ? { url: demo.file, label: 'demo-licensed', provenanceNote: formatDemoCredit(demo) } : null;
 }
 
 /**
@@ -144,11 +153,9 @@ export function resolveAircraftMedia(
     }
   }
 
+  // Original renderings keep the catalog visually consistent; licensed photographs are shown alongside them.
   if (category === 'Exterior' || category === 'Hero') {
-    const demo = resolveDemoExterior(aircraft.id);
-    if (demo) return { url: demo.file, label: 'demo-licensed', provenanceNote: formatDemoCredit(demo) };
-    const render = resolveConceptRender(aircraft);
-    if (render) return render;
+    return resolveConceptRender(aircraft) ?? resolveLicensedPhoto(aircraft);
   }
 
   return null;

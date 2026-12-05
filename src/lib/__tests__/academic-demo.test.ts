@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { demoApiResponse } from '../demo-api';
 import { DEMO_LISTINGS, getDemoListing, queryDemoListings } from '../demo-listings';
 import { listDemoMedia, resolveDemoExterior } from '../demo-media';
-import { resolveAircraftMediaUrl } from '../aircraft-media-resolver';
+import { resolveAircraftMediaUrl, resolveLicensedPhoto } from '../aircraft-media-resolver';
 import { SHOWROOM_AIRCRAFT } from '../showroom-data';
 
 const OPEN_LICENSE = /^(CC BY(-SA)? [0-9.]+( [a-z]+)?|CC0.*|Public domain)$/i;
@@ -28,10 +28,10 @@ describe('academic demonstration media', () => {
     const g700 = byId('g700');
     expect(resolveDemoExterior('g700')).toBeNull();
     expect(resolveAircraftMediaUrl(g700, 'Exterior')).toBe('/media/renders/g700.jpg');
-    expect(resolveAircraftMediaUrl(byId('g500'), 'Exterior')).toBeNull();
-
+    
     vi.stubEnv('VITE_ACADEMIC_DEMO', 'true');
-    expect(resolveAircraftMediaUrl(g700, 'Exterior')).toBe('/demo-media/exterior/g700.jpg');
+    expect(resolveLicensedPhoto(g700)?.url).toBe('/demo-media/exterior/g700.jpg');
+    expect(resolveAircraftMediaUrl(g700, 'Exterior')).toBe('/media/renders/g700.jpg');
     expect(resolveAircraftMediaUrl(g700, 'Cabin')).toBeNull();
   });
 
