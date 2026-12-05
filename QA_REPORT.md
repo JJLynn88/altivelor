@@ -240,3 +240,12 @@ visually similar images require registry review.
   existing city data uses metro-center coordinates and has no authoritative
   airport mapping. Mapping airport codes to metro centers would misrepresent
   route distance, so this remains an explicit integration gap.
+- After deferring the below-fold homepage map and ownership chart and removing
+  duplicate loader/page imports, the client entry bundle is 498.47 kB (below
+  Vite's 500 kB advisory threshold). The route-import warnings are resolved.
+  Zod 4 Rollup annotation notices remain upstream dependency warnings; Rollup
+  removes those comments and both production builds succeed.
+- Post-change validation passed lint, TypeScript, all 369 tests, and client/SSR
+  builds. Playwright captured home at desktop, tablet, and mobile with no page
+  errors, broken images, broken links, or document overflow; the map and chart
+  rendered after client loading.

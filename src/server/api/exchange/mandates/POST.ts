@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
+import { randomBytes } from 'node:crypto';
 import { db } from '../../../db/client.js';
 import { exchangeMandates } from '../../../db/schema.js';
-import { sql } from 'drizzle-orm';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
@@ -14,11 +14,7 @@ export default async function handler(req: Request, res: Response): Promise<void
       }
     }
 
-    // Generate mandate ref
-    const countResult = await db.execute(sql`SELECT COUNT(*) as cnt FROM exchange_mandates`);
-    const rows = countResult as unknown as { cnt: number }[];
-    const count = rows[0]?.cnt ?? 0;
-    const mandateRef = `ALT-M-${String(Number(count) + 46).padStart(4, '0')}`;
+    const mandateRef = `ALT-M-${randomBytes(6).toString('hex').toUpperCase()}`;
 
     const [result] = await db.insert(exchangeMandates).values({
       mandateRef,
@@ -35,13 +31,14 @@ export default async function handler(req: Request, res: Response): Promise<void
       preferredDeliveryLocation: body.preferredDeliveryLocation ? String(body.preferredDeliveryLocation) : undefined,
       additionalRequirements: body.additionalRequirements ? String(body.additionalRequirements) : undefined,
       buyerIdentityProtected: true,
+      status: 'pending_review',
     });
 
     res.status(201).json({
       ok: true,
       id: result.insertId,
       mandateRef,
-      message: `Your mandate ${mandateRef} has been submitted. Altivelor will review and publish it to qualified sellers. Your identity will not be disclosed.`,
+      message: `Your mandate ${mandateRef} has been submitted for review. It is not publicly visible.`,
     });
   } catch (err) {
     console.error('Exchange mandate POST error:', err);

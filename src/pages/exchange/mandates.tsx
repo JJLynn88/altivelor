@@ -86,6 +86,7 @@ const EMPTY_MANDATE: SubmitMandateForm = {
 export default function ExchangeMandatesPage() {
   const [mandates, setMandates] = useState<Mandate[]>([]);
   const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [respondingTo, setRespondingTo] = useState<number | null>(null);
   const [respondForm, setRespondForm] = useState<Omit<RespondForm, 'mandateId'>>(EMPTY_RESPOND);
@@ -101,11 +102,12 @@ export default function ExchangeMandatesPage() {
   useEffect(() => {
     fetch('/api/exchange/mandates')
       .then((r) => r.json())
-      .then((d: { mandates?: Mandate[] }) => {
+      .then((d: { mandates?: Mandate[]; availability?: string }) => {
         setMandates(d.mandates ?? []);
+        setUnavailable(d.availability === 'unavailable');
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => { setUnavailable(true); setLoading(false); });
   }, []);
 
   const setR = (patch: Partial<Omit<RespondForm, 'mandateId'>>) =>
@@ -202,7 +204,7 @@ export default function ExchangeMandatesPage() {
               <div>
                 <div className="flex items-center justify-between mb-5">
                   <p className="text-[10px] tracking-[0.2em] uppercase text-[hsl(var(--navy)/0.5)]" style={{ fontFamily: 'var(--font-sans)' }}>
-                    {loading ? 'Loading…' : `${mandates.length} active mandate${mandates.length !== 1 ? 's' : ''}`}
+                    {loading ? 'Loading…' : unavailable ? 'Mandate browsing unavailable' : `${mandates.length} active mandate${mandates.length !== 1 ? 's' : ''}`}
                   </p>
                   <div className="flex items-center gap-1.5 text-[9px] text-[hsl(var(--navy)/0.4)]" style={{ fontFamily: 'var(--font-sans)' }}>
                     <Eye className="w-3 h-3" />
