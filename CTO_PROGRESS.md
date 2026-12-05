@@ -1,5 +1,12 @@
 # CTO Progress - Directives 031-034
 
+## Directive 050 — render library and commercial-partner workflows (in progress)
+
+- Library: 30 of 150 approved distinct models (the 25 showroom renderings + 5 catalog: G450, G550, Challenger 650, Challenger 350, Global 6500). Next gate is 50. `src/lib/model-catalog.ts` holds the catalog (separate from showroom specs and from sale inventory), review metadata, known deviations and a progress counter; images are in `public/media/library/` (155–200 KB each). `model-catalog.test.ts` gates unique ids, shipped files, a 900 KB budget, and that no price/registration/spec fields exist. Reviewed by eye only; the G550 shows about 20 windows vs about 14 real and the Challenger 350 more than real (both disclosed). Catalog models are not yet surfaced in any page and have no audited specs.
+- Not yet built: automated rejection/failure tracking, a resolver/UI for catalog entries, human QA sign-off beyond my own review, and the remaining 120 images. This is generation-bound work, continued in batches.
+- Transaction room (`/transaction-room`, synthetic sandbox): insurance checklist, validated document metadata, consent-gated per-role sharing, counsel/escrow/title handoff state machine, opt-in renewal reminders, audit trail, export. `src/lib/transaction-room.ts`, 9 domain tests, 10 Chromium checks pass (bad file type rejected, insurer sees only its shared document, counsel sees none, withdrawal removes access, mobile no overflow). Screenshots `qa/screenshots/directive-050/`. Neutral role labels only; McGriff, Chubb, Matt Harding Law and William Mayfield are not named anywhere in the product because no agreement or permission exists. No file bytes are stored or sent; no coverage, funds, title assurance or endorsement is represented.
+- Not built: server persistence, real file storage with malware scanning/encryption, e-signature, real notifications, carrier coordination, secure per-tenant auth (blocked on `BETTER_AUTH_SECRET`), partner licensing/compensation records.
+
 ## Directive 049 — Partner Alliance (slice 1 of ALTIVELOR_PARTNER_ALLIANCE.md delivery step 3)
 
 - Integrated PR #27 (specification) and began implementation. `src/lib/partner-alliance.ts` is a pure, tested domain core: five fictional demo partners, field-level consent with per-partner allow-lists, idempotent submission, referral state machine (submitted/acknowledged/fulfilled/declined/withdrawn) with actor checks, withdrawal that erases shared data, partner tenant isolation, owner export and deletion, audit events.
