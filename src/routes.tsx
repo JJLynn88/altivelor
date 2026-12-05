@@ -12,6 +12,7 @@ const ExchangeBuyerPage = lazy(() => import('./pages/exchange/buyer'));
 const ExchangeSellerPage = lazy(() => import('./pages/exchange/seller'));
 const ExchangeMandatesPage = lazy(() => import('./pages/exchange/mandates'));
 const EscrowSettlementPage = lazy(() => import('./pages/escrow-settlement'));
+const TransactionRoomPage = lazy(() => import('./pages/transaction-room'));
 const PartnerAlliancePage = lazy(() => import('./pages/partner-alliance'));
 const PrivateOfficePage = lazy(() => import('./pages/private-office'));
 const MarketIntelligencePage = lazy(() => import('./pages/market-intelligence'));
@@ -67,6 +68,10 @@ export const routes: RouteObject[] = [
   {
     path: '/exchange',
     element: <ExchangeLandingPage />,
+  },
+  {
+    path: '/transaction-room',
+    element: <TransactionRoomPage />,
   },
   {
     path: '/partner-alliance',

@@ -7,6 +7,7 @@ const footerLinks: Record<string, { label: string; href: string }[]> = {
     { label: 'Market Intelligence', href: '/market-intelligence' },
     { label: 'Altivelor Exchange', href: '/exchange' },
     { label: 'Partner Alliance', href: '/partner-alliance' },
+    { label: 'Transaction Room', href: '/transaction-room' },
   ],
   Services: [
     { label: 'Aircraft Exchange', href: '/aircraft-exchange' },
