@@ -22,6 +22,13 @@
       "when": 1796429626398,
       "tag": "0002_thin_silver_sable",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796436029324,
+      "tag": "0003_thin_donald_blake",
+      "breakpoints": true
     }
   ]
 }

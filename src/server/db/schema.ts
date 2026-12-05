@@ -755,6 +755,27 @@ export const memberConsentEvents = mysqlTable('member_consent_events', {
   index('member_consent_user_created_idx').on(table.userId, table.createdAt),
 ]);
 
+export const verificationGrants = mysqlTable('verification_grants', {
+  id: bigint('id', { mode: 'number' }).primaryKey().autoincrement(),
+  // Opaque public identifier; never a serial number, registration or person.
+  subjectPublicId: varchar('subject_public_id', { length: 40 }).notNull(),
+  subjectType: mysqlEnum('subject_type', ['listing', 'broker', 'buyer', 'partner']).notNull(),
+  dimension: mysqlEnum('dimension', [
+    'identity', 'authority', 'aircraft_identity', 'records_reviewed', 'funds_verified',
+  ]).notNull(),
+  scope: varchar('scope', { length: 120 }).notNull(),
+  criteriaVersion: varchar('criteria_version', { length: 32 }).notNull(),
+  reviewerId: varchar('reviewer_id', { length: 64 }).notNull(),
+  evidenceReference: varchar('evidence_reference', { length: 500 }).notNull(),
+  issuedAt: timestamp('issued_at').notNull(),
+  expiresAt: timestamp('expires_at').notNull(),
+  revokedAt: timestamp('revoked_at'),
+  revocationReason: varchar('revocation_reason', { length: 500 }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (table) => [
+  index('verification_subject_idx').on(table.subjectPublicId, table.dimension),
+]);
+
 // ─── Aircraft Media Assets ─────────────────────────────────────────────────────
 // Persistent approval workflow for all aircraft photography and floor plans.
 // Replaces React-state approvals in media-management.tsx.
