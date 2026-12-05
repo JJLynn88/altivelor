@@ -152,3 +152,9 @@
 1. Founder review of the homepage against the reference; apply corrections.
 2. Generate distinct concept renderings for the remaining 22 models (Mission Studio/Exchange cards), then audit showroom cabin dimensions against public catalogs.
 3. Resume Issues #19/#20: reviewer dashboard, applicant status UI, broker credentials and the embeddable badge/QR page. `funds_verified` stays unissuable until a qualified provider is contracted. Authenticated acceptance remains blocked until a founder provisions `BETTER_AUTH_SECRET` locally; do not request or commit it.
+
+## Directive 056/057 — resumed work (this session)
+
+- **Track C:** `/verify/:subjectId` public verification page (live status from `/api/verification/status`, never cached, QR code, embeddable link, "Altivelor Approved" shown only when active `authority` and `aircraft_identity` grants exist). Reviewer dashboard and applicant status UI remain pending (need a reviewer queue endpoint; authenticated acceptance blocked on `BETTER_AUTH_SECRET`).
+- **Human figures (057 §4):** `src/lib/head-clearance.ts` now has sex-specific adult proportions, 4 ft 6 in–7 ft range, knee-to-ceiling and buttock-knee depth. `HeadClearance` draws male/female standing and seated figures at the cabin's scale; a figure taller than the cabin is clipped at the ceiling with an explicit "cannot stand" message rather than rescaled. Chromium: no page errors or overflow for King Air 360, Citation Latitude, G700 (1440 and 390 mobile); screenshots `qa/screenshots/directive-057/figure-*`. Lint, type-check, 562 tests pass.
+- **Still pending (057):** 3D walkthrough, side-by-side identical-scale cross-sections for three aircraft, Mission Studio hand-off into the showroom, exterior gallery/cinematic intro audit, recorded walkthrough, and the 13-category scoring (no scores claimed). `CabinCrossSection` (legacy human figures) is not yet moved to the new proportions.
