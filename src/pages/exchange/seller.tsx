@@ -143,6 +143,7 @@ export default function ExchangeSellerPage() {
       });
       const sellerData = await sellerRes.json() as { ok?: boolean; id?: number; sessionToken?: string; error?: string };
       if (!sellerRes.ok) throw new Error(sellerData.error ?? 'Seller registration failed');
+      if (!sellerData.id || !sellerData.sessionToken) throw new Error('Seller registration did not return credentials.');
 
       // Then submit listing
       const listingRes = await fetch('/api/exchange/listings', {
@@ -150,6 +151,7 @@ export default function ExchangeSellerPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sellerId: sellerData.id,
+          sessionToken: sellerData.sessionToken,
           manufacturer: form.manufacturer, model: form.model,
           year: Number(form.year), serialNumber: form.serialNumber,
           registrationNumber: form.registrationNumber || undefined,

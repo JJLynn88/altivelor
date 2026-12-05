@@ -1,8 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { exchangeListings, exchangeSellers } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
-import { sql } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
@@ -15,32 +14,38 @@ export default async function handler(req: Request, res: Response): Promise<void
       }
     }
 
-    // Verify seller exists
+    const sellerId = Number(body.sellerId);
+    const sessionToken = typeof body.sessionToken === 'string' ? body.sessionToken : '';
+    if (!Number.isSafeInteger(sellerId) || sellerId <= 0 || !sessionToken) {
+      res.status(403).json({ error: 'Invalid seller credentials' });
+      return;
+    }
+
     const sellers = await db.select({ id: exchangeSellers.id })
       .from(exchangeSellers)
-      .where(eq(exchangeSellers.id, Number(body.sellerId)))
+      .where(and(eq(exchangeSellers.id, sellerId), eq(exchangeSellers.sessionToken, sessionToken)))
       .limit(1);
     if (sellers.length === 0) {
-      res.status(404).json({ error: 'Seller not found' });
+      res.status(403).json({ error: 'Invalid seller credentials' });
       return;
     }
 
     // Deduplicate by MSN
     const msn = String(body.serialNumber).trim().toUpperCase();
-    const existing = await db.execute(
-      sql`SELECT id FROM exchange_listings WHERE serial_number = ${msn} AND status != 'withdrawn' LIMIT 1`
-    );
-    const rows = existing as unknown as { id: number }[];
-    if (rows.length > 0) {
+    const existing = await db.select({ id: exchangeListings.id })
+      .from(exchangeListings)
+      .where(and(eq(exchangeListings.serialNumber, msn), ne(exchangeListings.status, 'withdrawn')))
+      .limit(1);
+    if (existing.length > 0) {
       res.status(409).json({
         error: 'Duplicate listing',
-        message: `An active listing for aircraft with serial number ${msn} already exists in the Exchange. Contact Altivelor if you believe this is an error.`,
+        message: 'A listing may already exist for this aircraft. Contact Altivelor for review.',
       });
       return;
     }
 
     const [result] = await db.insert(exchangeListings).values({
-      sellerId: Number(body.sellerId),
+      sellerId,
       manufacturer: String(body.manufacturer),
       model: String(body.model),
       year: Number(body.year),
