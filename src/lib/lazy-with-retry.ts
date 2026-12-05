@@ -12,6 +12,7 @@ export function isChunkLoadError(error: unknown): boolean {
  * React.lazy that retries a failed import once, then reloads the page once (guarded per session)
  * so a stale dev server or a redeployed build recovers instead of showing a crash.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function lazyWithRetry<T extends ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | undefined = typeof window !== 'undefined' ? window.sessionStorage : undefined,

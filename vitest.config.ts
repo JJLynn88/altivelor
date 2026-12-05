@@ -11,6 +11,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    // Keep tests independent of a developer's local demonstration-mode flag.
+    env: { VITE_ACADEMIC_DEMO: 'false' },
     globals: true,
     setupFiles: './src/test/setup.ts',
     // Use forks pool to isolate memory per test file (prevents OOM)

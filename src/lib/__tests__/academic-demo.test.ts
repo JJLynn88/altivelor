@@ -27,16 +27,18 @@ describe('academic demonstration media', () => {
   it('is invisible unless demonstration mode is enabled', () => {
     const g700 = byId('g700');
     expect(resolveDemoExterior('g700')).toBeNull();
-    expect(resolveAircraftMediaUrl(g700, 'Exterior')).toBeNull();
+    expect(resolveAircraftMediaUrl(g700, 'Exterior')).toBe('/media/renders/g700.jpg');
+    expect(resolveAircraftMediaUrl(byId('g500'), 'Exterior')).toBeNull();
 
     vi.stubEnv('VITE_ACADEMIC_DEMO', 'true');
     expect(resolveAircraftMediaUrl(g700, 'Exterior')).toBe('/demo-media/exterior/g700.jpg');
     expect(resolveAircraftMediaUrl(g700, 'Cabin')).toBeNull();
   });
 
-  it('leaves the undelivered Falcon 10X on its labelled illustration', () => {
+  it('shows the pre-production Falcon 10X as a labelled original rendering, not a photograph', () => {
     vi.stubEnv('VITE_ACADEMIC_DEMO', 'true');
-    expect(resolveAircraftMediaUrl(byId('falcon-10x'), 'Exterior')).toBeNull();
+    expect(resolveDemoExterior('falcon-10x')).toBeNull();
+    expect(resolveAircraftMediaUrl(byId('falcon-10x'), 'Exterior')).toBe('/media/renders/falcon-10x.jpg');
   });
 });
 

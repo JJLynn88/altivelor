@@ -1,5 +1,24 @@
 # CTO Progress - Directives 031-034
 
+## Directives 045–047 — regression recovery and homepage
+
+- Reconciled the Codespace with `origin/integration/directive-029`. The preview differed from the remote because the demonstration-mode work was uncommitted/unpushed and the dev server pre-dated it; it is now committed and pushed (`a4c130e`, `bd9b171`).
+- Integrated PR #23 (superseded in place by the labelled `ListingMedia`, exact-model matching retained), PR #24 (route recovery, now 404-aware) and PR #25 (editorial homepage structure: service strip, full-image cards; adapted to the new renderings).
+- `/exchange/seller`: not reproducible on a fresh or cold-cache dev server; the page loads and a filled form submits and confirms in the browser. Most likely cause was a stale dev server whose module graph pre-dated the new component files. Hardened with `lazyWithRetry` (retry once, then a single guarded reload) for every lazy route.
+- Fixed a real defect found by the sweep: a missing listing (`/aircraft-exchange/1`) rendered "temporarily unavailable"; it now shows a proper "could not find that page" screen.
+- Marketing imagery: schematics removed from marketing cards. Added original labelled concept renderings (G700, Global 7500, Falcon 10X) and a cinematic runway-sunset hero (`public/media/`). Licensed Wikimedia photos remain on catalog/detail pages in demonstration mode only. Falcon 10X has no photograph (pre-production).
+- Homepage: new hero, six-service strip, six customer entry points (Mission Studio, cabin visualization, Ownership Intelligence, Altivelor Approved, Altivelor One, Sell Your Aircraft). All 17 internal links and the three hero CTAs were clicked in Chromium.
+- Local `dev:demo` script added; tests are now hermetic (`VITE_ACADEMIC_DEMO=false` in Vitest).
+- Validation: lint clean, type-check clean, 484/484 tests, client+SSR builds (demo and non-demo; non-demo omits third-party photos). Browser sweep of 26 routes × desktop/mobile: no crashes, broken images, overflow or page errors; only the auth routes fail (503/429) because `BETTER_AUTH_SECRET` is not provisioned. Screenshots: `qa/screenshots/directive-046/` (1920×1080, 1440×900, 390×844).
+
+### Remaining deficiencies (not inflated)
+
+- The founder's reference design was not attached/readable in this session (Directive 047 was also truncated at item 8); the homepage follows PR #25's written description of it. Needs side-by-side review by the founder.
+- The renderings are AI-generated concepts: distinct and premium, but not dimensionally exact for each model. They are labelled on every surface.
+- Auth-gated flows (login, My Altivelor/Altivelor One) cannot be browser-accepted without `BETTER_AUTH_SECRET`. Altivelor One remains a specification; the homepage tile links to the member area.
+- Showroom cabin lengths for some models (e.g. Global 8000: 792 in) disagree with the homepage content and published figures; audit pending (backlog item 8).
+- Renderings exist for 3 of 25 models; the rest use licensed photos (demo mode) or labelled cabin illustrations.
+
 ## Resume point
 
 - Branch: `integration/directive-029`
@@ -76,42 +95,6 @@
 
 ## Exact next assignment
 
-Issues #19/#20: build the reviewer dashboard and applicant status UI on top of the new reviewer/status endpoints, then broker credentials and the embeddable badge/QR page. Keep `funds_verified` issuable by nobody until a qualified provider is contracted. Authenticated browser acceptance for member and reviewer flows remains blocked until a founder supplies `BETTER_AUTH_SECRET` through the local secret manager; do not request or commit the secret. Also still pending from #19: duplicate-serial race handling, extracted-field confirmation, autosave, expired-authority tests at the listing level, and a measured step/time funnel.
-
-## Directive 037/038 — listing submission and verification slice
-
-- Seller attestation and `POST /api/exchange/listings/submit`: seller ID plus token must match the listing; a ready draft moves to `pending_review` only, never to verified or public. Readiness lists missing items. Nothing reads `exchange_listings` publicly.
-- Opaque public verification IDs (`lst_`, `slr_`, `byr_` + 24 hex) on listings, sellers and buyers; no serial, email or name is derivable. Unique indexes; additive migrations 0004 and 0005.
-- Reviewer issuance and revocation (`/api/verification/reviewer/grants[/revoke]`) require a signed-in user with the server-only `isAdmin` flag. Enforced: no self-approval (reviewer vs applicant email), evidence required, payment link never accepted from clients, one-year maximum validity, per-subject dimensions (buyers: identity only; sellers: identity/authority; listings: authority/aircraft identity/records). `funds_verified` cannot be issued. Grant plus audit row are written in one transaction; evidence references are never copied into audit text.
-- Altivelor Approved eligibility (`evaluateListingApproval`): requires active authority and aircraft identity under the same criteria version; expiry or revocation removes it immediately. It is eligibility only; it does not publish a listing and is not title, inspection or airworthiness assurance.
-- `POST /api/exchange/listings/status` gives the owning seller their status and outstanding items without reviewer or evidence fields. Seller and buyer registration no longer echo raw database error text.
-- Validation: 434 tests across 31 files, lint, type-check, client and SSR builds, local migrations and the disposable-MySQL regression all pass. No browser capture was taken for the API-only changes; the seller form attestation checkbox was captured at desktop, tablet and mobile with no overflow or broken images (screenshots kept local, not committed).
-- Not implemented: reviewer UI, broker credentials, badge/QR page, applicant correction workflow, appeals, fraud reporting, periodic recheck jobs. Criteria text is unpublished and needs counsel review before any public use of the "Altivelor Approved" name.
-
-## Directive 034 — member preferences and consent slice
-
-- Integrated the two lifecycle specification commits from PR #12 into `integration/directive-029`; PR #12 CI was green. The documents remain specifications, not feature completion.
-- Removed deprecated TypeScript `baseUrl` and its `ignoreDeprecations` suppression. `npm run type-check` passes with the installed TypeScript 5.9.3 compiler; editor diagnostics for the touched configuration are clear.
-- Added `member_preferences` and `member_consent_events`, both keyed to the existing Better Auth user. Communication preferences default off; consent changes are append-only under normal settings operations.
-- Added session-derived GET/PUT/DELETE `/api/member/preferences`. The API ignores no identity field: unknown body keys including `userId` are rejected. Export includes current settings and consent history; deletion removes only that user's preferences/history, not the login account.
-- Added member dashboard settings, explicit consent toggles, JSON export, confirmed preference deletion, and accurate empty aircraft/saved-mission states. Home airport remains a private preference and does not change mission calculations because the city database contains metropolitan centers, not airport IATA coordinates.
-- Validation: 15 focused member domain/API tests pass; full suite passes 369 tests across 22 files; type-check and lint pass; local Drizzle migration applies; both member tables are present; disposable-MySQL importer regression passes; guest portal screenshots pass at desktop/tablet/mobile; client and SSR builds pass.
-- Authenticated local browser/API validation is blocked by `BETTER_AUTH_SECRET` being absent (`better_auth_secret_present=false`). The live endpoint returned 503, while route-level mocked tests cover two-account isolation, default opt-out, consent revocation, export scope, and deletion scope. Founder/ops owner: provide the secret only through the local secret manager, then rerun authenticated browser checks.
-- Existing uncommitted screenshots and unrelated showroom page edits were not staged or reverted.
-
-## Test and validation record
-
-- 2026-12-04: lint passed.
-- 2026-12-04: 343/343 tests passed across 20 files.
-- 2026-12-04: TypeScript passed.
-- 2026-12-04: browser and SSR builds passed.
-- 2026-12-04: disposable-MySQL importer integration passed.
-- 2026-12-04: Final `npm run lint`, `npm run type-check`, `npm test -- --run` (351 tests), and `npm run build` passed.
-- 2026-12-04: Directive 032 resolver suite passed 10 tests. Browser captured 27 showroom route/viewport views with zero failures.
-- 2026-12-05: Directive 034 member preference suites passed 15 tests; full repository suite passed 369 tests across 22 files. Lint, type-check, client/SSR builds, local migration, and disposable-MySQL importer regression passed. Guest portal captures passed at desktop/tablet/mobile.
-- 2026-12-05: Build remains successful with actionable Vite warnings: aircraft detail/compare modules are both statically and dynamically imported, and the largest client chunk is 539.33 kB. Zod Rollup annotation warnings remain dependency-originated.
-- 2026-12-05: Removed duplicate static/dynamic imports from aircraft detail and comparison route loaders, then deferred below-fold homepage map/chart modules with reserved SSR space. The duplicate-route warnings are gone; entry chunk fell to 498.47 kB, below the 500 kB threshold. Zod annotation notices remain upstream-only.
-- 2026-12-05: Full tests (369/369), lint, type-check, client/SSR builds, and desktop/tablet/mobile homepage captures passed after the split.
-- 2026-12-05: Listing creation now requires the seller's registration token (issue #19); buyer mandates are fail-closed and default to `pending_review` until consented, qualified access exists.
-- 2026-12-05: Added the reusable verification slice for issues #19/#20: separate dimensions (identity, authority, aircraft identity, records reviewed, funds), scoped and dated grants with live expiry/revocation, issuance controls (authorised reviewer, no self-approval, evidence required, no pay-to-pass), HMAC-signed tamper-evident credentials, and a public `GET /api/verification/status/:subjectId` that returns a whitelisted projection (never funds, reviewer, evidence or serials). Additive migration `0003` applied locally. Full suite 392/392, lint, type-check and build pass.
-- Not implemented yet: grant issuance/revocation endpoints and reviewer dashboard, credential/QR delivery, badge/report, spec-document upload with human-confirmed extraction, autosave drafts, co-broker conflict resolution, listing funnel metrics. Verified status is not yet shown on any listing; no listing is marked verified.
+1. Founder review of the homepage against the reference; apply corrections.
+2. Generate distinct concept renderings for the remaining 22 models (Mission Studio/Exchange cards), then audit showroom cabin dimensions against public catalogs.
+3. Resume Issues #19/#20: reviewer dashboard, applicant status UI, broker credentials and the embeddable badge/QR page. `funds_verified` stays unissuable until a qualified provider is contracted. Authenticated acceptance remains blocked until a founder provisions `BETTER_AUTH_SECRET` locally; do not request or commit it.

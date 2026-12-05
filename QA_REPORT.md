@@ -261,3 +261,10 @@ visually similar images require registry review.
 - Fixed two mobile overflows found by capture (escrow watermark, exchange listing tab bar).
 - Not done: regenerated or redrawn human figures (existing generated passenger renders retained), 3D or walkthrough assets,
   and any change to verified-media or listing-approval rules.
+
+## Directives 045–047 validation (2026-12-05)
+
+- Lint clean; `tsc --noEmit` clean; 484/484 Vitest tests; `npm run build` passes with and without `VITE_ACADEMIC_DEMO`.
+- Real-browser sweep (Chromium, 26 routes × desktop 1440 and mobile 390): no crash screens, broken images, horizontal overflow or page errors. Auth routes return 503/429 because the auth service secret is not provisioned (expected).
+- Homepage click-through: 17 internal links, 3 hero CTAs and a featured-card link verified; seller form filled and submitted with confirmation (demonstration mode, local API).
+- Screenshots viewed and inspected: `qa/screenshots/directive-046/`.
