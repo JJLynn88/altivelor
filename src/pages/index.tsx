@@ -223,12 +223,6 @@ export default function HomePage() {
                           Model showcase
                         </p>
                       </div>
-                      <p
-                        className="text-lg font-medium text-[hsl(var(--navy))] tabular-nums"
-                        style={{ fontFamily: 'var(--font-sans)' }}
-                      >
-                        
-                      </p>
                     </div>
                     <div className="pt-4 border-t border-[hsl(var(--gold)/0.3)] flex items-center justify-between">
                       <div>
