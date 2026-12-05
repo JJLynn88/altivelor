@@ -1,8 +1,6 @@
 import { lazy } from 'react';
 import { RouteObject, Navigate } from 'react-router';
 import HomePage from './pages/index';
-import { loader as aircraftDetailLoader } from './pages/aircraft-exchange/[id]';
-import { loader as aircraftCompareLoader } from './pages/aircraft-exchange/compare';
 
 const AircraftExchangePage = lazy(() => import('./pages/aircraft-exchange'));
 const AircraftDetailPage = lazy(() => import('./pages/aircraft-exchange/[id]'));
@@ -45,12 +43,12 @@ export const routes: RouteObject[] = [
   {
     path: '/aircraft-exchange/compare',
     element: <AircraftComparePage />,
-    loader: aircraftCompareLoader,
+    loader: async (args) => (await import('./pages/aircraft-exchange/compare')).loader(args),
   },
   {
     path: '/aircraft-exchange/:id',
     element: <AircraftDetailPage />,
-    loader: aircraftDetailLoader,
+    loader: async (args) => (await import('./pages/aircraft-exchange/[id]')).loader(args),
   },
   {
     path: '/ownership-intelligence',

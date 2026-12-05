@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import AircraftPhoto from '@/components/AircraftPhoto';
 import { resolveAircraftMediaUrl } from '@/lib/aircraft-media-resolver';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
@@ -5,8 +6,9 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { home } from 'virtual:content';
-import GlobalMap from '@/components/GlobalMap';
-import OwnershipChart from '@/components/OwnershipChart';
+
+const GlobalMap = lazy(() => import('@/components/GlobalMap'));
+const OwnershipChart = lazy(() => import('@/components/OwnershipChart'));
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -302,7 +304,9 @@ export default function HomePage() {
               viewport={{ once: true }}
               variants={fadeUp}
             >
-              <GlobalMap />
+              <Suspense fallback={<div aria-hidden="true" style={{ aspectRatio: '16/7', minHeight: '280px' }} />}>
+                <GlobalMap />
+              </Suspense>
               <p
                 className="mt-4 text-[10px] italic text-[hsl(var(--ivory)/0.3)]"
                 style={{ fontFamily: 'var(--font-sans)' }}
@@ -408,7 +412,9 @@ export default function HomePage() {
                   ))}
                 </div>
 
-                <OwnershipChart />
+                <Suspense fallback={<div aria-hidden="true" className="h-28" />}>
+                  <OwnershipChart />
+                </Suspense>
 
                 <p
                   className="mt-4 text-[9px] italic text-[hsl(var(--ivory)/0.3)]"

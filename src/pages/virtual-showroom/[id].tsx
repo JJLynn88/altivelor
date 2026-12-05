@@ -20,7 +20,7 @@ import {
 import AltivelorCabinExperience from '@/components/AltivelorCabinExperience';
 import AircraftGallery from '@/components/AircraftGallery';
 import FloorPlanViewer from '@/components/FloorPlanViewer';
-import { resolveAircraftMediaUrl, resolveFloorPlanUrl } from '@/lib/aircraft-media-resolver';
+import { resolveAircraftMediaUrl, resolveFloorPlanUrl, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
 import AircraftRangeMap from '@/components/AircraftRangeMap';
 import RangeIntelligencePanel from '@/components/RangeIntelligencePanel';
 import { showroom_detail } from 'virtual:content';
@@ -384,6 +384,8 @@ export default function ShowroomDetailPage() {
           <div className="relative w-full" style={{ aspectRatio: '16/7' }}>
             {(() => {
               const heroSrc = resolveAircraftMediaUrl(aircraft, 'Exterior');
+              const cabinIllustration = resolveIllustrativeCabinMedia(aircraft);
+              const heroImageSrc = heroSrc ?? cabinIllustration?.url ?? null;
               return heroSrc ? (
                 <AircraftPhoto
                   src={heroSrc}
@@ -394,14 +396,30 @@ export default function ShowroomDetailPage() {
                   width={1440}
                   height={630}
                 />
+              ) : heroImageSrc ? (
+                <AircraftPhoto
+                  src={heroImageSrc}
+                  alt={`${aircraft.fullName} illustrative cabin concept; not verified aircraft photography`}
+                  data-showroom-illustration="true"
+                  className="w-full h-full object-cover"
+                  loading="eager"
+                  fetchPriority="high"
+                  width={1440}
+                  height={630}
+                />
               ) : (
                 <div className="w-full h-full bg-[hsl(var(--navy))] flex items-center justify-center">
                   <p className="text-[9px] tracking-[0.2em] uppercase text-[hsl(var(--ivory)/0.3)]" style={{ fontFamily: 'var(--font-sans)' }}>
-                    Exterior photography pending
+                    Exterior imagery unavailable
                   </p>
                 </div>
               );
             })()}
+            {!resolveAircraftMediaUrl(aircraft, 'Exterior') && resolveIllustrativeCabinMedia(aircraft) && (
+              <div className="absolute bottom-5 left-5 border border-[hsl(var(--gold)/0.55)] bg-[hsl(var(--navy-deep)/0.9)] px-3 py-2 text-[9px] tracking-[0.12em] uppercase text-[hsl(var(--ivory))]" style={{ borderRadius: '1px' }}>
+                Illustrative cabin concept · not aircraft photography
+              </div>
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--navy-deep))] via-black/20 to-transparent pointer-events-none" />
             {/* Branding overlay */}
             <div className="absolute top-6 left-0 right-0 flex items-center justify-between px-8 lg:px-12 pointer-events-none">
