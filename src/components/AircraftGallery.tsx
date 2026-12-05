@@ -12,7 +12,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Maximize2, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, X, Info } from 'lucide-react';
-import { resolveAircraftMediaZone, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+import { resolveAircraftMediaZone, resolveIllustrativeCabinMedia } from '@/lib/aircraft-assets';
 import type { MediaZone, ShowroomAircraft } from '@/lib/showroom-data';
 import AircraftPhoto from '@/components/AircraftPhoto';
 import CabinLayoutSchematic from '@/components/CabinLayoutSchematic';

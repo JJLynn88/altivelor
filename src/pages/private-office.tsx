@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { private_office } from 'virtual:content';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
-import { resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+import { resolveIllustrativeCabinMedia } from '@/lib/aircraft-assets';
 
 const HERO_CABIN_AIRCRAFT = SHOWROOM_AIRCRAFT.find((aircraft) => aircraft.id === 'g600');
 const HERO_CABIN = HERO_CABIN_AIRCRAFT ? resolveIllustrativeCabinMedia(HERO_CABIN_AIRCRAFT) : null;

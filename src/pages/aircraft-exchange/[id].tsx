@@ -7,7 +7,7 @@ import { motion } from 'motion/react';
 import { type Aircraft, formatPrice, formatInches } from '@/lib/aircraft-types';
 import { getDemoListing } from '@/lib/demo-listings';
 import { isAcademicDemo } from '@/lib/demo-mode';
-import { resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+import { aircraftPath, resolveIllustrativeCabinMedia } from '@/lib/aircraft-assets';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import InquiryModal from '@/components/InquiryModal';
 import { aircraft_detail } from 'virtual:content';
@@ -239,7 +239,7 @@ export default function AircraftDetailPage() {
                 {/* Showroom link */}
                 {(aircraft.showroomId ?? getShowroomId(aircraft.manufacturer, aircraft.model)) && (
                   <Link
-                    to={`/virtual-showroom/${(aircraft.showroomId ?? getShowroomId(aircraft.manufacturer, aircraft.model))!}`}
+                    to={aircraftPath((aircraft.showroomId ?? getShowroomId(aircraft.manufacturer, aircraft.model))!)}
                     className="mt-2 flex items-center justify-center gap-2 py-2.5 text-[10px] tracking-[0.15em] uppercase border border-[hsl(var(--gold)/0.3)] text-[hsl(var(--gold)/0.7)] hover:border-[hsl(var(--gold))] hover:text-[hsl(var(--gold))] transition-all duration-200 w-full"
                     style={{ fontFamily: 'var(--font-sans)' }}
                   >

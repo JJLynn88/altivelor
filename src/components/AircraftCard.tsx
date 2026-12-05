@@ -1,4 +1,5 @@
 import ListingMedia from '@/components/ListingMedia';
+import { aircraftPath } from '@/lib/aircraft-assets';
 import { Link } from 'react-router';
 import { CheckCircle, MapPin, Clock } from 'lucide-react';
 import { type Aircraft, formatPrice } from '@/lib/aircraft-types';
@@ -118,7 +119,7 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
           </Link>
           {showroomId && (
             <Link
-              to={`/virtual-showroom/${showroomId}`}
+              to={aircraftPath(showroomId)}
               className="px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase border border-[hsl(var(--gold)/0.5)] text-[hsl(var(--gold))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
               style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
               title="View in Virtual Showroom"

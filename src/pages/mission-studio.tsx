@@ -18,6 +18,7 @@
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { aircraftPath, charterPath } from '@/lib/aircraft-assets';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useSearchParams } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
@@ -1016,7 +1017,7 @@ export default function MissionStudioPage() {
                         <div className="flex flex-wrap gap-2">
                           {rec.showroomId && (
                             <>
-                              <Link to={`/virtual-showroom/${rec.showroomId}`}
+                              <Link to={aircraftPath(rec.showroomId)}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-[hsl(var(--navy))] text-[hsl(var(--navy))] hover:bg-[hsl(var(--navy))] hover:text-white transition-colors">
                                 <Star className="w-3 h-3" />Explore Aircraft
                               </Link>
@@ -1024,7 +1025,7 @@ export default function MissionStudioPage() {
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--navy))] transition-colors">
                                 <BarChart2 className="w-3 h-3" />Ownership Costs
                               </Link>
-                              <Link to={`/charter-network?aircraft=${encodeURIComponent(rec.showroomId)}`}
+                              <Link to={charterPath(rec.showroomId)}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--navy))] transition-colors">
                                 <CheckCircle className="w-3 h-3" />Charter Economics
                               </Link>

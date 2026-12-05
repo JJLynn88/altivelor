@@ -1,4 +1,5 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
+import { aircraftPath } from '@/lib/aircraft-assets';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowLeft, Check, Minus, X } from 'lucide-react';
 import {
@@ -191,7 +192,7 @@ export default function ShowroomComparePage() {
                           instanceId={`cmp-${a.id}`}
                         />
                         <Link
-                          to={`/virtual-showroom/${a.id}`}
+                          to={aircraftPath(a.id)}
                           className="text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--gold))] border-b border-[hsl(var(--gold)/0.4)] pb-0.5 hover:border-[hsl(var(--gold))] transition-colors"
                           style={{ fontFamily: 'var(--font-sans)' }}
                         >

@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { aircraftPath } from '@/lib/aircraft-assets';
 import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import { ArrowRight, ShieldCheck, Layers, ChartNoAxesColumnIncreasing, Globe2, LockKeyhole, BriefcaseBusiness, Compass, Armchair, Crown, Tag } from 'lucide-react';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
@@ -52,7 +53,7 @@ function EditorialAircraft({ make, model }: { make: string; model: string }) {
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-[#081520] via-[#081520]/10 to-black/25 pointer-events-none" />
       <span className="absolute top-4 left-4 text-[11px] uppercase tracking-[0.15em] text-[#f0d7a3]">{aircraft?.cabinClass ?? 'Aircraft model'}</span>
-      <Link to={aircraft ? `/virtual-showroom/${aircraft.id}` : '/virtual-showroom'} className="absolute inset-0 z-20 flex items-end p-5 pb-9 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#f0d7a3]" aria-label={`Explore ${make} ${model}`}>
+      <Link to={aircraft ? aircraftPath(aircraft.id) : '/virtual-showroom'} className="absolute inset-0 z-20 flex items-end p-5 pb-9 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#f0d7a3]" aria-label={`Explore ${make} ${model}`}>
         <div className="flex items-end justify-between gap-4 w-full">
           <div>
             <h3 className="text-2xl lg:text-3xl leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>{make} {model}</h3>

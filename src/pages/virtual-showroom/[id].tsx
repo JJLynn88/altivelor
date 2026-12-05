@@ -3,6 +3,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useParams, useNavigate } from 'react-router';
 import CabinTour from '@/components/CabinTour';
+import { getShortlist, toggleShortlist } from '@/lib/shortlist';
+import { aircraftPath, charterPath, comparePath, ownershipPath } from '@/lib/aircraft-assets';
 import {
   ArrowLeft, Check, Minus, X, BarChart2,
   Bookmark, BookmarkCheck, Maximize2, Minimize2, ExternalLink,
@@ -24,7 +26,7 @@ import AircraftExteriorIllustration from '@/components/AircraftExteriorIllustrat
 import DemoPhotoCredit from '@/components/DemoPhotoCredit';
 import AircraftDecisionSections from '@/components/AircraftDecisionSections';
 import FloorPlanViewer from '@/components/FloorPlanViewer';
-import { isConceptRenderUrl, resolveAircraftMediaUrl, resolveConceptRender, resolveFloorPlanUrl, resolveIllustrativeCabinMedia, resolveLicensedPhoto } from '@/lib/aircraft-media-resolver';
+import { isConceptRenderUrl, resolveAircraftMediaUrl, resolveConceptRender, resolveFloorPlanUrl, resolveIllustrativeCabinMedia, resolveLicensedPhoto } from '@/lib/aircraft-assets';
 import AircraftRangeMap from '@/components/AircraftRangeMap';
 import RangeIntelligencePanel from '@/components/RangeIntelligencePanel';
 import { showroom_detail } from 'virtual:content';
@@ -69,28 +71,6 @@ const FEATURE_LEVEL_LABEL = (level: string): string => {
   if (level === 'available') return showroom_detail.featureLevelAvailable;
   return showroom_detail.featureLevelNotAvailable;
 };
-
-const SHORTLIST_KEY = 'altivelor_showroom_shortlist';
-
-function getShortlist(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(SHORTLIST_KEY) ?? '[]') as string[];
-  } catch {
-    return [];
-  }
-}
-
-function toggleShortlist(id: string): boolean {
-  const list = getShortlist();
-  const idx = list.indexOf(id);
-  if (idx >= 0) {
-    list.splice(idx, 1);
-  } else {
-    list.push(id);
-  }
-  localStorage.setItem(SHORTLIST_KEY, JSON.stringify(list));
-  return idx < 0; // true = now saved
-}
 
 function ManufacturerResourceBlock({ aircraft }: { aircraft: { fullName: string; manufacturerDocs: { label: string; url: string; type: string }[] } }) {
   const rangeDocs = aircraft.manufacturerDocs.filter((d) => d.type === 'range-map');
@@ -168,10 +148,10 @@ export default function ShowroomDetailPage() {
     if (presentationMode) {
       const idx2 = SHOWROOM_AIRCRAFT.findIndex((a) => a.id === id);
       if (e.key === 'ArrowRight' && idx2 < SHOWROOM_AIRCRAFT.length - 1) {
-        navigate(`/virtual-showroom/${SHOWROOM_AIRCRAFT[idx2 + 1].id}`);
+        navigate(aircraftPath(SHOWROOM_AIRCRAFT[idx2 + 1].id));
       }
       if (e.key === 'ArrowLeft' && idx2 > 0) {
-        navigate(`/virtual-showroom/${SHOWROOM_AIRCRAFT[idx2 - 1].id}`);
+        navigate(aircraftPath(SHOWROOM_AIRCRAFT[idx2 - 1].id));
       }
     }
   }, [presentationMode, id, navigate]);
@@ -215,7 +195,7 @@ export default function ShowroomDetailPage() {
         <div className="flex items-center justify-between px-8 py-4 border-b border-[hsl(var(--gold)/0.15)]">
           <div className="flex items-center gap-6">
             {prev && (
-              <button onClick={() => navigate(`/virtual-showroom/${prev.id}`)} className="flex items-center gap-2 text-[10px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--gold))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
+              <button onClick={() => navigate(aircraftPath(prev.id))} className="flex items-center gap-2 text-[10px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--gold))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
                 <ChevronLeft className="w-4 h-4" /> {prev.model}
               </button>
             )}
@@ -225,7 +205,7 @@ export default function ShowroomDetailPage() {
           </p>
           <div className="flex items-center gap-6">
             {next && (
-              <button onClick={() => navigate(`/virtual-showroom/${next.id}`)} className="flex items-center gap-2 text-[10px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--gold))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
+              <button onClick={() => navigate(aircraftPath(next.id))} className="flex items-center gap-2 text-[10px] tracking-[0.15em] uppercase text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--gold))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
                 {next.model} <ChevronRight className="w-4 h-4" />
               </button>
             )}
@@ -340,12 +320,12 @@ export default function ShowroomDetailPage() {
             </Link>
             <div className="flex items-center gap-4 flex-wrap">
               {prev && (
-                <Link to={`/virtual-showroom/${prev.id}`} className="text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--gold))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
+                <Link to={aircraftPath(prev.id)} className="text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--gold))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
                   ← {prev.model}
                 </Link>
               )}
               {next && (
-                <Link to={`/virtual-showroom/${next.id}`} className="text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--gold))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
+                <Link to={aircraftPath(next.id)} className="text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--gold))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
                   {next.model} →
                 </Link>
               )}
@@ -464,7 +444,7 @@ export default function ShowroomDetailPage() {
               </div>
               <div className="flex items-center gap-3 flex-wrap">
                 <Link
-                  to={`/ownership-intelligence?aircraft=${aircraft.id}`}
+                  to={ownershipPath(aircraft.id)}
                   className="flex items-center gap-2 px-5 py-3 text-[10px] tracking-[0.15em] uppercase border border-[hsl(var(--ivory)/0.25)] text-[hsl(var(--ivory)/0.7)] hover:border-[hsl(var(--gold))] hover:text-[hsl(var(--gold))] transition-all duration-200"
                   style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                 >
@@ -854,7 +834,7 @@ export default function ShowroomDetailPage() {
                       <h2 className="text-xl font-normal text-[hsl(var(--navy))]" style={{ fontFamily: 'var(--font-heading)' }}>Ownership Economics</h2>
                       <div className="flex gap-2 flex-wrap">
                         <Link
-                          to={`/ownership-intelligence?aircraft=${aircraft.id}`}
+                          to={ownershipPath(aircraft.id)}
                           className="flex items-center gap-2 px-4 py-2 text-[9px] tracking-[0.15em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--ivory))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
                           style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                         >
@@ -862,7 +842,7 @@ export default function ShowroomDetailPage() {
                           Full Ownership Calculator
                         </Link>
                         <Link
-                          to={`/charter-network?aircraft=${aircraft.id}`}
+                          to={charterPath(aircraft.id)}
                           className="flex items-center gap-2 px-4 py-2 text-[9px] tracking-[0.15em] uppercase border border-[hsl(var(--navy))] text-[hsl(var(--navy))] hover:bg-[hsl(var(--navy))] hover:text-[hsl(var(--ivory))] transition-all duration-200"
                           style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                         >
@@ -943,7 +923,7 @@ export default function ShowroomDetailPage() {
                     </p>
                     <div className="flex gap-3 flex-wrap mb-8">
                       <button
-                        onClick={() => navigate(`/virtual-showroom/compare?ids=${aircraft.id}`)}
+                        onClick={() => navigate(comparePath([aircraft.id]))}
                         className="flex items-center gap-2 px-5 py-3 text-[10px] tracking-[0.15em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--ivory))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
                         style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                       >

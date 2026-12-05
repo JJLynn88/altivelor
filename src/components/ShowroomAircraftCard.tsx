@@ -4,7 +4,7 @@ import {
   type ShowroomAircraft,
   inchesToFtIn,
 } from '@/lib/showroom-data';
-import { resolveAircraftMediaUrl, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+import { resolveAircraftMediaUrl, resolveIllustrativeCabinMedia } from '@/lib/aircraft-assets';
 import DemoPhotoCredit from '@/components/DemoPhotoCredit';
 
 interface Props {

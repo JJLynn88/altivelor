@@ -13,7 +13,7 @@
 
 import { useState } from 'react';
 import { ZoomIn, ZoomOut, Users, Moon, LayoutGrid, Columns2 } from 'lucide-react';
-import { resolveFloorPlanUrl } from '@/lib/aircraft-media-resolver';
+import { resolveFloorPlanUrl } from '@/lib/aircraft-assets';
 import CabinLayoutSchematic from '@/components/CabinLayoutSchematic';
 import type { FloorPlanConfig, ShowroomAircraft } from '@/lib/showroom-data';
 

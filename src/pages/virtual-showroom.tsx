@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
+import { aircraftPath, comparePath } from '@/lib/aircraft-assets';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
@@ -213,7 +214,7 @@ export default function VirtualShowroomPage() {
               {/* Compare CTA */}
               {compareIds.length > 0 && (
                 <button
-                  onClick={() => navigate(`/virtual-showroom/compare?ids=${compareIds.join(',')}`)}
+                  onClick={() => navigate(comparePath(compareIds))}
                   className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--navy))] text-[hsl(var(--ivory))] text-[10px] tracking-[0.15em] uppercase hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
                   style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                 >
@@ -406,7 +407,7 @@ export default function VirtualShowroomPage() {
                             personHeightIn={personHeightIn}
                             isSelected={compareIds.includes(a.id)}
                             onToggleSelect={toggleCompare}
-                            onViewDetail={(id) => navigate(`/virtual-showroom/${id}`)}
+                            onViewDetail={(id) => navigate(aircraftPath(id))}
                           />
                         </motion.div>
                       ))}
@@ -489,7 +490,7 @@ export default function VirtualShowroomPage() {
                   Clear
                 </button>
                 <button
-                  onClick={() => navigate(`/virtual-showroom/compare?ids=${compareIds.join(',')}`)}
+                  onClick={() => navigate(comparePath(compareIds))}
                   className="flex items-center gap-2 px-5 py-2.5 bg-[hsl(var(--gold))] text-[hsl(var(--navy))] text-[10px] tracking-[0.15em] uppercase hover:bg-[hsl(var(--ivory))] transition-all duration-200"
                   style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                 >

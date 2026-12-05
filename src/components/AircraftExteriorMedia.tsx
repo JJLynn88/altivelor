@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import AircraftExteriorIllustration from '@/components/AircraftExteriorIllustration';
 import DemoPhotoCredit from '@/components/DemoPhotoCredit';
-import { resolveAircraftMedia, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+import { resolveAircraftMedia, resolveIllustrativeCabinMedia } from '@/lib/aircraft-assets';
 import type { ShowroomAircraft } from '@/lib/showroom-data';
 
 interface Props {

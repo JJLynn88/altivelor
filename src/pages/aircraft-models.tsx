@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { aircraftPath } from '@/lib/aircraft-assets';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
 import { Search } from 'lucide-react';
@@ -64,7 +65,7 @@ export default function AircraftModelsPage() {
                   <p className="mt-2 text-xs text-[hsl(var(--navy)/0.6)]">{STATUS_LABEL[m.status]}</p>
                   {m.knownDeviations.length > 0 && <p className="mt-1 text-xs text-amber-800">Known rendering deviation: {m.knownDeviations[0]}</p>}
                   {m.showroomId ? (
-                    <Link to={`/virtual-showroom/${m.showroomId}`} className="mt-3 inline-block text-xs uppercase tracking-widest text-[hsl(var(--navy))] underline-offset-4 hover:underline">Explore cabin and specifications →</Link>
+                    <Link to={aircraftPath(m.showroomId)} className="mt-3 inline-block text-xs uppercase tracking-widest text-[hsl(var(--navy))] underline-offset-4 hover:underline">Explore cabin and specifications →</Link>
                   ) : (
                     <p className="mt-3 text-xs text-[hsl(var(--navy)/0.55)]">Specifications pending independent sourcing.</p>
                   )}

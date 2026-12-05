@@ -1,5 +1,6 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
+import { aircraftPath } from '@/lib/aircraft-assets';
 import { listDemoMedia } from '@/lib/demo-media';
 import { DEMO_DATA_NOTICE, isAcademicDemo } from '@/lib/demo-mode';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
@@ -40,7 +41,7 @@ export default function DemoCreditsPage() {
                 <tbody>
                   {media.map(({ aircraftId, entry }) => (
                     <tr key={aircraftId} className="border-b border-[hsl(var(--navy)/0.1)] align-top text-[hsl(var(--navy))]">
-                      <td className="py-2 pr-4"><Link to={`/virtual-showroom/${aircraftId}`} className="underline">{nameFor(aircraftId)}</Link></td>
+                      <td className="py-2 pr-4"><Link to={aircraftPath(aircraftId)} className="underline">{nameFor(aircraftId)}</Link></td>
                       <td className="py-2 pr-4">{entry.depicts}</td>
                       <td className="py-2 pr-4">{entry.creator}</td>
                       <td className="py-2 pr-4">{entry.licenseUrl ? <a href={entry.licenseUrl} className="underline" target="_blank" rel="noopener noreferrer">{entry.license}</a> : entry.license}</td>
