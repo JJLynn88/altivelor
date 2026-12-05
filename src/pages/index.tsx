@@ -1,5 +1,8 @@
-import { lazy, Suspense } from 'react';
-import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
+import { lazy, Suspense, useState } from 'react';
+import DemoPhotoCredit from '@/components/DemoPhotoCredit';
+import { resolveAircraftMedia, resolveIllustrativeCabinMedia } from '@/lib/aircraft-media-resolver';
+import { getDemoCreditByUrl } from '@/lib/demo-media';
+import { ArrowRight, ShieldCheck, Layers, ChartNoAxesColumnIncreasing, Globe2, LockKeyhole, BriefcaseBusiness } from 'lucide-react';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
@@ -31,6 +34,45 @@ function featuredModel(make: string, model: string) {
   return SHOWROOM_AIRCRAFT.find((entry) => entry.manufacturer === make && entry.model === model);
 }
 
+const services = [
+  { title: 'Altivelor Approved', detail: 'Aircraft verification framework', to: '/exchange', Icon: ShieldCheck },
+  { title: 'Mission Studio', detail: 'Plan, model and compare', to: '/mission-studio', Icon: Layers },
+  { title: 'Ownership Intelligence', detail: 'Model operating economics', to: '/ownership-intelligence', Icon: ChartNoAxesColumnIncreasing },
+  { title: 'Global Charter Network', detail: 'Explore charter options', to: '/charter-network', Icon: Globe2 },
+  { title: 'Escrow & Settlement', detail: 'Explore closing workflows', to: '/escrow-settlement', Icon: LockKeyhole },
+  { title: 'Private Office', detail: 'Aviation advisory services', to: '/private-office', Icon: BriefcaseBusiness },
+];
+
+function EditorialAircraft({ make, model }: { make: string; model: string }) {
+  const aircraft = featuredModel(make, model);
+  const exterior = aircraft ? resolveAircraftMedia(aircraft, 'Exterior') : null;
+  const credit = exterior ? getDemoCreditByUrl(exterior.url) : null;
+  const exactExterior = exterior && (!credit || credit.matchLevel === 'exact') ? exterior.url : null;
+  const cabin = aircraft ? resolveIllustrativeCabinMedia(aircraft)?.url : null;
+  const [failed, setFailed] = useState<string[]>([]);
+  const src = [exactExterior, cabin].find((url): url is string => Boolean(url && !failed.includes(url)));
+  const illustrative = src === cabin;
+  return (
+    <article className="relative isolate overflow-hidden rounded-md bg-[hsl(var(--navy))] text-white min-h-[280px] aspect-[16/10] group">
+      {src && <img src={src} alt={`${make} ${model} ${illustrative ? 'illustrative cabin concept' : 'exterior reference photograph'}`} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 motion-reduce:transition-none group-hover:scale-[1.03]" width={800} height={500} loading="lazy" onError={() => setFailed(previous => [...previous, src])} />}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#081520] via-[#081520]/10 to-black/25 pointer-events-none" />
+      <span className="absolute top-4 left-4 text-[11px] uppercase tracking-[0.15em] text-[#f0d7a3]">{aircraft?.cabinClass ?? 'Aircraft model'}</span>
+      <Link to={aircraft ? `/virtual-showroom/${aircraft.id}` : '/virtual-showroom'} className="absolute inset-0 flex items-end p-5 pb-9 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#f0d7a3]" aria-label={`Explore ${make} ${model}`}>
+        <div className="flex items-end justify-between gap-4 w-full">
+          <div>
+            <h3 className="text-2xl lg:text-3xl leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>{make} {model}</h3>
+            <p className="text-sm text-white/90 mt-1">{aircraft?.tagline ?? 'Explore the aircraft and its mission capabilities.'}</p>
+          </div>
+          <span className="shrink-0 border border-[#d7ba85] p-2.5 text-[#f0d7a3]"><ArrowRight aria-hidden="true" size={20} /></span>
+        </div>
+      </Link>
+      {illustrative && src && <span className="absolute bottom-2 left-5 text-[10px] text-white/80">Illustrative cabin · Not aircraft photography</span>}
+      {!src && <span className="absolute bottom-2 left-5 text-[10px] text-white/80">Model profile · Imagery unavailable</span>}
+      {!illustrative && src && <DemoPhotoCredit src={src} />}
+    </article>
+  );
+}
+
 export default function HomePage() {
   return (
     <>
@@ -38,7 +80,7 @@ export default function HomePage() {
         <title>Altivelor — The World of Private Aviation, Connected</title>
         <meta
           name="description"
-          content="Altivelor is the world's most comprehensive private aviation marketplace. Buy, sell, charter, and manage aircraft with complete ownership intelligence."
+          content="Explore aircraft, compare missions and model ownership economics with Altivelor."
         />
         <meta property="og:title" content="Altivelor — The World of Private Aviation, Connected" />
         <meta property="og:description" content="Buy the aircraft you need, not the aircraft someone wants to sell you." />
@@ -48,215 +90,42 @@ export default function HomePage() {
       </Helmet>
 
       <main>
-        {/* HERO */}
-        <section className="relative h-screen min-h-[600px] flex flex-col justify-end overflow-hidden">
-          <motion.div
-            className="absolute inset-0"
-            animate={{ scale: [1, 1.04, 1] }}
-            transition={{ duration: 12, repeat: Infinity, repeatType: 'reverse' as const, ease: 'easeInOut' as const }}
-          >
-            <img
-              src="/airo-assets/images/pages/home/hero"
-              alt="Private jet in flight"
-              className="w-full h-full object-cover"
-              loading="eager"
-              fetchPriority="high"
-              width={1920}
-              height={1080}
-            />
-          </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-[hsl(var(--navy))] pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-transparent pointer-events-none" />
-
-          <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-12 pb-20 lg:pb-28 w-full">
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={{ visible: { transition: { staggerChildren: 0.15 } } }}
-              className="max-w-3xl"
-            >
-              <motion.p
-                variants={fadeUp}
-                className="text-[10px] tracking-[0.3em] uppercase mb-6 text-[hsl(var(--gold))]"
-                style={{ fontFamily: 'var(--font-sans)' }}
-              >
-                Private Aviation Marketplace
-              </motion.p>
-              <motion.h1
-                variants={fadeUp}
-                className="text-5xl md:text-6xl lg:text-7xl font-normal leading-[1.1] mb-6 text-[hsl(var(--ivory))]"
-                style={{ fontFamily: 'var(--font-heading)' }}
-              >
-                {home.hero.headline}
-              </motion.h1>
-              <motion.p
-                variants={fadeUp}
-                className="text-base md:text-lg font-light leading-relaxed mb-10 text-[hsl(var(--ivory)/0.75)] max-w-xl"
-                style={{ fontFamily: 'var(--font-sans)' }}
-              >
-                {home.hero.subheadline}
-              </motion.p>
-              <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
-                <Link
-                  to="/aircraft-exchange"
-                  className="inline-block px-7 py-3.5 text-xs tracking-[0.2em] uppercase font-medium text-[hsl(var(--ivory))] border border-[hsl(var(--gold))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
-                  style={{ fontFamily: 'var(--font-sans)' }}
-                >
-                  {home.hero.cta1}
-                </Link>
-                <Link
-                  to="/mission-studio"
-                  className="inline-block px-7 py-3.5 text-xs tracking-[0.2em] uppercase font-medium bg-[hsl(var(--gold))] text-[hsl(var(--navy))] hover:bg-[hsl(var(--ivory))] transition-all duration-200"
-                  style={{ fontFamily: 'var(--font-sans)' }}
-                >
-                  {home.hero.cta2}
-                </Link>
-                <Link
-                  to="/exchange/seller"
-                  className="inline-block px-7 py-3.5 text-xs tracking-[0.2em] uppercase font-medium text-[hsl(var(--ivory))] border border-[hsl(var(--ivory)/0.4)] hover:border-[hsl(var(--ivory))] transition-all duration-200"
-                  style={{ fontFamily: 'var(--font-sans)' }}
-                >
-                  {home.hero.cta3}
-                </Link>
-              </motion.div>
-            </motion.div>
-
-            <div className="mt-16 pt-6 border-t border-[hsl(var(--gold)/0.4)]">
-              <p
-                className="text-[11px] tracking-[0.2em] text-[hsl(var(--gold))]"
-                style={{ fontFamily: 'var(--font-mono, monospace)' }}
-              >
-                {home.hero.statStrip}
-                <span className="text-[hsl(var(--ivory)/0.35)] ml-2">*</span>
-              </p>
-              <p
-                className="text-[9px] tracking-wide mt-1.5 text-[hsl(var(--ivory)/0.3)]"
-                style={{ fontFamily: 'var(--font-sans)' }}
-              >
-                * {home.hero.statDisclaimer}
-              </p>
+        {/* HERO — approved editorial layout, existing locally served hero asset */}
+        <section className="relative isolate overflow-hidden bg-[#0b1925] min-h-[540px] lg:min-h-[430px] pt-20 lg:pt-24 flex items-center">
+          <img src="/airo-assets/images/pages/home/hero" alt="Private aviation editorial scene" className="absolute inset-0 h-full w-full object-cover object-right" loading="eager" fetchPriority="high" width={1920} height={1080} />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#081520] via-[#081520]/85 to-[#081520]/10" />
+          <div className="relative w-full max-w-[1600px] mx-auto px-6 lg:px-12 xl:px-[4.5%] py-12 lg:py-14">
+            <p className="flex items-center gap-3 text-xs uppercase tracking-[0.15em] text-[#e5ca94] mb-5"><span className="w-12 h-px bg-[#d6b981]" />The trusted standard in private aviation</p>
+            <h1 className="text-4xl sm:text-5xl xl:text-6xl font-normal leading-[1.1] text-white max-w-3xl" style={{ fontFamily: 'var(--font-heading)' }}>Acquire. Operate. Exchange.</h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90">A private aviation platform for owners, buyers, sellers and operators. Explore aircraft, plan your missions and understand the economics of ownership.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to="/aircraft-exchange" className="inline-flex items-center gap-3 rounded-sm bg-[#d8ba83] px-6 py-3.5 text-xs uppercase tracking-widest font-semibold text-[#0b1925] hover:bg-[#f1d9ab]">Explore aircraft <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link to="/mission-studio" className="inline-flex items-center gap-3 rounded-sm border border-[#e4cda3] px-6 py-3.5 text-xs uppercase tracking-widest font-medium text-white hover:bg-white/10">Explore the platform</Link>
+              <Link to="/exchange/seller" className="inline-flex items-center px-4 py-3.5 text-xs uppercase tracking-widest text-white underline underline-offset-4">Sell your aircraft</Link>
             </div>
           </div>
         </section>
-
+        <nav aria-label="Explore Altivelor services" className="bg-[#0b1925] border-y border-[#d6b981]/30 text-white">
+          <div className="max-w-[1600px] mx-auto px-6 lg:px-12 xl:px-[4.5%] grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-x-5 gap-y-1 py-3">
+            {services.map(({ title, detail, to, Icon }) => (
+              <Link key={title} to={to} className="flex items-center gap-3 py-3 group hover:text-[#f0d7a3]">
+                <Icon size={27} strokeWidth={1.5} className="shrink-0 text-[#e5ca94]" aria-hidden="true" />
+                <div><div className="text-sm font-medium leading-tight">{title}</div><div className="text-xs leading-tight mt-1 text-white/75">{detail}</div></div>
+              </Link>
+            ))}
+          </div>
+        </nav>
         {/* FEATURED AIRCRAFT */}
-        <section className="bg-[hsl(var(--ivory))] py-24 lg:py-32">
-          <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeUp}
-              className="flex items-end justify-between mb-12"
-            >
-              <div>
-                <h2
-                  className="text-3xl md:text-4xl font-normal text-[hsl(var(--navy))] mb-3"
-                  style={{ fontFamily: 'var(--font-heading)' }}
-                >
-                  Featured aircraft models
-                </h2>
-                <div className="h-px w-24 bg-[hsl(var(--gold))]" />
-              </div>
-              <Link
-                to="/aircraft-exchange"
-                className="hidden md:inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase text-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-colors duration-200"
-                style={{ fontFamily: 'var(--font-sans)' }}
-              >
-                {home.featuredAircraft.viewAllLabel} →
-              </Link>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {home.featuredAircraft.aircraft.map((aircraft, i) => (
-                <motion.div
-                  key={aircraft.id}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={fadeUpDelayed(i * 0.1)}
-                  className="border border-[hsl(var(--gold)/0.5)] bg-white group"
-                  style={{ borderRadius: '2px' }}
-                >
-                  <div className="relative overflow-hidden aspect-video">
-                    {(() => { const showroom = featuredModel(aircraft.make, aircraft.model); return showroom ? <AircraftExteriorMedia aircraft={showroom} preferRender /> : null; })()}
-                    <div className="absolute top-3 right-3">
-                      <span
-                        className="px-2.5 py-1 text-[9px] tracking-[0.2em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--gold))]"
-                        style={{ fontFamily: 'var(--font-sans)' }}
-                      >
-                        {aircraft.cabinClass}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h3
-                          className="text-xl font-normal text-[hsl(var(--navy))] leading-tight"
-                          style={{ fontFamily: 'var(--font-heading)' }}
-                        >
-                          {aircraft.make} {aircraft.model}
-                        </h3>
-                        <p
-                          className="text-xs tracking-wide text-[hsl(var(--navy)/0.5)] mt-1"
-                          style={{ fontFamily: 'var(--font-sans)' }}
-                        >
-                          Model showcase
-                        </p>
-                      </div>
-                    </div>
-                    <div className="pt-4 border-t border-[hsl(var(--gold)/0.3)] flex items-center justify-between">
-                      <div>
-                        <p
-                          className="text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.4)] mb-0.5"
-                          style={{ fontFamily: 'var(--font-sans)' }}
-                        >
-                          Range
-                        </p>
-                        <p
-                          className="text-sm font-medium text-[hsl(var(--navy))] tabular-nums"
-                          style={{ fontFamily: 'var(--font-sans)' }}
-                        >
-                          {aircraft.range}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p
-                          className="text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.4)] mb-0.5"
-                          style={{ fontFamily: 'var(--font-sans)' }}
-                        >
-                          Cabin
-                        </p>
-                        <p
-                          className="text-xs text-[hsl(var(--navy)/0.6)]"
-                          style={{ fontFamily: 'var(--font-sans)' }}
-                        >
-                          {aircraft.cabinLength}
-                        </p>
-                      </div>
-                    </div>
-                    <Link to={featuredModel(aircraft.make, aircraft.model) ? `/virtual-showroom/${featuredModel(aircraft.make, aircraft.model)?.id}` : '/virtual-showroom'} className="mt-5 block border-t border-[hsl(var(--gold)/0.3)] pt-4 text-xs uppercase tracking-[0.12em] text-[hsl(var(--navy))] hover:underline">Explore {aircraft.model} →</Link>
-                  </div>
-                </motion.div>
-              ))}
+        <section className="bg-[hsl(var(--ivory))] py-8 lg:py-10">
+          <div className="max-w-[1600px] mx-auto px-6 lg:px-12 xl:px-[4.5%]">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
+              <div><h2 className="text-3xl md:text-4xl text-[hsl(var(--navy))]" style={{ fontFamily: 'var(--font-heading)' }}>Featured Aircraft</h2><div className="mt-3 h-px w-24 bg-[#b49a68]" /></div>
+              <Link to="/virtual-showroom" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-medium text-[hsl(var(--navy))] hover:underline">View all aircraft <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
-
-            <div className="mt-8 flex items-center justify-between">
-              <p
-                className="text-[10px] italic text-[hsl(var(--navy)/0.4)]"
-                style={{ fontFamily: 'var(--font-sans)' }}
-              >
-                Model reference only — not aircraft offered for sale. Specifications subject to confirmation.
-              </p>
-              <Link
-                to="/aircraft-exchange"
-                className="md:hidden text-xs tracking-[0.15em] uppercase text-[hsl(var(--gold))]"
-                style={{ fontFamily: 'var(--font-sans)' }}
-              >
-                {home.featuredAircraft.viewAllLabel} →
-              </Link>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {home.featuredAircraft.aircraft.map(aircraft => <EditorialAircraft key={aircraft.id} make={aircraft.make} model={aircraft.model} />)}
             </div>
+            <p className="mt-4 text-xs text-[hsl(var(--navy)/0.65)]">Model showcases — not aircraft offered for sale. Reference imagery and configurations may differ from individual aircraft.</p>
           </div>
         </section>
 
