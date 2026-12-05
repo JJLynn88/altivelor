@@ -40,6 +40,22 @@ const rootElement = (
 // window.onerror/unhandledrejection handlers. This inner boundary only catches
 // route render errors via componentDidCatch — installing window handlers here
 // too would double-forward async errors and stack a second overlay.
+function RouteRecovery() {
+  return (
+    <main role="alert" className="min-h-screen bg-[hsl(var(--ivory))] text-[hsl(var(--navy))] flex items-center justify-center px-6">
+      <section className="max-w-xl text-center">
+        <p className="mb-6 text-xs uppercase tracking-[0.3em]">Altivelor</p>
+        <h1 className="mb-5 text-4xl" style={{ fontFamily: 'var(--font-heading)' }}>This page is temporarily unavailable.</h1>
+        <p className="mb-8">Please reload the page or return to the homepage to continue exploring.</p>
+        <div className="flex flex-wrap justify-center gap-4">
+          <button type="button" onClick={() => window.location.reload()} className="bg-[hsl(var(--navy))] px-6 py-3 text-white">Reload page</button>
+          <a href="/" className="border border-[hsl(var(--navy))] px-6 py-3">Return home</a>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 const routeTree: RouteObject[] = [
   {
     element:
@@ -48,6 +64,7 @@ const routeTree: RouteObject[] = [
       ) : (
         rootElement
       ),
+    errorElement: <RouteRecovery />,
     children: routes,
   },
 ];
