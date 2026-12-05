@@ -92,10 +92,11 @@ export default function HomePage() {
 
       <main>
         {/* HERO — approved editorial layout, existing locally served hero asset */}
-        <section className="relative isolate overflow-hidden bg-[#0b1925] min-h-[600px] lg:min-h-[640px] xl:min-h-[700px] pt-20 lg:pt-24 flex items-center">
-          <img src="/media/hero/runway-sunset.jpg" alt="A luxury private jet at sunset with illuminated boarding stairs. Original Altivelor concept rendering." className="absolute inset-0 h-full w-full object-cover object-[70%_center] lg:translate-x-[3%]" loading="eager" fetchPriority="high" width={1920} height={1080} />
+        <section className="relative isolate overflow-hidden bg-[#0b1925] min-h-[560px] lg:min-h-[460px] xl:min-h-[500px] pt-20 lg:pt-24 flex items-center">
+          <img src="/media/hero/runway-sunset.jpg" alt="A luxury private jet at sunset with illuminated boarding stairs. Original Altivelor concept rendering." className="absolute inset-0 h-full w-full object-cover object-[70%_58%] lg:translate-x-[3%]" loading="eager" fetchPriority="high" width={1920} height={1080} />
           <div className="absolute inset-0 bg-gradient-to-r from-[#081520]/90 via-[#081520]/45 to-transparent" />
-          <div className="relative w-full max-w-[1600px] mx-auto px-6 lg:px-12 xl:px-[4.5%] py-12 lg:py-14">
+          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#081520]/85 to-transparent" />
+          <div className="relative w-full max-w-[1600px] mx-auto px-6 lg:px-12 xl:px-[4.5%] py-10 lg:py-8">
             <p className="flex items-center gap-3 text-xs uppercase tracking-[0.15em] text-[#e5ca94] mb-5"><span className="w-12 h-px bg-[#d6b981]" />The trusted standard in private aviation</p>
             <h1 className="text-4xl sm:text-5xl 2xl:text-6xl font-normal leading-[1.1] text-white max-w-3xl" style={{ fontFamily: 'var(--font-heading)' }}>Acquire. Operate. Exchange.</h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90">A private aviation platform for owners, buyers, sellers and operators. Explore aircraft, plan your missions and understand the economics of ownership.</p>
@@ -117,9 +118,9 @@ export default function HomePage() {
           </div>
         </nav>
         {/* FEATURED AIRCRAFT */}
-        <section className="bg-[hsl(var(--ivory))] py-8 lg:py-10">
+        <section className="bg-[hsl(var(--ivory))] py-7 lg:py-8">
           <div className="max-w-[1600px] mx-auto px-6 lg:px-12 xl:px-[4.5%]">
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
               <div><h2 className="text-3xl md:text-4xl text-[hsl(var(--navy))]" style={{ fontFamily: 'var(--font-heading)' }}>Featured Aircraft</h2><div className="mt-3 h-px w-24 bg-[#b49a68]" /></div>
               <Link to="/virtual-showroom" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-medium text-[hsl(var(--navy))] hover:underline">View all aircraft <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>

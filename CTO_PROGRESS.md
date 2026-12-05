@@ -1,5 +1,10 @@
 # CTO Progress - Directives 031-034
 
+## Directive 048 — homepage refinement (partial; directive text truncated after item 1)
+
+- Hero height cut (about 700 to 500 px at desktop), nav scrim added for Client Login contrast, tighter featured spacing. At 1920×1080 all three featured cards are fully above the fold; at 1440×900 their titles sit at the fold edge. Validation: lint, type-check, 484 tests pass; 3 viewports captured in `qa/screenshots/directive-048/`. The approved reference image was still not available, so no side-by-side comparison has been done.
+- Item 2 ("COMPLETE THE AIRCRAFT…") was cut off; not started.
+
 ## Directives 045–047 — regression recovery and homepage
 
 - Reconciled the Codespace with `origin/integration/directive-029`. The preview differed from the remote because the demonstration-mode work was uncommitted/unpushed and the dev server pre-dated it; it is now committed and pushed (`a4c130e`, `bd9b171`).
