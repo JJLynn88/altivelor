@@ -40,9 +40,10 @@ interface Props {
   aircraft: ShowroomAircraft;
   initialHeightIn?: number;
   showGalleryLink?: boolean;
+  selectedPlan?: {label: string; href: string};
 }
 
-export default function AltivelorCabinExperience({ aircraft, initialHeightIn = DEFAULT_HEIGHT_IN, showGalleryLink = true }: Props) {
+export default function AltivelorCabinExperience({ aircraft, initialHeightIn = DEFAULT_HEIGHT_IN, showGalleryLink = true, selectedPlan }: Props) {
   const [heightIn, setHeightIn] = useState(initialHeightIn);
   const [gender, setGender] = useState<Gender>('male');
   const [unit, setUnit] = useState<UnitSystem>('imperial');
@@ -91,6 +92,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
         <div className="min-w-0 flex flex-col">
           <div className="cabin-view-switch">
             <span>Passenger scale</span>
+            {selectedPlan && <a href={selectedPlan.href} onClick={() => setFullscreen(false)}>{selectedPlan.label} floor plan ↓</a>}
             {showGalleryLink && <a href="#cabin-interior-gallery" onClick={() => setFullscreen(false)}>Interior view ↓</a>}
           </div>
         <div className="cabin-profile-stage relative flex min-h-[340px] items-center justify-center border-b border-[hsl(var(--gold)/0.12)] px-4 pb-8 pt-16 lg:border-b-0 lg:border-r">

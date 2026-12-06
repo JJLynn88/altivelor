@@ -17,3 +17,5 @@
 .cabin-profile-stage:has([data-cabin-plate]) {
   background: #10232d;
 }
+
+.cabin-view-switch { flex-wrap: wrap; }
