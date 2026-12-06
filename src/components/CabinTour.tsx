@@ -121,7 +121,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
   };
 
   return (
-    <section id="cabin-interior-gallery" aria-label="Virtual cabin tour" data-cabin-tour={aircraft.id} className="bg-[hsl(var(--navy-deep))] text-[hsl(var(--ivory))]" style={sans}>
+    <section id="cabin-interior-gallery" aria-label="Virtual cabin tour" data-cabin-tour={aircraft.id} className="scroll-mt-24 bg-[hsl(var(--navy-deep))] text-[hsl(var(--ivory))]" style={sans}>
       <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="min-w-0 border-b border-[hsl(var(--gold)/0.25)] p-5 lg:border-b-0 lg:border-r lg:p-8">
           <p className="text-[10px] uppercase tracking-[0.3em] text-[hsl(var(--gold))]">{aircraft.manufacturer}</p>
@@ -163,7 +163,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
               <button type="button" onClick={() => go(prevZone.id)} aria-label={`Back to ${prevZone.label}`} title={`Back to ${prevZone.label}`} style={{ left: '90%', top: '78%' }} data-hotspot={prevZone.id}
                 className="absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[hsl(var(--ivory)/0.7)] bg-black/45 text-[hsl(var(--ivory))] backdrop-blur-sm hover:bg-[hsl(var(--ivory))] hover:text-[hsl(var(--navy))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[hsl(var(--gold))]"><ChevronLeft size={16} aria-hidden="true" /></button>
             )}
-            <span className="absolute bottom-3 left-3 max-w-[70%] bg-black/65 px-2 py-1 text-[10px] leading-tight">{aircraft.fullName} · {single ? 'Cabin illustration' : 'Interior design concept'} · Exact interior unverified</span>
+            <span className="absolute bottom-3 left-3 max-w-[85%] bg-black/75 px-2 py-1 text-[11px] leading-tight">{aircraft.fullName} · {single ? 'Cabin illustration' : 'Interior design concept'} · Exact interior unverified</span>
             <div className="absolute right-3 top-3 flex gap-2">
               {zones.length > 1 && (<>
                 <button type="button" aria-label="Previous area" onClick={() => prevZone && go(prevZone.id)} className="grid h-11 w-11 place-items-center bg-black/55 hover:bg-black/80"><ChevronLeft size={20} aria-hidden="true" /></button>
@@ -171,18 +171,24 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
               </>)}
               <button type="button" aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} onClick={toggleFullscreen} className="grid h-11 w-11 place-items-center bg-black/55 hover:bg-black/80">{fullscreen ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}</button>
             </div>
-            <p className="absolute left-3 top-3 bg-black/55 px-2 py-1 text-xs uppercase tracking-[0.18em]" aria-live="polite" data-zone-label>{zone.label}</p>
+            <div className="absolute bottom-12 left-3 max-w-[85%] bg-black/75 px-3 py-2 sm:bottom-14 sm:left-5">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-[hsl(var(--gold))]">Area {index + 1} of {zones.length}</p>
+              <p className="mt-1 text-sm leading-tight sm:text-lg" style={{ fontFamily: 'var(--font-heading)' }} aria-live="polite" data-zone-label>{zone.label}</p>
+            </div>
           </div>
 
           )}
 
           {zones.length > 1 && (
-            <ul className="flex gap-2 overflow-x-auto p-3 lg:p-4" aria-label="Cabin areas" data-thumbs>
+            <ul className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] lg:gap-3 lg:p-4" aria-label="Cabin areas" data-thumbs>
               {zones.map((z) => (
-                <li key={z.id} className="shrink-0">
-                  <button type="button" onClick={() => go(z.id)} aria-current={z.id === zone.id} aria-label={z.label} className={`block w-28 border-2 text-left lg:w-36 ${z.id === zone.id ? 'border-[hsl(var(--gold))]' : 'border-transparent opacity-75 hover:opacity-100'}`}>
-                    <img src={z.image} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover" />
-                    <span className="block bg-black/60 px-1.5 py-1 text-[10px] uppercase tracking-wider">{z.label}</span>
+                <li key={z.id} className="min-w-0">
+                  <button type="button" onClick={() => go(z.id)} aria-current={z.id === zone.id} aria-label={z.label}
+                    className={`block h-full w-full overflow-hidden border bg-black/35 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--gold))] ${z.id === zone.id ? 'border-[hsl(var(--gold))] text-[hsl(var(--gold))]' : 'border-white/15 hover:border-white/45'}`}>
+                    <span className="block aspect-[2/1] bg-black/45">
+                      {!failed.includes(z.image) && <img src={z.image} alt="" decoding="async" className="h-full w-full object-cover" onError={() => setFailed((current) => current.includes(z.image) ? current : [...current, z.image])} />}
+                    </span>
+                    <span className="block px-2 py-2 text-[11px] leading-tight sm:px-3 sm:text-xs">{z.label}</span>
                   </button>
                 </li>
               ))}

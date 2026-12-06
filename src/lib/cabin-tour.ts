@@ -60,6 +60,29 @@ const TOURS: Record<string, TourDefinition> = {
       { id: 'master', label: 'Master suite', description: 'Replaces the aft lounge with a master suite and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.22, zone: 'forward-lounge', count: 2 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'suite', len: 0.28, zone: 'master-suite' }, { kind: 'shower', len: 0.2 }] },
     ],
   },
+  g800: {
+    aircraftId: 'g800',
+    caption: CONCEPT_NOTE,
+    zones: [
+      scene('g800', 'galley', 'Forward galley'),
+      scene('g800', 'club-lounge', 'Forward club lounge'),
+      scene('g800', 'dining', 'Dining & conference'),
+      scene('g800', 'aft-lounge', 'Aft divan lounge'),
+    ],
+    configs: [{
+      id: 'club-dining-divan',
+      label: 'Club, dining and divan',
+      description: 'A forward galley leads to four opposing club seats, a dining and conference area, and an aft lounge with a divan.',
+      sourced: false,
+      segments: [
+        { kind: 'galley', len: 0.14, zone: 'galley' },
+        { kind: 'club', len: 0.24, zone: 'club-lounge', count: 2 },
+        { kind: 'dining', len: 0.23, zone: 'dining', count: 4 },
+        { kind: 'divan', len: 0.27, zone: 'aft-lounge', count: 4, chairs: 2 },
+        { kind: 'lav', len: 0.12 },
+      ],
+    }],
+  },
   'global-7500': {
     aircraftId: 'global-7500', caption: CONCEPT_NOTE,
     zones: [scene('global-7500', 'club-lounge', 'Club lounge'), scene('global-7500', 'dining', 'Dining & conference'), scene('global-7500', 'master-suite', 'Master suite')],
