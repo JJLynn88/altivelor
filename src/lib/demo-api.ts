@@ -110,7 +110,10 @@ export function demoApiResponse(request: Request): Response | null {
   const url = new URL(request.url, 'http://localhost');
   if (!url.pathname.startsWith('/api/') || url.pathname.startsWith('/api/auth/')) return null;
   const path = url.pathname;
-  if (path === '/api/private-viewings' && import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true') return null;
+  if (import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true' && (
+    path === '/api/private-viewings' ||
+    (request.method === 'POST' && ['/api/exchange/sellers', '/api/exchange/listings', '/api/exchange/listings/submit', '/api/exchange/listings/photos'].includes(path))
+  )) return null;
 
   if (request.method === 'GET') {
     if (path === '/api/aircraft') return json(queryDemoListings(Object.fromEntries(url.searchParams)));

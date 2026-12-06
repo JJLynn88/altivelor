@@ -75,7 +75,7 @@ import {
 import { loadIndexNowKey } from "./indexnow-key";
 import { isSystemHost } from "./seo-host";
 import { llmsTxtHandler } from "./llms-txt";
-import { recordViewing, reviewViewings } from './api/private-viewings/handlers.js';
+import { recordViewing, reviewViewings, reviewListingIntake } from './api/private-viewings/handlers.js';
 import { requireAdminKey } from './middleware/adminAuth.js';
 import {
   authRateLimit,
@@ -360,6 +360,7 @@ app.post("/api/exchange/sellers", submissionRateLimit, exchange__sellers__post);
 app.get("/api/health", health__get);
 app.post("/api/private-viewings", submissionRateLimit, recordViewing);
 app.get("/api/private-viewings", reviewViewings);
+app.get("/api/private-review/listings", reviewListingIntake);
 app.post("/api/inquiries", inquiryRateLimit, inquiries__post);
 app.get("/api/market-intelligence/passport", market_intelligence__passport__get);
 app.post("/api/market-intelligence/passport", market_intelligence__passport__post);

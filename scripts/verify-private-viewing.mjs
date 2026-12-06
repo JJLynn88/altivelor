@@ -38,4 +38,30 @@ try {
   assert.equal(inbox.status(),200);
   assert.ok((await inbox.json()).requests.some(r=>r.request_id===requestId && r.aircraft_id===aircraftId && r.submitted_by==='buyer'));
   console.log('Buyer journey and reviewer receipt verified for '+aircraftId);
+  for (const role of ['owner','broker']) {
+    await page.goto('/');
+    await page.getByRole('navigation',{name:'Explore Altivelor services'}).getByRole('link',{name:/Sell an aircraft/}).click();
+    const form = page.locator('main form');
+    await form.getByPlaceholder('James',{exact:true}).fill('Staging');
+    await form.getByPlaceholder('Harrison',{exact:true}).fill('Review');
+    await form.getByPlaceholder('james@example.com').fill(role+'@example.invalid');
+    await form.locator('select').first().selectOption(role);
+    if (role==='broker') await form.getByPlaceholder(/Describe the documentation establishing/).fill('Synthetic owner mandate for staging review only.');
+    await form.getByPlaceholder('Gulfstream',{exact:true}).fill('Gulfstream');
+    await form.getByPlaceholder('G500',{exact:true}).fill('G700');
+    await form.getByPlaceholder('2021',{exact:true}).fill('2025');
+    await form.getByPlaceholder('e.g. 71234').fill('SYNTHETIC-'+role);
+    await form.getByPlaceholder('32000000').fill('1000000');
+    await form.getByPlaceholder('United States',{exact:true}).last().fill('United States');
+    await form.locator('#attest-authority').check();
+    const receipt=page.waitForResponse(r=>r.url()===base+'/api/exchange/listings/submit');
+    await form.locator('button[type=submit]').click();
+    assert.equal((await receipt).status(),200);
+    const reference=await page.getByText(/ALT-L-[0-9]+/).first().textContent();
+    const id=Number(reference.match(/ALT-L-(\d+)/)[1]);
+    const listingInbox=await reviewer.request.get(base+'/api/private-review/listings');
+    assert.equal(listingInbox.status(),200);
+    assert.ok((await listingInbox.json()).listings.some(l=>l.id===id && l.seller_role===role && l.status==='pending_review'));
+    console.log(role+' submission verified in the private listing review inbox');
+  }
 } finally {await browser.close();}

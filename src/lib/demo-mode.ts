@@ -12,7 +12,7 @@ export function isAcademicDemo(): boolean {
 }
 
 export const DEMO_DATA_NOTICE = import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true'
-  ? 'Private staging with synthetic listings. Viewing requests are saved for the authorized reviewer. Use fictional contact details.'
+  ? 'Private staging with synthetic listings. Viewing requests and seller or broker listing submissions are saved for the authorized reviewer. Use fictional contact details.'
   :   'Academic demonstration: synthetic listings and illustrative content. No real aircraft are offered, no transactions occur, and nothing entered is stored or sent.';
 
 /**

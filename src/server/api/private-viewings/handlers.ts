@@ -57,12 +57,7 @@ export async function recordViewing(req: Request, res: Response) {
 }
 
 export async function reviewViewings(req: Request, res: Response) {
-  const actor = identity(req, res);
-  if (!actor) return;
-  if (actor !== process.env.PRIVATE_VIEWING_REVIEWER) {
-    res.status(403).json({error:'Reviewer access required.'});
-    return;
-  }
+  if (!authorizedReviewer(req, res)) return;
   try {
     const [rows] = await db.execute(sql`SELECT request_id, aircraft_id, actor AS submitted_by,
       created_at AS received_at, contact_name, email, preferred_date, 'received' AS status
@@ -70,5 +65,25 @@ export async function reviewViewings(req: Request, res: Response) {
     res.json({requests:rows});
   } catch {
     res.status(503).json({error:'Unable to load the review inbox.'});
+  }
+}
+
+function authorizedReviewer(req: Request, res: Response) {
+  const actor = identity(req, res);
+  if (!actor) return false;
+  if (actor === process.env.PRIVATE_VIEWING_REVIEWER) return true;
+  res.status(403).json({error:'Reviewer access required.'});
+  return false;
+}
+
+export async function reviewListingIntake(req: Request, res: Response) {
+  if (!authorizedReviewer(req, res)) return;
+  try {
+    const [rows] = await db.execute(sql`SELECT l.id, l.manufacturer, l.model, l.status, s.seller_role
+      FROM exchange_listings l JOIN exchange_sellers s ON s.id = l.seller_id
+      WHERE l.status = 'pending_review' ORDER BY l.id DESC LIMIT 100`);
+    res.json({listings:rows});
+  } catch {
+    res.status(503).json({error:'Unable to load the listing review inbox.'});
   }
 }
