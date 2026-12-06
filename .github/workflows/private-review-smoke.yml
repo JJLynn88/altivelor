@@ -15,6 +15,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
       - name: Build isolated stack and test its access boundary
         shell: bash
         run: |
@@ -50,3 +53,5 @@ jobs:
           done
           test "$(curl -s -o /dev/null -w '%{http_code}' -u "buyer:$buyer_password" -H 'X-Review-Identity: reviewer' "$endpoint")" = 403
           curl -fsS -u "reviewer:$password" "$endpoint" | jq -e --arg id "$reference" '[.requests[] | select(.request_id == $id and .submitted_by == "buyer" and .received_at != null)] | length == 1'
+          npm ci --no-audit --no-fund
+          TEST_BUYER_PASSWORD="$buyer_password" TEST_REVIEWER_PASSWORD="$password" node scripts/verify-private-viewing.mjs
