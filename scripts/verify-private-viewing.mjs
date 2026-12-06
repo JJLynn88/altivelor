@@ -37,6 +37,13 @@ try {
   const inbox=await reviewer.request.get(base+'/api/private-viewings');
   assert.equal(inbox.status(),200);
   assert.ok((await inbox.json()).requests.some(r=>r.request_id===requestId && r.aircraft_id===aircraftId && r.submitted_by==='buyer'));
+  const reviewPage=await reviewer.newPage();
+  await reviewPage.goto(base+'/admin/private-viewings');
+  const received=reviewPage.getByRole('listitem').filter({hasText:requestId});
+  await received.getByText('Private journey test',{exact:true}).waitFor();
+  await page.goto('/admin/private-viewings');
+  await page.getByText('Sign in as an authorized staging reviewer to see these requests.').waitFor();
+  assert.equal(await page.getByText('journey@example.invalid',{exact:true}).count(),0);
   console.log('Buyer journey and reviewer receipt verified for '+aircraftId);
   for (const role of ['owner','broker']) {
     await page.goto('/');
