@@ -23,7 +23,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useSearchParams } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Plane, MapPin, Users, Plus, ChevronRight,
+  Plane, MapPin, Users, ChevronRight,
   Search, X, Info, ArrowRight, ChevronDown,
   BarChart2, Clock, Ruler, Star, CheckCircle,
 } from 'lucide-react';
@@ -472,7 +472,6 @@ export default function MissionStudioPage() {
   const [recommendations, setRecommendations] = useState<AircraftRecommendation[]>([]);
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
   const [disclaimerExpanded, setDisclaimerExpanded] = useState(false);
-  const [destSearchCity, setDestSearchCity] = useState<City | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   // Live summary updates as profile changes
@@ -523,13 +522,6 @@ export default function MissionStudioPage() {
 
   const canAnalyze = profile.homeCity !== null && profile.destinations.length > 0;
   const CITIES_COUNT = CITIES.length;
-
-  function handleAddDestination() {
-    if (destSearchCity) {
-      addDestination(destSearchCity);
-      setDestSearchCity(null);
-    }
-  }
 
   // Budget display
   const budgetOptions = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100];
@@ -706,24 +698,12 @@ export default function MissionStudioPage() {
                 )}
 
                 {/* Add destination */}
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <CitySearch
-                      value={destSearchCity}
-                      onChange={setDestSearchCity}
-                      placeholder="Add a destination…"
-                      dark
-                    />
-                  </div>
-                  <button
-                    onClick={handleAddDestination}
-                    disabled={!destSearchCity}
-                    className="flex items-center gap-1 px-3 py-2 text-xs font-medium transition-opacity disabled:opacity-30"
-                    style={{ background: 'hsl(var(--gold))', color: 'hsl(var(--navy-deep))', borderRadius: '2px' }}>
-                    <Plus className="w-3.5 h-3.5" />
-                    Add
-                  </button>
-                </div>
+                <CitySearch
+                  value={null}
+                  onChange={(city) => { if (city) addDestination(city); }}
+                  placeholder="Add a destination…"
+                  dark
+                />
               </div>
 
               {/* Requirements */}

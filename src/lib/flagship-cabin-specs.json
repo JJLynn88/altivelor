@@ -25,6 +25,98 @@
       "heightIn": 75,
       "lengthIn": 683,
       "source": "https://www.gulfstream.com/en/aircraft/gulfstream-g700/"
+    },
+    "piper-m600": {
+      "widthIn": 49,
+      "heightIn": 47,
+      "lengthIn": 147,
+      "source": "https://www.piper.com/wp-content/uploads/2021/08/2021_M600SLS-Spec-Book_REVISED_LoRes.pdf"
+    }
+  },
+  "illustrativeModels": {
+    "hondajet-elite-ii": {
+      "widthIn": 58,
+      "heightIn": 57
+    },
+    "hawker-900xp": {
+      "widthIn": 72,
+      "heightIn": 72
+    },
+    "g650er": {
+      "widthIn": 98,
+      "heightIn": 75
+    },
+    "pc-12-ngx": {
+      "widthIn": 60,
+      "heightIn": 57
+    },
+    "phenom-300e": {
+      "widthIn": 61,
+      "heightIn": 59
+    },
+    "challenger-3500": {
+      "widthIn": 86,
+      "heightIn": 72
+    },
+    "g280": {
+      "widthIn": 83,
+      "heightIn": 73
+    },
+    "g500": {
+      "widthIn": 91,
+      "heightIn": 74
+    },
+    "g600": {
+      "widthIn": 91,
+      "heightIn": 74
+    },
+    "g800": {
+      "widthIn": 98,
+      "heightIn": 75
+    },
+    "global-7500": {
+      "widthIn": 96,
+      "heightIn": 74
+    },
+    "global-8000": {
+      "widthIn": 96,
+      "heightIn": 74
+    },
+    "falcon-8x": {
+      "widthIn": 92,
+      "heightIn": 74
+    },
+    "falcon-10x": {
+      "widthIn": 109,
+      "heightIn": 80
+    },
+    "king-air-260": {
+      "widthIn": 54,
+      "heightIn": 57
+    },
+    "king-air-360er": {
+      "widthIn": 54,
+      "heightIn": 57
+    },
+    "tbm-960": {
+      "widthIn": 48,
+      "heightIn": 48
+    },
+    "vision-jet-sf50": {
+      "widthIn": 60,
+      "heightIn": 52
+    },
+    "citation-cj4-gen2": {
+      "widthIn": 58,
+      "heightIn": 57
+    },
+    "citation-xls-gen2": {
+      "widthIn": 65,
+      "heightIn": 68
+    },
+    "learjet-75-liberty": {
+      "widthIn": 59,
+      "heightIn": 57
     }
   }
 }

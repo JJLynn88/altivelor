@@ -269,7 +269,7 @@ export default function ShowroomDetailPage() {
                 </div>
 
                 <div className="bg-[hsl(var(--ivory)/0.04)] border border-[hsl(var(--gold)/0.15)] p-5" style={{ borderRadius: '2px' }}>
-                  <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} />
+                  <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} showGalleryLink={false} />
                 </div>
               </div>
             </div>

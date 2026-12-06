@@ -46,10 +46,10 @@ const CONCEPT_NOTE = 'Concept scenes in the style of this model. Not photography
 const TOURS: Record<string, TourDefinition> = {
   g650er: {
     aircraftId: 'g650er', caption: CONCEPT_NOTE,
-    zones: [scene('g650er', 'galley', 'Galley'), scene('g650er', 'forward-lounge', 'Forward lounge'), scene('g650er', 'dining', 'Dining & conference'), scene('g650er', 'aft-lounge', 'Aft lounge'), scene('g650er', 'stateroom', 'Aft stateroom')],
+    zones: [scene('g650er', 'galley', 'Galley'), scene('g650er', 'forward-lounge', 'Forward lounge'), scene('g650er', 'aft-lounge', 'Aft lounge'), scene('g650er', 'stateroom', 'Aft stateroom')],
     configs: [
-      { id: 'standard', label: 'Four living areas', description: 'Galley, club lounge, dining and aft lounge with a divan.', sourced: false, segments: [{ kind: 'galley', len: 0.1, zone: 'galley' }, { kind: 'club', len: 0.28, zone: 'forward-lounge', count: 3 }, { kind: 'dining', len: 0.22, zone: 'dining', count: 4 }, { kind: 'divan', len: 0.28, zone: 'aft-lounge', count: 3, chairs: 1 }, { kind: 'lav', len: 0.12 }] },
-      { id: 'stateroom', label: 'Aft stateroom', description: 'Replaces the aft lounge with a stateroom and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.1, zone: 'galley' }, { kind: 'club', len: 0.22, zone: 'forward-lounge', count: 2 }, { kind: 'dining', len: 0.22, zone: 'dining', count: 4 }, { kind: 'suite', len: 0.3, zone: 'stateroom' }, { kind: 'shower', len: 0.16 }] },
+      { id: 'standard', label: 'Four living areas', description: 'Galley, club lounge, dining and aft lounge with a divan.', sourced: false, segments: [{ kind: 'galley', len: 0.1, zone: 'galley' }, { kind: 'club', len: 0.28, zone: 'forward-lounge', count: 3 }, { kind: 'dining', len: 0.22, count: 4 }, { kind: 'divan', len: 0.28, zone: 'aft-lounge', count: 3, chairs: 1 }, { kind: 'lav', len: 0.12 }] },
+      { id: 'stateroom', label: 'Aft stateroom', description: 'Replaces the aft lounge with a stateroom and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.1, zone: 'galley' }, { kind: 'club', len: 0.22, zone: 'forward-lounge', count: 2 }, { kind: 'dining', len: 0.22, count: 4 }, { kind: 'suite', len: 0.3, zone: 'stateroom' }, { kind: 'shower', len: 0.16 }] },
     ],
   },
   g700: {
@@ -85,9 +85,9 @@ const TOURS: Record<string, TourDefinition> = {
   },
   'king-air-360': {
     aircraftId: 'king-air-360', caption: CONCEPT_NOTE,
-    zones: [scene('king-air-360', 'flight-deck', 'Flight deck'), scene('king-air-360', 'club-cabin', 'Club cabin'), scene('king-air-360', 'aft-cabin', 'Aft bench and lavatory')],
+    zones: [scene('king-air-360', 'flight-deck', 'Forward refreshment center and flight deck'), scene('king-air-360', 'club-cabin', 'Club cabin'), scene('king-air-360', 'aft-cabin', 'Aft belted lavatory')],
     configs: [
-      { id: 'club-bench', label: 'Club and side bench', description: 'Four club seats and an aft side-facing bench with one chair.', sourced: false, cockpitZone: 'flight-deck', segments: [{ kind: 'club', len: 0.5, zone: 'club-cabin', count: 2 }, { kind: 'divan', len: 0.34, zone: 'aft-cabin', count: 3, chairs: 1 }, { kind: 'lav', len: 0.16 }] },
+      { id: 'double-club', label: 'Double club', description: 'A forward refreshment center sits at the cockpit entrance. Writing tables stow in the club sidewalls. Two four-seat clubs lead to a private aft compartment with a single side-facing belted lavatory seat. The plan counts the eight club seats.', sourced: false, cockpitZone: 'flight-deck', segments: [{ kind: 'club', len: 0.42, zone: 'club-cabin', count: 2 }, { kind: 'club', len: 0.42, count: 2 }, { kind: 'lav', len: 0.16, zone: 'aft-cabin' }] },
     ],
   },
 };
@@ -117,7 +117,33 @@ export function resolveTour(aircraft: ShowroomAircraft): ResolvedTour | null {
       aircraftId: aircraft.id,
       caption: 'Original cabin illustration for this model. Not photography and not a 360-degree panorama.',
       zones: [{ id: 'cabin', label: 'Cabin', image: fallback.url, hotspots: [] }],
-      configs: [{ id: 'typical', label: 'Typical seating', description: `Plain plan from the published typical seating of ${aircraft.typicalSeats}. Bespoke layouts are not yet drawn for this model.`, sourced: false, segments: autoLayout(aircraft.typicalSeats) }],
+      configs: aircraft.id === 'hondajet-elite-ii' ? [{
+        id: 'executive-club', label: 'Executive club', sourced: false,
+        description: 'Four opposing seats in the main club area. Additional passenger positions vary by configuration.',
+        segments: [{ kind: 'galley', len: .16 }, { kind: 'club', len: .67, count: 2, zone: 'cabin' }, { kind: 'lav', len: .17 }],
+      }] : aircraft.id === 'king-air-360er' ? [{
+        id: 'double-club', label: 'Executive double club', sourced: false,
+        description: 'Eight individual passenger seats in two facing clubs, with sidewall tables and a private aft lavatory.',
+        segments: [
+          { kind: 'galley', len: .10 },
+          { kind: 'club', len: .38, zone: 'cabin', count: 2 },
+          { kind: 'club', len: .38, count: 2 },
+          { kind: 'lav', len: .14 },
+        ],
+      }] : (aircraft.id === 'tbm-960' || aircraft.id === 'piper-m600') ? [{
+        id: 'club', label: 'Four-seat club', sourced: false,
+        description: 'Behind the cockpit, two aft-facing seats face the two forward-facing rear seats.',
+        segments: [{ kind: 'club', len: 1, zone: 'cabin', count: 2 }],
+      }] : aircraft.id === 'hawker-900xp' ? [{
+        id: 'club-divan', label: 'Club and divan', sourced: false,
+        description: 'Illustrative eight-seat layout based on Hawker 900XP serial 019: forward four-place club and an aft three-place divan opposite one seat.',
+        segments: [
+          { kind: 'galley', len: .13 },
+          { kind: 'club', len: .39, zone: 'cabin', count: 2 },
+          { kind: 'divan', len: .36, count: 3, chairs: 1 },
+          { kind: 'lav', len: .12 },
+        ],
+      }] : [{ id: 'typical', label: 'Typical seating', description: `Plain plan from the published typical seating of ${aircraft.typicalSeats}. Bespoke layouts are not yet drawn for this model.`, sourced: false, segments: autoLayout(aircraft.typicalSeats) }],
     },
   };
 }

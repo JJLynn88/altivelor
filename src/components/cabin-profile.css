@@ -1,0 +1,19 @@
+.cabin-profile-stage {
+  background-color: #0b1c28;
+  background-image: linear-gradient(#bdad8f0c 1px, transparent 1px), linear-gradient(90deg, #bdad8f0c 1px, transparent 1px), radial-gradient(ellipse at 50% 58%, #354959, transparent 68%);
+  background-size: 28px 28px, 28px 28px, auto;
+}
+
+.cabin-experience-header { display:flex; align-items:center; justify-content:space-between; padding:1.35rem clamp(1rem,3vw,2.5rem); background:#0c202b; border-bottom:1px solid #bdad8f38; }
+.cabin-kicker { color:#dfcba4; font-size:.65rem; letter-spacing:.16em; text-transform:uppercase; }
+.cabin-experience-header h3 { font:normal clamp(1.9rem,3vw,3.2rem)/1.15 var(--font-heading); color:#faf5eb; }
+.cabin-experience-header button { display:grid; place-items:center; width:44px; height:44px; border:1px solid #bdad8f66; color:#e2d2b8; }
+.cabin-view-switch { display:flex; gap:1.5rem; padding-inline:clamp(1rem,3vw,2.5rem); background:#10232d; }
+.cabin-view-switch > * { display:inline-flex; align-items:center; min-height:44px; font-size:.82rem; }
+.cabin-view-switch span { color:#e9d3ab; border-bottom:2px solid #c9a978; }
+.cabin-view-switch a { color:#c4cbd0; text-decoration:underline; text-underline-offset:4px; }
+#cabin-interior-gallery { scroll-margin-top:5rem; }
+
+.cabin-profile-stage:has([data-cabin-plate]) {
+  background: #10232d;
+}

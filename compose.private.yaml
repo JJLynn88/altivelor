@@ -38,6 +38,8 @@ services:
     environment:
       <<: *app-env
       NODE_ENV: production
+      PRIVATE_VIEWING_STAGE: enabled
+      PRIVATE_VIEWING_REVIEWER: ${STAGING_VIEWING_REVIEWER:?provide authorized reviewer login}
     depends_on:
       migrate:
         condition: service_completed_successfully

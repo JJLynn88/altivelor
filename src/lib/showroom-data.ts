@@ -2272,19 +2272,16 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     fullName: 'Piper M600/SLS',
     cabinClass: 'Turboprop',
     introduced: 2017,
-    // Source: Piper Aircraft M600/SLS specifications
-    // cabinHeight: 48 in (4 ft 0 in) — Piper published spec
-    // cabinWidth: 48 in (4 ft 0 in) — Piper published spec
-    // cabinLength: 122 in (10 ft 2 in) — Piper published spec
-    cabinHeightIn: 48,
-    cabinWidthIn: 48,
-    cabinLengthIn: 122,
-    aisleHeightIn: 48,
+    // Piper M600/SLS 2021 revised specification book, page 6.
+    cabinHeightIn: 47,
+    cabinWidthIn: 49,
+    cabinLengthIn: 147,
+    aisleHeightIn: 47,
     aisleWidthIn: 12,
     typicalSeats: 4,
     maxSeats: 6,
     sleepingBerths: null,
-    baggageVolumeCuFt: 24,
+    baggageVolumeCuFt: 20,
     baggageAccessInFlight: false,
     maxRangeNm: 1658,
     maxCruiseSpeedKtas: 274,

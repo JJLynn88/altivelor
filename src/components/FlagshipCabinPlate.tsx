@@ -9,7 +9,7 @@ const VIEW_WIDTH = 1560;
 const VIEW_START_X = -30;
 const VIEW_START_Y = 170;
 const CENTER_X = PLATE_WIDTH / 2;
-export const FLAGSHIP_CABINS = new Set(Object.keys(cabinSpecs.models));
+export const FLAGSHIP_CABINS = new Set([...Object.keys(cabinSpecs.models), ...Object.keys(cabinSpecs.illustrativeModels)]);
 
 function label(inches: number, unit: UnitSystem): string {
   if (unit === 'metric') return `${Math.round(inches * 2.54)} cm`;
@@ -23,28 +23,33 @@ export default function FlagshipCabinPlate({
 }: AircraftCabinCutawayProps) {
   const { id, fullName, cabinHeightIn, cabinWidthIn } = aircraft;
   const standing = position === 'standing';
-  const outside = standing && passengerHeightIn > cabinHeightIn;
   const top = FLOOR_Y - cabinHeightIn * UNITS_PER_INCH;
   const left = CENTER_X - cabinWidthIn * UNITS_PER_INCH / 2;
   const right = PLATE_WIDTH - left;
   const bracketX = Math.max(115, left - 38);
   const art = PASSENGER_ART[gender][position];
-  const passengerHeight = passengerHeightIn * UNITS_PER_INCH * art.heightRatio;
+  // Piper publishes the cabin envelope. Its seated illustration is composed
+  // against the seat artwork independently of the visitor's standing height.
+  const illustrativePose = id === 'piper-m600' && !standing;
+  const passengerHeight = illustrativePose
+    ? (FLOOR_Y - top) * 0.80
+    : passengerHeightIn * UNITS_PER_INCH * art.heightRatio;
   const passengerWidth = passengerHeight * art.width / art.height;
-  const passengerX = outside ? right + 34 + passengerWidth / 2
-    : standing ? CENTER_X : CENTER_X + cabinWidthIn * UNITS_PER_INCH * seatOffsetFraction;
   // The seated pose is registered at the illustrated cushion. Its projection
   // and fit cannot establish seated headroom in an actual aircraft.
   const passengerBaseY = standing ? FLOOR_Y : FLOOR_Y - illustrativeCushionTopIn * UNITS_PER_INCH + passengerHeight * art.hipFromFeet;
   const passengerTop = passengerBaseY - passengerHeight;
 
+  const outside = standing && passengerHeightIn > cabinHeightIn;
+  const passengerX = outside ? right + 34 + passengerWidth / 2
+    : standing ? CENTER_X : CENTER_X + cabinWidthIn * UNITS_PER_INCH * seatOffsetFraction;
   return (
     <svg
       viewBox={`${VIEW_START_X} ${VIEW_START_Y} ${VIEW_WIDTH} ${PLATE_HEIGHT - VIEW_START_Y}`}
       width="100%"
       role="img"
       className="mx-auto block"
-      aria-label={`${fullName} cabin cross-section, ${label(cabinWidthIn, unit)} wide and ${label(cabinHeightIn, unit)} high. ${gender} passenger, ${position}${outside ? ' beside the cabin' : ''}, ${label(passengerHeightIn, unit)} tall.`}
+      aria-label={`${fullName} cabin cross-section, ${label(cabinWidthIn, unit)} wide and ${label(cabinHeightIn, unit)} high. ${gender} passenger, ${position}${outside ? ' beside the cabin' : ''}${illustrativePose ? ', illustrative pose' : ', ' + label(passengerHeightIn, unit) + ' tall'}.`}
       data-cabin-plate={id}
     >
       <desc>Illustrative cabin rendering with generated passenger artwork.</desc>

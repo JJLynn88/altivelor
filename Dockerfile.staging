@@ -9,6 +9,7 @@ COPY drizzle ./drizzle
 COPY scripts ./scripts
 COPY airo-media.json index.html vite.config.ts tsconfig*.json postcss.config.js tailwind.config.js drizzle.config.ts ./
 ENV VITE_ACADEMIC_DEMO=true
+ENV VITE_PRIVATE_VIEWING_STAGE=true
 RUN npm run build
 USER node
 CMD ["node","dist/server.bundle.mjs"]

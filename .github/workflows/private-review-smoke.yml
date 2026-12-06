@@ -19,6 +19,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export STAGING_VIEWING_REVIEWER=reviewer
           export RELEASE_ID="$GITHUB_SHA"
           export STAGING_DB_PASSWORD="$(openssl rand -hex 24)"
           export STAGING_DB_ROOT_PASSWORD="$(openssl rand -hex 24)"
@@ -39,3 +40,13 @@ jobs:
           curl -fsS -u "reviewer:$password" http://127.0.0.1:8480/api/health | jq -e '.database == "connected"'
           curl -fsS -u "reviewer:$password" http://127.0.0.1:8480/virtual-showroom/g700 -o "$RUNNER_TEMP/showroom.html"
           test -s "$RUNNER_TEMP/showroom.html"
+          buyer_password="$(openssl rand -hex 24)"
+          printf '%s\n' "$buyer_password" | htpasswd -niB buyer >> "$STAGING_HTPASSWD_FILE"
+          endpoint=http://127.0.0.1:8480/api/private-viewings
+          reference="$(cat /proc/sys/kernel/random/uuid)"
+          payload="$(jq -nc --arg id "$reference" '{requestId:$id,aircraftId:"g700",name:"Staging Buyer",email:"buyer@example.invalid",date:""}')"
+          for attempt in 1 2; do
+            curl -fsS -u "buyer:$buyer_password" -H 'Content-Type: application/json' -d "$payload" "$endpoint" | jq -e --arg id "$reference" '.requestId == $id'
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u "buyer:$buyer_password" -H 'X-Review-Identity: reviewer' "$endpoint")" = 403
+          curl -fsS -u "reviewer:$password" "$endpoint" | jq -e --arg id "$reference" '[.requests[] | select(.request_id == $id and .submitted_by == "buyer" and .received_at != null)] | length == 1'
