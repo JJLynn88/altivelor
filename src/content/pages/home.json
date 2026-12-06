@@ -1,9 +1,9 @@
 {
   "hero": {
-    "headline": "The world of private aviation, connected.",
-    "subheadline": "Buy the aircraft you need, not the aircraft someone wants to sell you.",
-    "cta1": "Explore Aircraft",
-    "cta2": "Find My Ideal Aircraft",
+    "headline": "Find your aircraft.",
+    "subheadline": "Step inside the cabin, match an aircraft to the routes you fly, and understand what it takes to own it.",
+    "cta1": "Enter the showroom",
+    "cta2": "Plan a mission",
     "cta3": "Sell My Aircraft",
     "statStrip": "2,400+ Aircraft Listed · 68 Countries · $4.2B in Transactions · Est. 2024",
     "statDisclaimer": "Demonstration figures — not verified transaction data"
@@ -14,40 +14,19 @@
     "viewAllLabel": "View All Aircraft",
     "aircraft": [
       {
-        "id": "demo-001",
+        "id": "hondajet-elite-ii",
+        "make": "Honda Aircraft",
+        "model": "HondaJet Elite II"
+      },
+      {
+        "id": "king-air-360",
+        "make": "Beechcraft",
+        "model": "King Air 360"
+      },
+      {
+        "id": "g700",
         "make": "Gulfstream",
-        "model": "G700",
-        "year": 2023,
-        "price": "$75,000,000",
-        "range": "7,750 nm",
-        "cabinClass": "Ultra Long Range",
-        "cabinLength": "56 ft 11 in / 17.3 m",
-        "cabinWidth": "8 ft 2 in / 2.49 m",
-        "passengers": 19
-      },
-      {
-        "id": "demo-002",
-        "make": "Bombardier",
-        "model": "Global 7500",
-        "year": 2022,
-        "price": "$72,500,000",
-        "range": "7,700 nm",
-        "cabinClass": "Ultra Long Range",
-        "cabinLength": "54 ft 5 in / 16.6 m",
-        "cabinWidth": "8 ft 0 in / 2.44 m",
-        "passengers": 19
-      },
-      {
-        "id": "demo-003",
-        "make": "Dassault",
-        "model": "Falcon 10X",
-        "year": 2024,
-        "price": "$80,000,000",
-        "range": "7,500 nm",
-        "cabinClass": "Ultra Long Range",
-        "cabinLength": "53 ft 10 in / 16.2 m",
-        "cabinWidth": "9 ft 1 in / 2.77 m",
-        "passengers": 16
+        "model": "G700"
       }
     ]
   },
@@ -58,36 +37,41 @@
   },
   "ownershipIntelligence": {
     "heading": "Aircraft Ownership Economics",
-    "bodyText": "Total cost of ownership in private aviation extends far beyond the acquisition price. Altivelor's Ownership Intelligence platform models every dimension of aircraft economics — from fixed annual costs and variable operating expenses to charter revenue offsets and depreciation curves — giving principals a complete financial picture before they commit.",
-    "subText": "Our proprietary cost modeling draws on market data across fleet types, operator networks, and maintenance programs to deliver ownership economics that are specific to your mission profile, not industry averages.",
+    "bodyText": "Annual operating costs depend on how much the aircraft flies. This example assumes 300 flight hours, including charter flying, at a constant hourly rate. The purchase price is shown separately.",
+    "subText": "A major inspection or engine shop visit can concentrate cash costs in one year. An hourly maintenance program may cover some of that work. To forecast an individual aircraft, check its maintenance status, program coverage, current shop estimates and expected downtime.",
     "demoAircraft": "Gulfstream G550 — Demonstration",
-    "demoDisclaimer": "Demonstration data only — not financial advice",
+    "demoDisclaimer": "Illustrative USD assumptions. The subtotal excludes financing, depreciation, taxes and major maintenance events. Charter income varies with availability.",
     "ctaLabel": "Explore Ownership Intelligence",
     "rows": [
       {
         "id": "row-1",
-        "label": "Acquisition Cost",
+        "label": "Acquisition price",
         "value": "$28,500,000"
       },
       {
         "id": "row-2",
-        "label": "Annual Fixed Costs",
+        "label": "Annual fixed costs",
         "value": "$1,850,000"
       },
       {
         "id": "row-3",
-        "label": "Variable Cost per Hour",
-        "value": "$4,200"
+        "label": "Variable costs · 300 hours × $4,200",
+        "value": "$1,260,000"
       },
       {
         "id": "row-4",
-        "label": "Charter Revenue Offset",
-        "value": "($620,000)"
+        "label": "Annual operating subtotal",
+        "value": "$3,110,000"
       },
       {
         "id": "row-5",
-        "label": "Net Annual Cost",
-        "value": "$1,230,000"
+        "label": "Assumed charter receipts",
+        "value": "($620,000)"
+      },
+      {
+        "id": "row-6",
+        "label": "Annual subtotal after charter receipts",
+        "value": "$2,490,000"
       }
     ]
   },

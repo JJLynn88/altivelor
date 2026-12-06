@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { aircraftPath } from '@/lib/aircraft-assets';
 import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
-import { ArrowRight, ShieldCheck, Layers, ChartNoAxesColumnIncreasing, Globe2, LockKeyhole, BriefcaseBusiness, Compass, Armchair, Crown, Tag } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Layers, ChartNoAxesColumnIncreasing, Globe2, Compass, Armchair, Crown, Tag } from 'lucide-react';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
@@ -9,7 +9,6 @@ import { motion } from 'motion/react';
 import { home } from 'virtual:content';
 
 const GlobalMap = lazy(() => import('@/components/GlobalMap'));
-const OwnershipChart = lazy(() => import('@/components/OwnershipChart'));
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -34,12 +33,12 @@ function featuredModel(make: string, model: string) {
 }
 
 const services = [
-  { title: 'Altivelor Approved', detail: 'Aircraft verification framework', to: '/exchange', Icon: ShieldCheck },
-  { title: 'Mission Studio', detail: 'Plan, model and compare', to: '/mission-studio', Icon: Layers },
-  { title: 'Ownership Intelligence', detail: 'Model operating economics', to: '/ownership-intelligence', Icon: ChartNoAxesColumnIncreasing },
-  { title: 'Global Charter Network', detail: 'Explore charter options', to: '/charter-network', Icon: Globe2 },
-  { title: 'Escrow & Settlement', detail: 'Explore closing workflows', to: '/escrow-settlement', Icon: LockKeyhole },
-  { title: 'Private Office', detail: 'Aviation advisory services', to: '/private-office', Icon: BriefcaseBusiness },
+  { title: 'Find an aircraft', detail: 'Aircraft exchange', to: '/aircraft-exchange', Icon: Layers },
+  { title: 'Find your aircraft fit', detail: 'Mission Studio', to: '/mission-studio', Icon: Compass },
+  { title: 'Sell an aircraft', detail: 'Seller registration', to: '/exchange/seller', Icon: Tag },
+  { title: 'Explore ownership costs', detail: 'Operating economics', to: '/ownership-intelligence', Icon: ChartNoAxesColumnIncreasing },
+  { title: 'Charter & management', detail: 'Operator services', to: '/charter-network', Icon: Globe2 },
+  { title: 'Explore membership', detail: 'Altivelor One', to: '/my-altivelor', Icon: Crown },
 ];
 
 function EditorialAircraft({ make, model }: { make: string; model: string }) {
@@ -85,7 +84,7 @@ export default function HomePage() {
           content="Explore aircraft, compare missions and model ownership economics with Altivelor."
         />
         <meta property="og:title" content="Altivelor — The World of Private Aviation, Connected" />
-        <meta property="og:description" content="Buy the aircraft you need, not the aircraft someone wants to sell you." />
+        <meta property="og:description" content={home.hero.subheadline} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://altivelor.com" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -94,24 +93,24 @@ export default function HomePage() {
       <main>
         {/* HERO — approved editorial layout, existing locally served hero asset */}
         <section className="relative isolate overflow-hidden bg-[#0b1925] min-h-[560px] lg:min-h-[460px] xl:min-h-[500px] pt-20 lg:pt-24 flex items-center">
-          <img src="/media/hero/runway-sunset.jpg" alt="A luxury private jet at sunset with illuminated boarding stairs. Original Altivelor concept rendering." className="absolute inset-0 h-full w-full object-cover object-[70%_58%] lg:translate-x-[3%]" loading="eager" fetchPriority="high" width={1920} height={1080} />
+          <img src="/media/hero/runway-sunset.jpg" alt="A luxury private jet at sunset with illuminated boarding stairs. Original Altivelor concept rendering." className="absolute inset-0 h-full w-full object-cover object-[70%_58%] lg:object-[center_59%]" loading="eager" fetchPriority="high" width={1920} height={1080} />
           <div className="absolute inset-0 bg-gradient-to-r from-[#081520]/90 via-[#081520]/45 to-transparent" />
           <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#081520]/85 to-transparent" />
           <div className="relative w-full max-w-[1600px] mx-auto px-6 lg:px-12 xl:px-[4.5%] py-10 lg:py-8">
             <p className="flex items-center gap-3 text-xs uppercase tracking-[0.15em] text-[#e5ca94] mb-5"><span className="w-12 h-px bg-[#d6b981]" />The trusted standard in private aviation</p>
-            <h1 className="text-4xl sm:text-5xl 2xl:text-6xl font-normal leading-[1.1] text-white max-w-3xl" style={{ fontFamily: 'var(--font-heading)' }}>Acquire. Operate. Exchange.</h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90">A private aviation platform for owners, buyers, sellers and operators. Explore aircraft, plan your missions and understand the economics of ownership.</p>
+            <h1 className="text-[clamp(3rem,5.2vw,5.5rem)] tracking-[-0.035em] font-normal leading-[1.02] text-white max-w-[14ch]" style={{ fontFamily: 'var(--font-heading)' }}>{home.hero.headline}</h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90">{home.hero.subheadline}</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/aircraft-exchange" className="inline-flex items-center gap-3 rounded-sm bg-[#d8ba83] px-6 py-3.5 text-xs uppercase tracking-widest font-semibold text-[#0b1925] hover:bg-[#f1d9ab]">Explore aircraft <ArrowRight size={16} aria-hidden="true" /></Link>
-              <Link to="/mission-studio" className="inline-flex items-center gap-3 rounded-sm border border-[#e4cda3] px-6 py-3.5 text-xs uppercase tracking-widest font-medium text-white hover:bg-white/10">Explore the platform</Link>
+              <Link to="/virtual-showroom" className="inline-flex items-center gap-3 rounded-sm bg-[#d8ba83] px-6 py-3.5 text-xs uppercase tracking-widest font-semibold text-[#0b1925] hover:bg-[#f1d9ab]">{home.hero.cta1} <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link to="/mission-studio" className="inline-flex items-center gap-3 rounded-sm border border-[#e4cda3] px-6 py-3.5 text-xs uppercase tracking-widest font-medium text-white hover:bg-white/10">{home.hero.cta2}</Link>
               <Link to="/exchange/seller" className="inline-flex items-center px-4 py-3.5 text-xs uppercase tracking-widest text-white underline underline-offset-4">Sell your aircraft</Link>
             </div>
           </div>
         </section>
         <nav aria-label="Explore Altivelor services" className="bg-[#0b1925] border-y border-[#d6b981]/30 text-white">
-          <div className="max-w-[1600px] mx-auto px-6 lg:px-12 xl:px-[4.5%] grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-x-5 gap-y-1 py-3">
+          <div className="max-w-[1600px] mx-auto px-6 lg:px-12 xl:px-[4.5%] grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-x-4 gap-y-1 py-4">
             {services.map(({ title, detail, to, Icon }) => (
-              <Link key={title} to={to} className="flex items-center gap-3 py-3 group hover:text-[#f0d7a3]">
+              <Link key={title} to={to} className="flex items-center gap-3 min-h-16 border-t border-[#d6b981]/25 py-3 group transition-colors focus-visible:outline-[#e5ca94] hover:text-[#f0d7a3]">
                 <Icon size={27} strokeWidth={1.5} className="shrink-0 text-[#e5ca94]" aria-hidden="true" />
                 <div><div className="text-sm font-medium leading-tight">{title}</div><div className="text-xs leading-tight mt-1 text-white/75">{detail}</div></div>
               </Link>
@@ -288,12 +287,8 @@ export default function HomePage() {
                   ))}
                 </div>
 
-                <Suspense fallback={<div aria-hidden="true" className="h-28" />}>
-                  <OwnershipChart />
-                </Suspense>
-
                 <p
-                  className="mt-4 text-[9px] italic text-[hsl(var(--ivory)/0.3)]"
+                  className="mt-4 text-xs leading-relaxed text-[hsl(var(--ivory)/0.75)]"
                   style={{ fontFamily: 'var(--font-sans)' }}
                 >
                   {home.ownershipIntelligence.demoDisclaimer}
