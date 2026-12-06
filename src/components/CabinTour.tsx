@@ -33,7 +33,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
   const [failed, setFailed] = useState<string[]>([]);
   const [fullscreen, setFullscreen] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [viewing, setViewing] = useState<null | 'form' | 'sent'>(null);
+  const [viewing, setViewing] = useState<null | 'form' | 'failed' | 'sent'>(null);
   const viewer = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setSaved(getShortlist().includes(aircraft.id)); }, [aircraft.id]);
@@ -105,8 +105,12 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
   const submitViewing = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
-    try { localStorage.setItem(`altivelor_viewing_request_${aircraft.id}`, JSON.stringify({ ...data, at: new Date().toISOString() })); } catch { /* storage unavailable */ }
-    setViewing('sent');
+    try {
+      localStorage.setItem(`altivelor_viewing_request_${aircraft.id}`, JSON.stringify({ ...data, at: new Date().toISOString() }));
+      setViewing('sent');
+    } catch {
+      setViewing('failed');
+    }
   };
 
   return (
@@ -266,6 +270,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
                 <label className="block">Name<input name="name" required className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
                 <label className="block">Email<input name="email" type="email" required className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
                 <label className="block">Preferred date<input name="date" type="date" className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
+                {viewing === 'failed' && <p role="alert">This browser could not save your request. Allow site storage or free up space, then try again.</p>}
                 <button type="submit" className="w-full bg-[hsl(var(--gold))] px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--navy))]">Record request (sandbox)</button>
               </form>
             )}
