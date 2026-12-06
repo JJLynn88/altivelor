@@ -26,6 +26,12 @@
       "lengthIn": 683,
       "source": "https://www.gulfstream.com/en/aircraft/gulfstream-g700/"
     },
+    "g800": {
+      "widthIn": 98,
+      "heightIn": 75,
+      "lengthIn": 562,
+      "source": "https://www.gulfstream.com/en/aircraft/gulfstream-g800/"
+    },
     "piper-m600": {
       "widthIn": 49,
       "heightIn": 47,
@@ -69,10 +75,6 @@
     "g600": {
       "widthIn": 91,
       "heightIn": 74
-    },
-    "g800": {
-      "widthIn": 98,
-      "heightIn": 75
     },
     "global-7500": {
       "widthIn": 96,

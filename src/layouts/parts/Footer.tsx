@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import BrandMark from './BrandMark';
 
 const footerLinks: Record<string, { label: string; href: string }[]> = {
   'About Altivelor': [
@@ -37,12 +38,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-8">
           {/* Logo col */}
           <div className="lg:col-span-1">
-            <Link to="/">
-              <img
-                src="/airo-assets/images/logo/horizontal/dark"
-                alt="Altivelor"
-                className="block h-auto max-h-8 w-auto max-w-[160px] object-contain mb-6"
-              />
+            <Link to="/" className="mb-6 inline-block">
+              <BrandMark />
             </Link>
             <p
               className="text-xs leading-relaxed tracking-wide text-[hsl(var(--ivory)/0.5)]"

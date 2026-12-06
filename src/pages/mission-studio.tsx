@@ -17,7 +17,7 @@
  * validation by a qualified aviation advisor before any acquisition decision.
  */
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useId } from 'react';
 import { aircraftPath, charterPath } from '@/lib/aircraft-assets';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useSearchParams } from 'react-router';
@@ -296,9 +296,11 @@ interface CitySearchProps {
   placeholder?: string;
   label?: string;
   dark?: boolean;
+  unavailableReason?: (city: City) => string | undefined;
 }
 
-function CitySearch({ value, onChange, placeholder = 'Search cities…', label, dark = false }: CitySearchProps) {
+function CitySearch({ value, onChange, placeholder = 'Search cities…', label, dark = false, unavailableReason }: CitySearchProps) {
+  const inputId = useId();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<City[]>([]);
   const [open, setOpen] = useState(false);
@@ -334,7 +336,7 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
   return (
     <div ref={ref} className="relative">
       {label && (
-        <label className={`block text-[9px] tracking-[0.15em] uppercase mb-1 ${dark ? 'text-[hsl(var(--gold)/0.7)]' : 'text-[hsl(var(--muted-foreground))]'}`}
+        <label htmlFor={value ? undefined : inputId} className={`block text-[9px] tracking-[0.15em] uppercase mb-1 ${dark ? 'text-[hsl(var(--gold)/0.7)]' : 'text-[hsl(var(--muted-foreground))]'}`}
           style={{ fontFamily: 'var(--font-sans)' }}>
           {label}
         </label>
@@ -345,7 +347,7 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
             <MapPin className={`w-3.5 h-3.5 shrink-0 ${dark ? 'text-[hsl(var(--gold))]' : 'text-[hsl(var(--gold))]'}`} />
             <span className="truncate font-medium">{formatCity(value)}</span>
           </div>
-          <button onClick={() => onChange(null)} className={`ml-2 shrink-0 ${dark ? 'text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--ivory))]' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--destructive))]'}`} aria-label="Clear">
+          <button onClick={() => onChange(null)} className={`ml-2 shrink-0 ${dark ? 'text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--ivory))]' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--destructive))]'}`} aria-label={label ? `Clear ${label.toLowerCase()}` : 'Clear'}>
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -353,10 +355,12 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
         <div className="relative">
           <Search className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ${dark ? 'text-[hsl(var(--gold)/0.5)]' : 'text-[hsl(var(--muted-foreground))]'}`} />
           <input
+            id={inputId}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setOpen(true)}
+            onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}
             placeholder={placeholder}
             className={inputBase}
           />
@@ -371,16 +375,20 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
             transition={{ duration: 0.12 }}
             className="absolute z-50 top-full mt-1 w-full shadow-lg max-h-52 overflow-y-auto"
             style={{ background: dark ? 'hsl(var(--navy-deep))' : 'white', border: `1px solid ${dark ? 'hsl(var(--gold)/0.3)' : 'hsl(var(--border))'}`, borderRadius: '2px' }}>
-            {results.map((city) => (
-              <button key={city.id} onClick={() => handleSelect(city)}
-                className={`w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors ${dark ? 'text-[hsl(var(--ivory))] hover:bg-[hsl(var(--navy))]' : 'hover:bg-[hsl(var(--muted))]'}`}>
+            {results.map((city) => {
+              const reason = unavailableReason?.(city);
+              return (
+              <button key={city.id} type="button" disabled={Boolean(reason)} onClick={() => handleSelect(city)}
+                className={`w-full text-left px-3 py-2 text-sm flex flex-wrap items-center gap-x-2 gap-y-1 transition-colors disabled:opacity-60 ${dark ? 'text-[hsl(var(--ivory))] enabled:hover:bg-[hsl(var(--navy))]' : 'enabled:hover:bg-[hsl(var(--muted))]'}`}>
                 <MapPin className={`w-3 h-3 shrink-0 ${dark ? 'text-[hsl(var(--gold)/0.6)]' : 'text-[hsl(var(--muted-foreground))]'}`} />
                 <span className="font-medium">{city.name}</span>
                 <span className={`text-xs ${dark ? 'text-[hsl(var(--ivory)/0.45)]' : 'text-[hsl(var(--muted-foreground))]'}`}>
                   {city.state ? `${city.state}, ` : ''}{city.country}
                 </span>
+                {reason && <span className="basis-full pl-5 text-xs">{reason}</span>}
               </button>
-            ))}
+              );
+            })}
           </motion.div>
         )}
         {open && query.length >= 2 && results.length === 0 && !value && (
@@ -464,7 +472,8 @@ export default function MissionStudioPage() {
     if (!fromCity) return;
     const matches = searchCities(fromCity, 1);
     if (matches.length > 0) {
-      setProfile((p) => ({ ...p, homeCity: matches[0] }));
+      const city = matches[0];
+      setProfile((p) => p.destinations.some((dest) => dest.city.id === city.id) ? p : { ...p, homeCity: city });
     }
   }, [fromCity]);
 
@@ -623,6 +632,7 @@ export default function MissionStudioPage() {
                   onChange={(city) => setProfile((p) => ({ ...p, homeCity: city }))}
                   placeholder={`Search ${CITIES_COUNT} cities…`}
                   label="Primary home city"
+                  unavailableReason={(city) => profile.destinations.some((dest) => dest.city.id === city.id) ? 'Already a destination' : undefined}
                   dark
                 />
               </div>
@@ -701,6 +711,10 @@ export default function MissionStudioPage() {
                 <CitySearch
                   value={null}
                   onChange={(city) => { if (city) addDestination(city); }}
+                  unavailableReason={(city) => {
+                    if (profile.homeCity?.id === city.id) return 'Selected as your home city';
+                    return profile.destinations.some((dest) => dest.city.id === city.id) ? 'Already a destination' : undefined;
+                  }}
                   placeholder="Add a destination…"
                   dark
                 />
@@ -902,7 +916,31 @@ export default function MissionStudioPage() {
                   </div>
 
                   {/* Route table */}
-                  <div className="overflow-x-auto">
+                  <ul aria-label="Route breakdown" className="grid gap-2 lg:hidden">
+                    {summary.routes.map((route) => (
+                      <li key={route.destinationId} className="rounded border border-[hsl(var(--border))] bg-[hsl(var(--ivory))] p-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                          <h3 className="font-medium text-[hsl(var(--navy))]">{route.cityName}</h3>
+                          {route.charterCandidate && <span className="text-xs text-[hsl(var(--muted-foreground))]">Charter candidate</span>}
+                        </div>
+                        <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
+                          {[
+                            ['Distance', `${route.distanceNm.toLocaleString()} NM`],
+                            ['With 10% margin', `${route.distanceWithMarginNm.toLocaleString()} NM`],
+                            ['Round trips per year', route.annualTrips],
+                            ['Passengers', route.passengers],
+                            ['Est. hours per year', route.annualHours],
+                          ].map(([label, value]) => (
+                            <div key={label}>
+                              <dt className="text-[hsl(var(--muted-foreground))]">{label}</dt>
+                              <dd className="mt-0.5 text-sm font-medium tabular-nums text-[hsl(var(--navy))]">{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="hidden overflow-x-auto lg:block">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-[hsl(var(--border))]">

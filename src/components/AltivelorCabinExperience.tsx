@@ -4,11 +4,10 @@ import { Maximize2, Minimize2, Info } from 'lucide-react';
 import type { ShowroomAircraft } from '@/lib/showroom-data';
 import AircraftCabinCutaway from '@/components/AircraftCabinCutaway';
 import cabinSpecs from '@/lib/flagship-cabin-specs.json';
+import { MIN_HEIGHT_IN, MAX_HEIGHT_IN } from '@/lib/head-clearance';
 import { FLAGSHIP_CABINS } from './FlagshipCabinPlate';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-export const MIN_HEIGHT_IN = 60;     // 5 ft 0 in
-export const MAX_HEIGHT_IN = 80;     // 6 ft 8 in
 export const DEFAULT_HEIGHT_IN = 70; // 5 ft 10 in
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -125,6 +124,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
               style={{ borderRadius: '1px' }}
             >
               <p
+                aria-live="polite"
                 className={isOverHeight && effectivePosition === 'standing'
                   ? 'text-[8px] tracking-[0.12em] uppercase text-[hsl(var(--fit-over-text))]'
                   : 'text-[8px] tracking-[0.12em] uppercase text-[hsl(var(--fit-ok-text))]'}
@@ -254,6 +254,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
               onChange={(e) => handleHeightChange(Number(e.target.value))}
               className="w-full accent-[hsl(var(--gold))]"
               aria-label="Passenger height"
+              aria-valuetext={fmt(heightIn, unit)}
             />
 
             <div className="flex gap-1.5 mt-3 flex-wrap">
