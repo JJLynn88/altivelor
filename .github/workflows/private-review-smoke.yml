@@ -1,0 +1,41 @@
+name: Private staging smoke
+on:
+  pull_request:
+    paths:
+      - 'Dockerfile.staging*'
+      - 'compose.private.yaml'
+      - 'private-review.nginx.conf'
+      - '.github/workflows/private-review-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated stack and test its access boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          export RELEASE_ID="$GITHUB_SHA"
+          export STAGING_DB_PASSWORD="$(openssl rand -hex 24)"
+          export STAGING_DB_ROOT_PASSWORD="$(openssl rand -hex 24)"
+          export STAGING_AUTH_SECRET="$(openssl rand -hex 32)"
+          export STAGING_HTPASSWD_FILE="$RUNNER_TEMP/review.htpasswd"
+          password="$(openssl rand -hex 24)"
+          printf '%s\n' "$password" | htpasswd -niB reviewer > "$STAGING_HTPASSWD_FILE"
+          chmod 644 "$STAGING_HTPASSWD_FILE"
+          stack=(docker compose -f compose.private.yaml)
+          trap '"${stack[@]}" down --volumes' EXIT
+          if ! "${stack[@]}" up --build -d --wait --wait-timeout 360 gate; then
+            "${stack[@]}" logs --no-color migrate app | tail -80
+            exit 1
+          fi
+          for path in / /api/health /virtual-showroom/g700 /assets/missing.js; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8480$path")" = 401
+          done
+          curl -fsS -u "reviewer:$password" http://127.0.0.1:8480/api/health | jq -e '.database == "connected"'
+          curl -fsS -u "reviewer:$password" http://127.0.0.1:8480/virtual-showroom/g700 -o "$RUNNER_TEMP/showroom.html"
+          test -s "$RUNNER_TEMP/showroom.html"
