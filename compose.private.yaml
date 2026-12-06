@@ -22,7 +22,7 @@ services:
     volumes:
       - review-db:/var/lib/mysql
     healthcheck:
-      test: [CMD, mysqladmin, ping, --silent]
+      test: [CMD-SHELL, 'MYSQL_PWD="$MYSQL_PASSWORD" mysql --protocol=tcp -h127.0.0.1 -u"$MYSQL_USER" "$MYSQL_DATABASE" -Nse "SELECT 1"']
       interval: 5s
       timeout: 5s
       retries: 40
