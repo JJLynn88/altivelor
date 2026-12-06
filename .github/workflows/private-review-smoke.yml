@@ -29,7 +29,10 @@ jobs:
           chmod 644 "$STAGING_HTPASSWD_FILE"
           stack=(docker compose -f compose.private.yaml)
           trap '"${stack[@]}" down --volumes' EXIT
-          "${stack[@]}" up --build -d --wait --wait-timeout 360 gate
+          if ! "${stack[@]}" up --build -d --wait --wait-timeout 360 gate; then
+            "${stack[@]}" logs --no-color migrate app | tail -80
+            exit 1
+          fi
           for path in / /api/health /virtual-showroom/g700 /assets/missing.js; do
             test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8480$path")" = 401
           done
