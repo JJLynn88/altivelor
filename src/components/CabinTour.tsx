@@ -1,3 +1,4 @@
+import HondaJetGroundDisplay from './HondaJetGroundDisplay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Bookmark, BookmarkCheck, CalendarCheck, ChevronLeft, ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
@@ -6,10 +7,9 @@ import { inchesToFtIn } from '@/lib/showroom-data';
 import { normaliseSelection, planFor, resolveTour, stepZone } from '@/lib/cabin-tour';
 import { aircraftPath, charterPath, comparePath, ownershipPath } from '@/lib/aircraft-assets';
 import { getShortlist, toggleShortlist } from '@/lib/shortlist';
-import { RENDER_LABEL } from '@/lib/model-catalog';
 import CabinFloorPlan from '@/components/CabinFloorPlan';
-import HeadClearance from '@/components/HeadClearance';
 
+const privateStage = import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true';
 const sans = { fontFamily: 'var(--font-sans)' } as const;
 const PANELS = [
   { id: 'tour', label: 'Virtual Tour' },
@@ -33,7 +33,9 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
   const [failed, setFailed] = useState<string[]>([]);
   const [fullscreen, setFullscreen] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [viewing, setViewing] = useState<null | 'form' | 'sent'>(null);
+  const viewingReference = useRef('');
+  const [sending, setSending] = useState(false);
+  const [viewing, setViewing] = useState<null | 'form' | 'failed' | 'sent'>(null);
   const viewer = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setSaved(getShortlist().includes(aircraft.id)); }, [aircraft.id]);
@@ -45,7 +47,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
       if (patch.zone) next.set('zone', patch.zone);
       if (patch.panel) next.set('panel', patch.panel);
       return next;
-    }, { replace: true });
+    }, { replace: true, preventScrollReset: true });
   }, [setParams]);
 
   useEffect(() => {
@@ -62,7 +64,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
 
   if (!tour || !resolved) {
     return (
-      <section aria-label="Cabin tour" className="bg-[hsl(var(--navy-deep))] px-6 py-12 text-center text-sm text-[hsl(var(--ivory)/0.7)]" style={sans}>
+      <section id="cabin-interior-gallery" aria-label="Cabin tour" className="bg-[hsl(var(--navy-deep))] px-6 py-12 text-center text-sm text-[hsl(var(--ivory)/0.7)]" style={sans}>
         No cabin imagery is available for the {aircraft.fullName} yet. Specifications and dimensions are shown below.
       </section>
     );
@@ -102,15 +104,24 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
   const costs = aircraft.indicativeCosts;
 
   const onShortlist = () => setSaved(toggleShortlist(aircraft.id));
-  const submitViewing = (e: React.FormEvent<HTMLFormElement>) => {
+  const submitViewing = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
-    try { localStorage.setItem(`altivelor_viewing_request_${aircraft.id}`, JSON.stringify({ ...data, at: new Date().toISOString() })); } catch { /* storage unavailable */ }
-    setViewing('sent');
+    try {
+      if (privateStage) {
+        setSending(true);
+        viewingReference.current ||= crypto.randomUUID();
+        const response = await fetch('/api/private-viewings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...data, aircraftId: aircraft.id, requestId: viewingReference.current})});
+        if (!response.ok || (await response.json()).requestId !== viewingReference.current) throw new Error('Receipt unavailable');
+      } else localStorage.setItem(`altivelor_viewing_request_${aircraft.id}`, JSON.stringify({ ...data, at: new Date().toISOString() }));
+      setViewing('sent');
+    } catch {
+      setViewing('failed');
+    } finally { setSending(false); }
   };
 
   return (
-    <section aria-label="Virtual cabin tour" data-cabin-tour={aircraft.id} className="bg-[hsl(var(--navy-deep))] text-[hsl(var(--ivory))]" style={sans}>
+    <section id="cabin-interior-gallery" aria-label="Virtual cabin tour" data-cabin-tour={aircraft.id} className="bg-[hsl(var(--navy-deep))] text-[hsl(var(--ivory))]" style={sans}>
       <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="min-w-0 border-b border-[hsl(var(--gold)/0.25)] p-5 lg:border-b-0 lg:border-r lg:p-8">
           <p className="text-[10px] uppercase tracking-[0.3em] text-[hsl(var(--gold))]">{aircraft.manufacturer}</p>
@@ -125,15 +136,18 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
           </nav>
 
           <div className="mt-6 flex flex-col gap-2">
-            <button type="button" onClick={() => setViewing('form')} className="inline-flex items-center justify-center gap-2 bg-[hsl(var(--gold))] px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--navy))]" data-private-viewing><CalendarCheck size={16} aria-hidden="true" /> Request private viewing</button>
+            <button type="button" onClick={() => { viewingReference.current = ''; setViewing('form'); }} className="inline-flex items-center justify-center gap-2 bg-[hsl(var(--gold))] px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--navy))]" data-private-viewing><CalendarCheck size={16} aria-hidden="true" /> Request private viewing</button>
             <button type="button" aria-pressed={saved} onClick={onShortlist} className="inline-flex items-center justify-center gap-2 border border-[hsl(var(--gold))] px-4 py-3 text-xs uppercase tracking-widest text-[hsl(var(--gold))]" data-shortlist>
               {saved ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}{saved ? 'Shortlisted' : 'Add to shortlist'}
             </button>
           </div>
-          <p className="mt-3 text-[10px] leading-relaxed text-[hsl(var(--ivory)/0.45)]">Sandbox: shortlist and viewing requests stay in this browser. Nothing is booked or sent.</p>
+          <p className="mt-3 text-[10px] leading-relaxed text-[hsl(var(--ivory)/0.45)]">{privateStage ? 'Private review environment. Viewing requests go to the staging reviewer.' : 'Sandbox: shortlist and viewing requests stay in this browser. Nothing is booked or sent.'}</p>
         </aside>
 
         <div className="min-w-0">
+          {aircraft.id === 'hondajet-elite-ii' ? (
+            <HondaJetGroundDisplay />
+          ) : (
           <div ref={viewer} tabIndex={0} onKeyDown={onKey} aria-roledescription="cabin viewer" aria-label={`${zone.label}, view ${index + 1} of ${zones.length}. Use left and right arrow keys to change area.`}
             className="relative aspect-[3/2] w-full overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] lg:aspect-[16/9]">
             {imageBroken ? (
@@ -149,7 +163,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
               <button type="button" onClick={() => go(prevZone.id)} aria-label={`Back to ${prevZone.label}`} title={`Back to ${prevZone.label}`} style={{ left: '90%', top: '78%' }} data-hotspot={prevZone.id}
                 className="absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[hsl(var(--ivory)/0.7)] bg-black/45 text-[hsl(var(--ivory))] backdrop-blur-sm hover:bg-[hsl(var(--ivory))] hover:text-[hsl(var(--navy))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[hsl(var(--gold))]"><ChevronLeft size={16} aria-hidden="true" /></button>
             )}
-            <span className="absolute bottom-3 left-3 max-w-[70%] bg-black/65 px-2 py-1 text-[10px] leading-tight">{single ? 'Original cabin illustration · not photography' : RENDER_LABEL} · not a 360° panorama</span>
+            <span className="absolute bottom-3 left-3 max-w-[70%] bg-black/65 px-2 py-1 text-[10px] leading-tight">{aircraft.fullName} · {single ? 'Cabin illustration' : 'Interior design concept'} · Exact interior unverified</span>
             <div className="absolute right-3 top-3 flex gap-2">
               {zones.length > 1 && (<>
                 <button type="button" aria-label="Previous area" onClick={() => prevZone && go(prevZone.id)} className="grid h-11 w-11 place-items-center bg-black/55 hover:bg-black/80"><ChevronLeft size={20} aria-hidden="true" /></button>
@@ -159,6 +173,8 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
             </div>
             <p className="absolute left-3 top-3 bg-black/55 px-2 py-1 text-xs uppercase tracking-[0.18em]" aria-live="polite" data-zone-label>{zone.label}</p>
           </div>
+
+          )}
 
           {zones.length > 1 && (
             <ul className="flex gap-2 overflow-x-auto p-3 lg:p-4" aria-label="Cabin areas" data-thumbs>
@@ -205,10 +221,9 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
             )}
             {panel === 'plan' && (
               <div>
-                <h3 className="mb-3 text-lg" style={{ fontFamily: 'var(--font-heading)' }}>Floor plan and head clearance</h3>
+                <h3 className="mb-3 text-lg" style={{ fontFamily: 'var(--font-heading)' }}>Floor plan</h3>
                 <CabinFloorPlan plan={plan} activeZone={zone.id} onSelect={go} tall label={`Overhead plan of ${aircraft.fullName}, ${config.label}`} zoneLabels={zoneLabels} />
                 <p className="mt-2 text-xs text-[hsl(var(--ivory)/0.7)]">{seatsLine}. Cabin {inchesToFtIn(aircraft.cabinLengthIn)} × {inchesToFtIn(aircraft.cabinWidthIn)} (audited).</p>
-                <div className="mt-8 border-t border-[hsl(var(--ivory)/0.15)] pt-6"><HeadClearance cabinHeightIn={aircraft.cabinHeightIn} cabinWidthIn={aircraft.cabinWidthIn} aircraftName={aircraft.fullName} /></div>
               </div>
             )}
             {panel === 'specs' && (
@@ -260,13 +275,14 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
             <div className="flex items-start justify-between"><h3 className="text-xl" style={{ fontFamily: 'var(--font-heading)' }}>Private viewing · {aircraft.model}</h3>
               <button type="button" aria-label="Close" onClick={() => setViewing(null)}><X size={18} aria-hidden="true" /></button></div>
             {viewing === 'sent' ? (
-              <p role="status" className="mt-4 text-sm leading-relaxed">Request recorded in this browser only. Nothing was sent and no viewing is booked: this is a sandbox, and the {aircraft.fullName} is a model, not an aircraft for sale.</p>
+              <p role="status" className="mt-4 text-sm leading-relaxed">{privateStage ? 'Your request is in the private review inbox. Reference ' + viewingReference.current : 'Request recorded in this browser only. No viewing is booked.'}</p>
             ) : (
               <form onSubmit={submitViewing} className="mt-4 space-y-3 text-sm">
                 <label className="block">Name<input name="name" required className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
                 <label className="block">Email<input name="email" type="email" required className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
                 <label className="block">Preferred date<input name="date" type="date" className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
-                <button type="submit" className="w-full bg-[hsl(var(--gold))] px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--navy))]">Record request (sandbox)</button>
+                {viewing === 'failed' && <p role="alert">{privateStage ? 'Receipt could not be confirmed. Check your details and retry.' : 'This browser could not save your request. Allow site storage or free up space, then try again.'}</p>}
+                <button type="submit" disabled={sending} className="w-full bg-[hsl(var(--gold))] px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--navy))]">{sending ? 'Submitting…' : privateStage ? 'Submit for private review' : 'Record request (sandbox)'}</button>
               </form>
             )}
           </div>

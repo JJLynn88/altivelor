@@ -16,6 +16,56 @@ describe('cabin tour resolver', () => {
     }
   });
 
+  it('keeps registered scenes inside their model directory and excludes the disputed dining view', () => {
+    for (const aircraft of SHOWROOM_AIRCRAFT.filter(a => hasFullTour(a.id))) {
+      for (const zone of resolveTour(aircraft)!.definition.zones) {
+        expect(zone.image).toBe(`/media/cabins/${aircraft.id}/${zone.id}.jpg`);
+      }
+    }
+    expect(resolveTour(byId('g650er'))!.definition.zones.map(zone => zone.id)).not.toContain('dining');
+  });
+
+  it('keeps the Piper main cabin to four opposing passenger seats', () => {
+    const aircraft = byId('piper-m600');
+    const config = resolveTour(aircraft)!.definition.configs[0]!;
+    expect(config.segments).toEqual([{ kind: 'club', len: 1, zone: 'cabin', count: 2 }]);
+    expect(planFor(aircraft, config).seats).toBe(4);
+  });
+
+  it('draws eight seats in two clubs for the 360ER executive configuration', () => {
+    const aircraft = byId('king-air-360er');
+    const config = resolveTour(aircraft)!.definition.configs[0]!;
+    expect(config.segments.map(segment => segment.kind)).toEqual(['galley', 'club', 'club', 'lav']);
+    expect(planFor(aircraft, config).seats).toBe(8);
+  });
+
+  it('shows the King Air 360 aft lavatory beyond two four-seat clubs', () => {
+    const aircraft = byId('king-air-360');
+    const definition = resolveTour(aircraft)!.definition;
+    const config = definition.configs[0]!;
+    expect(config.segments.map(segment => segment.kind)).toEqual(['club', 'club', 'lav']);
+    expect(config.segments[2]?.zone).toBe('aft-cabin');
+    expect(planFor(aircraft, config).seats).toBe(8);
+  });
+
+  it('places the Hawker club and divan seats behind the flight deck with the aisle clear', () => {
+    const aircraft = byId('hawker-900xp');
+    const plan = planFor(aircraft, resolveTour(aircraft)!.definition.configs[0]!);
+    expect(plan.regions[0]).toMatchObject({ kind: 'cockpit', x1: 0 });
+    expect(plan.seats).toBe(8);
+    const chairs = plan.elements.filter(e => e.type === 'seat');
+    expect(chairs.map(e => e.facing)).toEqual(['aft', 'aft', 'forward', 'forward', 'forward']);
+    expect(chairs.every(e => e.x >= 0 && (e.y > 0 || e.y + e.h < 0))).toBe(true);
+  });
+
+  it('keeps the HondaJet executive club clear of the aisle and flight deck', () => {
+    const aircraft = byId('hondajet-elite-ii');
+    const plan = planFor(aircraft, resolveTour(aircraft)!.definition.configs[0]!);
+    const seats = plan.elements.filter(e => e.type === 'seat');
+    expect(seats.map(e => e.facing)).toEqual(['aft', 'aft', 'forward', 'forward']);
+    expect(seats.every(e => e.x > 0 && (e.y > 0 || e.y + e.h < 0))).toBe(true);
+  });
+
   it('ships every registered scene image and never claims a 360 panorama', () => {
     for (const a of SHOWROOM_AIRCRAFT.filter((x) => hasFullTour(x.id))) {
       const def = resolveTour(a)!.definition;

@@ -56,9 +56,11 @@ export default function CabinFloorPlan({ plan, activeZone, onSelect, label, zone
           );
         })}
         {plan.elements.map((e, i) => (
-          <rect key={i} x={tx(e.x)} y={ty(e.y)} width={e.w} height={e.h} rx={e.type === 'seat' ? 5 : 3} fill={FILL[e.type]} stroke="#0d1b2a" strokeWidth={0.8} pointerEvents="none">
-            {e.label ? <title>{e.label}</title> : null}
-          </rect>
+          <g key={i} pointerEvents="none">
+            <rect x={tx(e.x)} y={ty(e.y)} width={e.w} height={e.h} rx={e.type === 'seat' ? 5 : 3} fill={FILL[e.type]} stroke="#0d1b2a" strokeWidth={0.8} />
+            {e.facing && <rect x={tx(e.x + (e.facing === 'forward' ? e.w * .78 : 0))} y={ty(e.y)} width={e.w * .22} height={e.h} rx={2} fill="#846e47" />}
+            {(e.label || e.facing) && <title>{e.label ?? `${e.facing}-facing seat`}</title>}
+          </g>
         ))}
         <path pointerEvents="none" d={`M ${tx(x0 + 30)} ${ty(0) - 6} L ${tx(x0 + 14)} ${ty(0)} L ${tx(x0 + 30)} ${ty(0) + 6}`} fill="none" stroke="#d6b981" strokeWidth={1.2} />
         <text pointerEvents="none" x={tx(x0 + 38)} y={ty(0) + 4} fontSize={fs} fill="#d6b981" style={{ fontFamily: 'var(--font-sans)' }}>FWD</text>
