@@ -1,11 +1,7 @@
 name: Private staging smoke
 on:
   pull_request:
-    paths:
-      - 'Dockerfile.staging*'
-      - 'compose.private.yaml'
-      - 'private-review.nginx.conf'
-      - '.github/workflows/private-review-smoke.yml'
+    branches: ['integration/**']
   workflow_dispatch:
 permissions:
   contents: read
