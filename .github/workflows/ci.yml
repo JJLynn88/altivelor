@@ -68,3 +68,14 @@ jobs:
         run: npm run type-check
       - name: Build client and SSR bundles
         run: npm run build
+      - name: Check backend health against MySQL
+        env:
+          HOST: 127.0.0.1
+          PORT: 3100
+        run: |
+          node dist/server.bundle.mjs &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+            --max-time 3 http://127.0.0.1:3100/api/health |
+            jq -e '.status == "ok" and .database == "connected"'
