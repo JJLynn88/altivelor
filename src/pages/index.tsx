@@ -360,7 +360,7 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <Link
                 to="/charter-network"
                 className="inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-[hsl(var(--gold))] border border-[hsl(var(--gold))] px-6 py-3 hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"

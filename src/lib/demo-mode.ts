@@ -11,8 +11,9 @@ export function isAcademicDemo(): boolean {
   return import.meta.env.VITE_ACADEMIC_DEMO === 'true';
 }
 
-export const DEMO_DATA_NOTICE =
-  'Academic demonstration: synthetic listings and illustrative content. No real aircraft are offered, no transactions occur, and nothing entered is stored or sent.';
+export const DEMO_DATA_NOTICE = import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true'
+  ? 'Private staging with synthetic listings. Viewing requests are saved for the authorized reviewer. Use fictional contact details.'
+  :   'Academic demonstration: synthetic listings and illustrative content. No real aircraft are offered, no transactions occur, and nothing entered is stored or sent.';
 
 /**
  * When VITE_REQUIRE_PUBLICATION_APPROVAL=true, only renderings with a recorded human publication sign-off may appear.

@@ -5,9 +5,8 @@ import { SHOWROOM_AIRCRAFT } from './showroom-data';
 /**
  * Local stand-in for the /api surface in academic demonstration mode.
  *
- * Reads return synthetic data derived from the static catalog. Writes are acknowledged locally and are never
- * forwarded, so nothing typed into a demonstration journey can be stored or sent anywhere. Authentication
- * routes are left alone. Installed once from the client entry only when demonstration mode is enabled.
+ * Public demo writes are acknowledged locally. Authentication and the explicitly enabled private
+ * staging viewing inbox use their server endpoints. Installed only in demonstration mode.
  */
 
 const json = (body: unknown, status = 200) =>

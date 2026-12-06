@@ -76,39 +76,39 @@
     ]
   },
   "charterNetwork": {
-    "heading": "Turn Ownership Into Income",
-    "bodyText": "Altivelor's Charter Management Network connects aircraft owners with vetted operators across 68 countries. Our platform models charter revenue potential against your ownership costs, helping you understand the true net cost of ownership before you acquire.",
-    "disclaimer": "Demonstration figures",
+    "heading": "When your aircraft is available",
+    "bodyText": "Start with the days you intend to fly. Use the remaining calendar to explore charter availability, estimate receipts and prepare an operator proposal request.",
+    "disclaimer": "Illustrative planning tools",
     "ctaLabel": "Explore Charter Network",
     "stats": [
       {
         "id": "stat-1",
-        "label": "Avg. Charter Yield",
-        "value": "34%",
-        "subtext": "of annual fixed costs offset"
+        "value": "Revenue",
+        "label": "Model charter receipts",
+        "subtext": "Adjust utilization and hourly rate."
       },
       {
         "id": "stat-2",
-        "label": "Fleet Utilization Rate",
-        "value": "420 hrs",
-        "subtext": "average annual charter hours"
+        "value": "Calendar",
+        "label": "Protect owner dates",
+        "subtext": "Explore availability around your trips."
       },
       {
         "id": "stat-3",
-        "label": "Markets Served",
-        "value": "68",
-        "subtext": "countries in the network"
+        "value": "Operators",
+        "label": "Prepare a proposal request",
+        "subtext": "Describe the aircraft and your management needs."
       }
     ]
   },
   "transactionProcess": {
-    "heading": "Buyer to Seller. No Intermediaries.",
+    "heading": "From discovery to ownership",
     "steps": [
       {
         "id": "step-1",
         "number": "01",
         "title": "Discover",
-        "description": "Search verified inventory across the global marketplace."
+        "description": "Explore aircraft models and review the details of a listing."
       },
       {
         "id": "step-2",
@@ -120,7 +120,7 @@
         "id": "step-3",
         "number": "03",
         "title": "Transact",
-        "description": "Escrow & Settlement protects both parties through closing."
+        "description": "Review the proposed escrow and settlement steps before closing."
       },
       {
         "id": "step-4",
