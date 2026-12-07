@@ -2849,8 +2849,9 @@ export const SHOWROOM_AIRCRAFT: ShowroomAircraft[] = BASE_SHOWROOM_AIRCRAFT.map(
 // ─── Utility functions ────────────────────────────────────────────────────────
 
 export function inchesToFtIn(inches: number): string {
-  const ft = Math.floor(inches / 12);
-  const inRem = Math.round(inches % 12);
+  const roundedInches = Math.round(inches);
+  const ft = Math.floor(roundedInches / 12);
+  const inRem = roundedInches % 12;
   return `${ft} ft ${inRem} in`;
 }
 
