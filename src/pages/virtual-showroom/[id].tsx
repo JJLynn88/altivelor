@@ -533,7 +533,7 @@ export default function ShowroomDetailPage() {
           </div>
 
           {/* Altivelor Cabin Experience — Directive 012B */}
-          <div className="border-t border-[hsl(var(--gold)/0.1)] bg-[hsl(var(--navy))]">
+          <div id="passenger-scale" className="scroll-mt-24 border-t border-[hsl(var(--gold)/0.1)] bg-[hsl(var(--navy))]">
             <div className="max-w-[1440px] mx-auto px-6 lg:px-12 py-8">
               <div className="flex items-baseline gap-3 mb-6">
                 <h2 className="text-lg font-normal text-[hsl(var(--ivory))]" style={{ fontFamily: 'var(--font-heading)' }}>

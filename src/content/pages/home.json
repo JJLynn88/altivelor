@@ -1,4 +1,68 @@
 {
+  "editorial": {
+    "hero": {
+      "eyebrow": "A higher standard of private aviation",
+      "firstLine": "Beyond ownership.",
+      "secondLine": "Above expectation.",
+      "intro": "Discover, acquire and experience the world's finest aircraft with extraordinary confidence.",
+      "primary": "Explore Aircraft",
+      "secondary": "Discover Your Aircraft"
+    },
+    "collection": {
+      "eyebrow": "The Altivelor Collection",
+      "firstLine": "Exceptional aircraft.",
+      "secondLine": "Extraordinary possibilities.",
+      "all": "View all aircraft",
+      "details": "Explore the experience",
+      "ownership": "Ownership costs",
+      "note": "Aircraft model showcases. Browse the Exchange for listings."
+    },
+    "showroom": {
+      "eyebrow": "The Virtual Showroom",
+      "title": "Step inside before you step aboard.",
+      "body": "Walk through the Gulfstream G800, compare cabin proportions at your own height, and explore the layout from galley to aft lounge.",
+      "tour": "Enter the G800 showroom",
+      "plan": "Explore the floor plan",
+      "passenger": "Compare passenger scale"
+    },
+    "mission": {
+      "eyebrow": "Altivelor Intelligence · Mission Studio",
+      "title": "Your world. Your aircraft.",
+      "body": "Choose a city on the map to start a mission. Refine your destinations and passenger needs in Mission Studio to screen aircraft for range and cost.",
+      "action": "Build your mission"
+    },
+    "ownership": {
+      "eyebrow": "Ownership Intelligence",
+      "title": "See the whole cost of ownership.",
+      "body": "Compare acquisition, annual operations and charter revenue scenarios using assumptions you can inspect and adjust.",
+      "action": "Model ownership costs"
+    },
+    "standard": {
+      "eyebrow": "Altivelor Approved",
+      "title": "The Altivelor Standard.",
+      "body": "Our verification framework sets out what must be reviewed before an aircraft or seller earns approval.",
+      "action": "Explore our verification framework"
+    },
+    "seller": {
+      "eyebrow": "Sell your aircraft",
+      "title": "Discretion from the first conversation.",
+      "body": "Owners and brokers can submit an aircraft for review. The process protects confidentiality, broker relationships, commissions and introductions.",
+      "action": "Begin a listing"
+    },
+    "one": {
+      "eyebrow": "Altivelor One",
+      "title": "Beyond the acquisition.",
+      "body": "Explore the member area and partner network. Aircraft management, charter, insurance, maintenance and preferred providers form the planned ownership ecosystem.",
+      "action": "Open the member area",
+      "alliance": "Explore Altivelor Alliance"
+    },
+    "privateClient": {
+      "eyebrow": "Altivelor Reserve · Private Client",
+      "title": "Let’s talk about what comes next.",
+      "advice": "Speak with the Private Office",
+      "access": "Private client access"
+    }
+  },
   "hero": {
     "headline": "Find your aircraft.",
     "subheadline": "Step inside the cabin, match an aircraft to the routes you fly, and understand what it takes to own it.",
