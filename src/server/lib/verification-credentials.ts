@@ -47,7 +47,7 @@ export function publicVerificationStatus(
   now: Date,
 ): PublicVerificationEntry[] {
   return grants
-    .filter((grant) => PUBLIC_DIMENSIONS.has(grant.dimension))
+    .filter((grant) => PUBLIC_DIMENSIONS.has(grant.dimension) && grant.issuedAt.getTime() <= now.getTime())
     .map((grant) => ({
       dimension: grant.dimension,
       status: grantStatus(grant, now),
@@ -98,7 +98,7 @@ export function evaluateListingApproval(
   grants: readonly VerificationGrant[],
   now: Date,
 ): ListingApproval {
-  const active = grants.filter((grant) => grantStatus(grant, now) === 'active');
+  const active = grants.filter((grant) => grant.issuedAt.getTime() <= now.getTime() && grantStatus(grant, now) === 'active');
   const versions = [...new Set(active.map((grant) => grant.criteriaVersion))].sort().reverse();
 
   for (const version of versions) {

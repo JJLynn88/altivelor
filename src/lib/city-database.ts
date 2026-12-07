@@ -21,9 +21,10 @@ export interface City {
   countryCode: string;
   lat: number;
   lon: number;
-  region: 'North America' | 'Europe' | 'Middle East' | 'Asia Pacific' | 'Latin America' | 'Africa';
+  airportElevationFt?: number | null;
+  region?: 'North America' | 'Europe' | 'Middle East' | 'Asia Pacific' | 'Latin America' | 'Africa';
   /** Approximate timezone offset from UTC (hours) — for display only */
-  utcOffset: number;
+  utcOffset?: number;
 }
 
 export const CITIES: City[] = [

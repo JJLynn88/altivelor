@@ -1,0 +1,15 @@
+FROM node:22.22.0-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --no-audit --no-fund
+COPY src ./src
+COPY public ./public
+COPY export-plugins ./export-plugins
+COPY drizzle ./drizzle
+COPY scripts ./scripts
+COPY airo-media.json index.html vite.config.ts tsconfig*.json postcss.config.js tailwind.config.js drizzle.config.ts ./
+ENV VITE_ACADEMIC_DEMO=true
+ENV VITE_PRIVATE_VIEWING_STAGE=true
+RUN npm run build
+USER node
+CMD ["node","dist/server.bundle.mjs"]

@@ -1,0 +1,362 @@
+[
+  {
+    "icao": "CYUL",
+    "iata": "YUL",
+    "name": "Montreal / Pierre Elliott Trudeau International Airport",
+    "city": "Montréal",
+    "countryCode": "CA",
+    "lat": 45.467837,
+    "lon": -73.742294,
+    "elevationFt": 118
+  },
+  {
+    "icao": "CYYZ",
+    "iata": "YYZ",
+    "name": "Toronto Pearson International Airport",
+    "city": "Toronto",
+    "countryCode": "CA",
+    "lat": 43.675935,
+    "lon": -79.629421,
+    "elevationFt": 569
+  },
+  {
+    "icao": "EGLF",
+    "iata": "FAB",
+    "name": "Farnborough Airport",
+    "city": "Farnborough, Hampshire",
+    "countryCode": "GB",
+    "lat": 51.275799,
+    "lon": -0.776333,
+    "elevationFt": 238
+  },
+  {
+    "icao": "EGLL",
+    "iata": "LHR",
+    "name": "London Heathrow Airport",
+    "city": "London",
+    "countryCode": "GB",
+    "lat": 51.470748,
+    "lon": -0.459909,
+    "elevationFt": 83
+  },
+  {
+    "icao": "KAPA",
+    "iata": "APA",
+    "name": "Centennial Airport",
+    "city": "Denver",
+    "countryCode": "US",
+    "lat": 39.57009888,
+    "lon": -104.848999,
+    "elevationFt": 5885
+  },
+  {
+    "icao": "KBNA",
+    "iata": "BNA",
+    "name": "Nashville International Airport",
+    "city": "Nashville",
+    "countryCode": "US",
+    "lat": 36.1245,
+    "lon": -86.6782,
+    "elevationFt": 599
+  },
+  {
+    "icao": "KBOS",
+    "iata": "BOS",
+    "name": "Boston Logan International Airport",
+    "city": "Boston",
+    "countryCode": "US",
+    "lat": 42.36197,
+    "lon": -71.0079,
+    "elevationFt": 20
+  },
+  {
+    "icao": "KDAL",
+    "iata": "DAL",
+    "name": "Dallas Love Field",
+    "city": "Dallas",
+    "countryCode": "US",
+    "lat": 32.844776,
+    "lon": -96.847653,
+    "elevationFt": 487
+  },
+  {
+    "icao": "KDEN",
+    "iata": "DEN",
+    "name": "Denver International Airport",
+    "city": "Denver",
+    "countryCode": "US",
+    "lat": 39.860027,
+    "lon": -104.673792,
+    "elevationFt": 5431
+  },
+  {
+    "icao": "KDFW",
+    "iata": "DFW",
+    "name": "Dallas Fort Worth International Airport",
+    "city": "Dallas-Fort Worth",
+    "countryCode": "US",
+    "lat": 32.896801,
+    "lon": -97.038002,
+    "elevationFt": 607
+  },
+  {
+    "icao": "KHPN",
+    "iata": "HPN",
+    "name": "Westchester County Airport",
+    "city": "White Plains",
+    "countryCode": "US",
+    "lat": 41.06700134277344,
+    "lon": -73.70760345458984,
+    "elevationFt": 439
+  },
+  {
+    "icao": "KJFK",
+    "iata": "JFK",
+    "name": "John F. Kennedy International Airport",
+    "city": "New York",
+    "countryCode": "US",
+    "lat": 40.639447,
+    "lon": -73.779317,
+    "elevationFt": 13
+  },
+  {
+    "icao": "KLAS",
+    "iata": "LAS",
+    "name": "Harry Reid International Airport",
+    "city": "Las Vegas",
+    "countryCode": "US",
+    "lat": 36.083361,
+    "lon": -115.151817,
+    "elevationFt": 2181
+  },
+  {
+    "icao": "KLAX",
+    "iata": "LAX",
+    "name": "Los Angeles International Airport",
+    "city": "Los Angeles",
+    "countryCode": "US",
+    "lat": 33.942501,
+    "lon": -118.407997,
+    "elevationFt": 125
+  },
+  {
+    "icao": "KMCO",
+    "iata": "MCO",
+    "name": "Orlando International Airport",
+    "city": "Orlando",
+    "countryCode": "US",
+    "lat": 28.429399490356445,
+    "lon": -81.30899810791016,
+    "elevationFt": 96
+  },
+  {
+    "icao": "KMDW",
+    "iata": "MDW",
+    "name": "Chicago Midway International Airport",
+    "city": "Chicago",
+    "countryCode": "US",
+    "lat": 41.785999,
+    "lon": -87.752403,
+    "elevationFt": 620
+  },
+  {
+    "icao": "KMIA",
+    "iata": "MIA",
+    "name": "Miami International Airport",
+    "city": "Miami",
+    "countryCode": "US",
+    "lat": 25.796011,
+    "lon": -80.289751,
+    "elevationFt": 8
+  },
+  {
+    "icao": "KOPF",
+    "iata": "OPF",
+    "name": "Miami-Opa Locka Executive Airport",
+    "city": "Miami",
+    "countryCode": "US",
+    "lat": 25.907,
+    "lon": -80.278397,
+    "elevationFt": 8
+  },
+  {
+    "icao": "KORD",
+    "iata": "ORD",
+    "name": "Chicago O'Hare International Airport",
+    "city": "Chicago",
+    "countryCode": "US",
+    "lat": 41.9786,
+    "lon": -87.9048,
+    "elevationFt": 680
+  },
+  {
+    "icao": "KPDK",
+    "iata": "PDK",
+    "name": "DeKalb Peachtree Airport",
+    "city": "Atlanta",
+    "countryCode": "US",
+    "lat": 33.87633,
+    "lon": -84.30213,
+    "elevationFt": 1003
+  },
+  {
+    "icao": "KPWK",
+    "iata": "PWK",
+    "name": "Chicago Executive Airport",
+    "city": "Chicago/Prospect Heights/Wheeling",
+    "countryCode": "US",
+    "lat": 42.114222,
+    "lon": -87.901494,
+    "elevationFt": 647
+  },
+  {
+    "icao": "KSDL",
+    "iata": "SCF",
+    "name": "Scottsdale Airport",
+    "city": "Scottsdale",
+    "countryCode": "US",
+    "lat": 33.622898101807,
+    "lon": -111.91100311279,
+    "elevationFt": 1510
+  },
+  {
+    "icao": "KSEA",
+    "iata": "SEA",
+    "name": "Seattle–Tacoma International Airport",
+    "city": "Seattle",
+    "countryCode": "US",
+    "lat": 47.447943,
+    "lon": -122.310276,
+    "elevationFt": 433
+  },
+  {
+    "icao": "KSFO",
+    "iata": "SFO",
+    "name": "San Francisco International Airport",
+    "city": "San Francisco",
+    "countryCode": "US",
+    "lat": 37.619806,
+    "lon": -122.374821,
+    "elevationFt": 13
+  },
+  {
+    "icao": "KTEB",
+    "iata": "TEB",
+    "name": "Teterboro Airport",
+    "city": "Teterboro",
+    "countryCode": "US",
+    "lat": 40.850101,
+    "lon": -74.060799,
+    "elevationFt": 9
+  },
+  {
+    "icao": "KVNY",
+    "iata": "VNY",
+    "name": "Van Nuys Airport",
+    "city": "Van Nuys",
+    "countryCode": "US",
+    "lat": 34.209801,
+    "lon": -118.489998,
+    "elevationFt": 802
+  },
+  {
+    "icao": "LFPB",
+    "iata": "LBG",
+    "name": "Paris-Le Bourget International Airport",
+    "city": "Paris",
+    "countryCode": "FR",
+    "lat": 48.962276,
+    "lon": 2.436539,
+    "elevationFt": 218
+  },
+  {
+    "icao": "LFPG",
+    "iata": "CDG",
+    "name": "Charles de Gaulle International Airport",
+    "city": "Paris (Roissy-en-France, Val-d'Oise)",
+    "countryCode": "FR",
+    "lat": 49.00896,
+    "lon": 2.554117,
+    "elevationFt": 392
+  },
+  {
+    "icao": "LSGG",
+    "iata": "GVA",
+    "name": "Geneva International Airport",
+    "city": "Geneva",
+    "countryCode": "CH",
+    "lat": 46.238098,
+    "lon": 6.10895,
+    "elevationFt": 1411
+  },
+  {
+    "icao": "MMMX",
+    "iata": "MEX",
+    "name": "Mexico City Benito Juárez International Airport",
+    "city": "Mexico City",
+    "countryCode": "MX",
+    "lat": 19.435822,
+    "lon": -99.07033,
+    "elevationFt": 7316
+  },
+  {
+    "icao": "MMTO",
+    "iata": "TLC",
+    "name": "Adolfo López Mateos International Airport",
+    "city": "Toluca",
+    "countryCode": "MX",
+    "lat": 19.3369,
+    "lon": -99.56583,
+    "elevationFt": 8466
+  },
+  {
+    "icao": "MYNN",
+    "iata": "NAS",
+    "name": "Lynden Pindling International Airport",
+    "city": "Nassau",
+    "countryCode": "BS",
+    "lat": 25.039,
+    "lon": -77.466202,
+    "elevationFt": 16
+  },
+  {
+    "icao": "OMDB",
+    "iata": "DXB",
+    "name": "Dubai International Airport",
+    "city": "Dubai",
+    "countryCode": "AE",
+    "lat": 25.24979,
+    "lon": 55.370992,
+    "elevationFt": 62
+  },
+  {
+    "icao": "RJTT",
+    "iata": "HND",
+    "name": "Tokyo Haneda International Airport",
+    "city": "Tokyo",
+    "countryCode": "JP",
+    "lat": 35.549678,
+    "lon": 139.786958,
+    "elevationFt": 35
+  },
+  {
+    "icao": "WSSS",
+    "iata": "SIN",
+    "name": "Singapore Changi Airport",
+    "city": "Singapore",
+    "countryCode": "SG",
+    "lat": 1.35019,
+    "lon": 103.994003,
+    "elevationFt": 22
+  },
+  {
+    "icao": "YSSY",
+    "iata": "SYD",
+    "name": "Sydney Kingsford Smith International Airport",
+    "city": "Sydney (Mascot)",
+    "countryCode": "AU",
+    "lat": -33.946098,
+    "lon": 151.177002,
+    "elevationFt": 21
+  }
+]

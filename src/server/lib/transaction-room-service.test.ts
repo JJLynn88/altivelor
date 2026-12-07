@@ -5,7 +5,6 @@ import {
   type RoomStore, type StoredRoom,
 } from './transaction-room-service';
 import type { EncryptedBlob } from './document-crypto';
-import type { HandoffTarget, TransactionRoom } from '../../lib/transaction-room';
 
 const KEY = Buffer.alloc(32, 7);
 process.env['DOCUMENT_ENCRYPTION_KEY'] = KEY.toString('hex');
@@ -21,17 +20,23 @@ function memoryStore(): RoomStore & { blobs: Map<string, EncryptedBlob & { mimeT
     async insertRoom(room, ownerUserId) { rooms.set(room.id, { room: structuredClone(room), ownerUserId, participants: [] }); },
     async getRoom(id) { const r = rooms.get(id); return r ? clone(r) : null; },
     async listRoomsFor() { return []; },
-    async saveRoom(room: TransactionRoom) { rooms.get(room.id)!.room = structuredClone(room); },
-    async putBlob(roomId, docId, blob, mimeType) {
-      const name = rooms.get(roomId)!.room.documents.find((d) => d.id === docId)?.fileName ?? docId;
-      blobs.set(`${roomId}/${docId}`, { ...blob, mimeType, fileName: name });
+    async saveRoom(room, mutation) {
+      if (mutation?.kind === 'document') {
+        const { docId, blob, mimeType } = mutation;
+        const fileName = room.documents.find((document) => document.id === docId)?.fileName ?? docId;
+        blobs.set(`${room.id}/${docId}`, { ...blob, mimeType, fileName });
+      }
+      if (mutation?.kind === 'participant') {
+        const participants = rooms.get(room.id)!.participants;
+        rooms.get(room.id)!.participants = [...participants.filter(({ userId }) => userId !== mutation.userId), { userId: mutation.userId, role: mutation.role }];
+      }
+      rooms.get(room.id)!.room = structuredClone(room);
     },
     async getBlob(roomId, docId) {
       const b = blobs.get(`${roomId}/${docId}`);
       const name = rooms.get(roomId)!.room.documents.find((d) => d.id === docId)?.fileName ?? docId;
       return b ? { blob: b, mimeType: b.mimeType, fileName: name } : null;
     },
-    async addParticipant(roomId, userId, role: HandoffTarget) { rooms.get(roomId)!.participants.push({ userId, role }); },
     async findUserIdByEmail(email) { return emails.get(email) ?? null; },
     async deleteRoom(id) { rooms.delete(id); },
   };
@@ -122,6 +127,24 @@ describe('partner access is assigned, consented and audited', () => {
     expect((await downloadDocument(store, insurer, id, 'doc-1')).bytes.equals(PDF)).toBe(true);
     expect(await status(() => downloadDocument(store, insurer, id, 'doc-2'))).toBe(404);
     expect(await status(() => applyAction(store, insurer, id, parseAction({ action: 'consent', target: 'insurance-intake', consented: false })))).toBe(403);
+  });
+
+  it('revokes a single document grant without withdrawing consent or other grants', async () => {
+    const { store, id } = await shared();
+    const target = 'insurance-intake';
+    await assignParticipant(store, admin, id, 'insurer@example.com', target);
+    await applyAction(store, owner, id, { action: 'consent', target, consented: true });
+    await applyAction(store, owner, id, { action: 'share', docId: 'doc-1', target });
+    await applyAction(store, owner, id, { action: 'share', docId: 'doc-2', target });
+    const revoke = parseAction({ action: 'revoke', docId: 'doc-1', target });
+
+    expect(await status(() => applyAction(store, insurer, id, revoke))).toBe(403);
+    await applyAction(store, owner, id, revoke);
+    await applyAction(store, owner, id, revoke);
+    expect(await status(() => downloadDocument(store, insurer, id, 'doc-1'))).toBe(404);
+    expect((await downloadDocument(store, insurer, id, 'doc-2')).bytes.equals(PDF)).toBe(true);
+    const view = await viewRoom(store, owner, id);
+    expect(view.events.filter(({ action }) => action === 'revoked insurance-intake access to registration (doc-1)')).toHaveLength(1);
   });
 
   it('revokes access on consent withdrawal and records every access in the audit log', async () => {

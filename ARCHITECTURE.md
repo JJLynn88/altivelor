@@ -245,3 +245,5 @@ media resolution, listing storage and verification behave exactly as before.
   never forwarded; `/api/auth/*` is untouched.
 - **Verification:** `scripts/audit-visual-slots.mjs` (imagery and placeholder audit) and `scripts/verify-demo-journeys.mjs`
   (journeys, asserting no write reaches the server) run against a dev server started with the flag.
+
+In the private-review Compose stack, nginx authenticates each login and overwrites the upstream X-Review-Identity header. The application port is internal to that stack. Only the private build enables showroom submissions to the MySQL review_viewing_requests inbox. The authenticated submitter, unique request reference and database receipt time form the submission record. The designated reviewer login can retrieve the latest 100 records through GET /api/private-viewings. No commercial message is triggered.

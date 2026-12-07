@@ -50,6 +50,8 @@ interface FormState {
   attestAuthority: boolean;
 }
 
+const MODEL_DRAFT_KEY = 'altivelor.seller.model-draft.v1';
+
 const EMPTY: FormState = {
   firstName: '', lastName: '', email: '', phone: '',
   company: '', country: '', sellerRole: '', authorityDocumentDescription: '',
@@ -75,6 +77,7 @@ export default function ExchangeSellerPage() {
   const [submittedRef, setSubmittedRef] = useState('');
   const [photos, setPhotos] = useState<PhotoFile[]>([]);
   const [photoError, setPhotoError] = useState('');
+  const [draftFeedback, setDraftFeedback] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
@@ -281,6 +284,42 @@ export default function ExchangeSellerPage() {
                 ) : (
                   <form onSubmit={handleSubmit} className="bg-white border border-[hsl(var(--gold)/0.3)] p-6 md:p-8" style={{ borderRadius: '2px' }}>
 
+                    <section className="mb-8 border-b border-[hsl(var(--gold)/0.4)] pb-5" aria-labelledby="seller-model-start">
+                      <h2 id="seller-model-start" className="text-lg font-semibold">Identify the aircraft</h2>
+                      <label className="mt-3 block text-sm">Fill in manufacturer and model from the showroom
+                        <select className="mt-1 block w-full border border-[hsl(var(--gold))] p-2 text-sm" value={
+                          SHOWROOM_AIRCRAFT.find(item => item.manufacturer === form.manufacturer && item.model === form.model)?.id ?? ''
+                        } onChange={event => {
+                          const aircraft = SHOWROOM_AIRCRAFT.find(item => item.id === event.target.value);
+                          if (aircraft) set({ manufacturer: aircraft.manufacturer, model: aircraft.model });
+                        }}>
+                          <option value="">Choose a model or enter it below</option>
+                          {SHOWROOM_AIRCRAFT.map(aircraft => <option key={aircraft.id} value={aircraft.id}>{aircraft.fullName}</option>)}
+                        </select>
+                      </label>
+                      <div className="mt-2 flex flex-wrap gap-3 text-xs">
+                        <button type="button" className="min-h-11 underline" onClick={() => {
+                          try {
+                            localStorage.setItem(MODEL_DRAFT_KEY, JSON.stringify({ manufacturer: form.manufacturer, model: form.model, year: form.year }));
+                            setDraftFeedback('Aircraft model and year saved in this browser.');
+                          } catch { setDraftFeedback('Browser storage is unavailable.'); }
+                        }}>Save model and year</button>
+                        <button type="button" className="min-h-11 underline" onClick={() => {
+                          try {
+                            const draft = JSON.parse(localStorage.getItem(MODEL_DRAFT_KEY) ?? 'null');
+                            if (!draft || ![draft.manufacturer, draft.model, draft.year].every(value => typeof value === 'string')) {
+                              setDraftFeedback('No saved model draft is available.');
+                              return;
+                            }
+                            set({ manufacturer: draft.manufacturer.slice(0, 100), model: draft.model.slice(0, 100), year: draft.year.slice(0, 4) });
+                            setDraftFeedback('Aircraft model and year restored.');
+                          } catch { setDraftFeedback('The saved model draft could not be read.'); }
+                        }}>Restore model and year</button>
+                      </div>
+                      <p className="text-xs" role="status">{draftFeedback}</p>
+                    </section>
+
+                    <h2 className="mb-4 text-lg font-semibold">Add aircraft information and media</h2>
                     {/* Seller identity */}
                     <div className="mb-8">
                       <p className="text-[10px] tracking-[0.25em] uppercase text-[hsl(var(--gold))] mb-5" style={{ fontFamily: 'var(--font-sans)' }}>
@@ -493,6 +532,11 @@ export default function ExchangeSellerPage() {
                       )}
                     </div>
 
+                    <section className="mb-4 border-t border-[hsl(var(--gold)/0.4)] pt-4" aria-label="Review listing">
+                      <h2 className="text-lg font-semibold">Review and submit</h2>
+                      <p className="mt-2 text-sm break-words">{[form.year, form.manufacturer, form.model].filter(Boolean).join(' ') || 'Aircraft identification pending'} · {photos.length} photo{photos.length === 1 ? '' : 's'}</p>
+                      <p className="text-xs">Submission sends the listing to private review.</p>
+                    </section>
                     {/* Disclaimer */}
                     <div className="mb-4 flex items-start gap-3">
                       <input

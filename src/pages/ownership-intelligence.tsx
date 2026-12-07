@@ -1,6 +1,6 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Info,
@@ -9,6 +9,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { ownership_intelligence } from 'virtual:content';
+import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import {
   AIRCRAFT_PROFILES,
   defaultInputsForProfile,
@@ -22,6 +23,7 @@ import SectionPanel from '@/components/ownership/SectionPanel';
 import MetricCard from '@/components/ownership/MetricCard';
 import OwnershipChart from '@/components/ownership/OwnershipChart';
 import CostBreakdownBar from '@/components/ownership/CostBreakdownBar';
+import OwnershipScenarioDashboard from '@/components/ownership/OwnershipScenarioDashboard';
 
 // ─── Comparison modes ─────────────────────────────────────────────────────────
 
@@ -37,10 +39,22 @@ const COMPARISON_LABELS = (mode: ComparisonMode): string => {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function OwnershipIntelligencePage() {
+  const [searchParams] = useSearchParams();
+  return searchParams.get('view') === 'illustrative' ? <IllustrativeCalculator /> : <OwnershipScenarioDashboard />;
+}
+
+function IllustrativeCalculator() {
   // Pre-select aircraft from ?aircraft= query param (passed from Virtual Showroom)
   const [searchParams] = useSearchParams();
   const aircraftParam = searchParams.get('aircraft');
-  const initialProfileId = AIRCRAFT_PROFILES.find((p) => p.id === aircraftParam)?.id ?? AIRCRAFT_PROFILES[3].id;
+  const requestedAircraft = SHOWROOM_AIRCRAFT.find((aircraft) => aircraft.id === aircraftParam || aircraft.fullName === aircraftParam);
+  const requestedProfile = AIRCRAFT_PROFILES.find((profile) => profile.id === (requestedAircraft?.id ?? aircraftParam));
+  const initialProfileId = requestedProfile?.id ?? AIRCRAFT_PROFILES[3].id;
+  const { state } = useLocation();
+  const estimate: unknown = state?.missionAnnualHours;
+  const missionHours = requestedProfile && typeof estimate === 'number' && Number.isFinite(estimate) && estimate > 0 && estimate <= 1500
+    ? Math.round(estimate)
+    : null;
 
   // Aircraft selection
   const [selectedProfileId, setSelectedProfileId] = useState(initialProfileId);
@@ -48,6 +62,18 @@ export default function OwnershipIntelligencePage() {
 
   // Inputs state
   const [inputs, setInputs] = useState<OwnershipInputs>(() => defaultInputsForProfile(profile, 300));
+  const [appliedMissionHours, setAppliedMissionHours] = useState<number | null>(null);
+
+  // Browser history state is unavailable to the server during a direct reload.
+  useEffect(() => {
+    setAppliedMissionHours(missionHours);
+    if (missionHours !== null) {
+      setInputs((previous) => ({
+        ...previous,
+        operating: { ...previous.operating, annualFlightHours: missionHours },
+      }));
+    }
+  }, [missionHours]);
 
   // When profile changes, reset inputs
   const handleProfileChange = useCallback((id: string) => {
@@ -159,6 +185,12 @@ export default function OwnershipIntelligencePage() {
               <div>
                 {/* Aircraft selector */}
                 <div className="bg-[hsl(var(--navy))] p-4 mb-4" style={{ borderRadius: '2px' }}>
+                  {aircraftParam && !requestedProfile && (
+                    <p role="status" className="mb-4 border-l-2 border-[hsl(var(--gold))] pl-3 text-sm leading-relaxed text-[hsl(var(--ivory)/0.85)]">
+                      A dedicated ownership profile for {requestedAircraft?.fullName ?? 'the requested aircraft'} is unavailable.
+                      {' '}The calculator currently uses {profile.name}.
+                    </p>
+                  )}
                   <p className="text-[9px] tracking-[0.2em] uppercase text-[hsl(var(--gold))] mb-2" style={{ fontFamily: 'var(--font-sans)' }}>
                     Aircraft
                   </p>
@@ -191,11 +223,16 @@ export default function OwnershipIntelligencePage() {
                       value={inputs.operating.annualFlightHours}
                       onChange={(v) => setOp({ annualFlightHours: v })}
                       suffix="hrs/yr"
-                      step={25}
-                      min={50}
+                      step={1}
+                      min={0}
                       max={1500}
                       compact
                     />
+                    {appliedMissionHours !== null && (
+                      <p className="text-xs leading-relaxed text-[hsl(var(--ivory)/0.7)]">
+                        Mission Studio estimated {appliedMissionHours} hours per year for trips the {requestedProfile?.name} covered in screening. Adjust the hours for your ownership scenario.
+                      </p>
+                    )}
                   </div>
                   <button
                     onClick={resetInputs}

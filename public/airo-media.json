@@ -67,7 +67,7 @@
   },
   "showroom/pc-12-ngx-interior": {
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-executive-cabi-7JOS4A.png"
+    "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-club.jpg"
   },
   "showroom/global-7500-interior": {
     "mediaType": "image",
@@ -75,7 +75,7 @@
   },
   "showroom/pc-12-ngx-cockpit": {
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-flight-deck-co-_VqTXU.png"
+    "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-flight-deck.jpg"
   },
   "showroom/g700-cockpit": {
     "mediaType": "image",
@@ -223,7 +223,8 @@
   },
   "showroom/pc-12-ngx-cabin-env": {
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-a-pilatus-pc--GSs6PF.png"
+    "showroomUrl": "/media/cabins/pc-12-ngx/club.jpg",
+    "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-club.jpg"
   },
   "showroom/king-air-360-cabin-env": {
     "mediaType": "generated",
@@ -231,6 +232,7 @@
   },
   "showroom/phenom-300e-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/phenom-300e/club.jpg",
     "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-an-embraer-ph-LCO-k8.png"
   },
   "showroom/challenger-3500-cabin-env": {
@@ -279,6 +281,7 @@
   },
   "showroom/global-7500-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/global-7500/club-lounge.jpg",
     "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--H54--Z.png"
   },
   "showroom/g280-cabin-env": {
@@ -303,6 +306,7 @@
   },
   "showroom/vision-jet-sf50-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/vision-jet-sf50/club.jpg",
     "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--mxsHKv.png"
   },
   "showroom/tbm-960-cabin-env": {
@@ -315,7 +319,7 @@
   },
   "showroom/citation-cj4-gen2-cabin-env": {
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--8WmVa-.png"
+    "currentUrl": "/airo-assets/uploads/citation-cj4-gen2-forward-divan.jpg"
   },
   "showroom/learjet-75-liberty-cabin-env": {
     "mediaType": "generated",
@@ -327,7 +331,7 @@
   },
   "showroom/citation-xls-gen2-cabin-env": {
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--TGcYe8.png"
+    "currentUrl": "/airo-assets/uploads/citation-xls-gen2-reference-cabin.jpg"
   },
   "showroom/king-air-260-exterior": {
     "mediaType": "image",
@@ -339,6 +343,7 @@
   },
   "showroom/king-air-260-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/king-air-260/club.jpg",
     "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--9kJX6T.png"
   },
   "showroom/king-air-360er-cabin-env": {

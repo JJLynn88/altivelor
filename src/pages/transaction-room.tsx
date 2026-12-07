@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { Download, FileCheck2, ShieldAlert } from 'lucide-react';
 import {
   advanceHandoff, attachDocument, checklistProgress, createRoom, exportRoom, INSURANCE_CHECKLIST, readyForInsuranceIntake, renewalReminders,
-  ROLE_LABEL, RoomError, setConsent, shareDocument, visibleDocuments, type Actor, type HandoffStatus, type HandoffTarget, type RoomRole, type TransactionRoom,
+  revokeDocumentAccess, ROLE_LABEL, RoomError, setConsent, shareDocument, visibleDocuments, type Actor, type HandoffStatus, type HandoffTarget, type RoomRole, type TransactionRoom,
 } from '@/lib/transaction-room';
 
 const OWNER: Actor = { role: 'owner', id: 'demo-owner' };
@@ -57,6 +57,10 @@ export default function TransactionRoomPage() {
             Insurance, counsel, escrow and title roles are neutral placeholders: no agreement, endorsement or provider capability is confirmed. Files are not uploaded anywhere; only their names and sizes are kept in this tab.</p>
         </div>
 
+        <p className="mt-4 text-sm text-[hsl(var(--navy)/0.8)]">
+          For acquisition planning, see the <a className="underline" href="https://nbaa.org/flight-department-administration/aircraft-registration-transactions/aircraft-transactions-guide/">NBAA Aircraft Transactions Guide</a>.
+        </p>
+
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <label htmlFor="viewer" className="text-xs uppercase tracking-[0.12em] text-[hsl(var(--navy)/0.7)]">View as</label>
           <select id="viewer" className="border border-[hsl(var(--gold)/0.4)] bg-white px-3 py-2 text-sm" value={viewer} onChange={(e) => setViewer(e.target.value as RoomRole)}>
@@ -85,6 +89,12 @@ export default function TransactionRoomPage() {
                     </label>
                     {TARGETS.filter((target) => room.handoffs.find((h) => h.target === target)?.consented && doc.status !== 'requested' && !doc.sharedWith.includes(target)).map((target) => (
                       <button key={target} type="button" className={btn} onClick={() => run(() => { shareDocument(room, OWNER, doc.id, target); return `Shared with ${ROLE_LABEL[target]}.`; })}>Share → {ROLE_LABEL[target].split(' ')[0]}</button>
+                    ))}
+                    {TARGETS.filter((target) => doc.sharedWith.includes(target)).map((target) => (
+                      <button key={target} type="button" className={btn} onClick={() => run(() => {
+                        revokeDocumentAccess(room, OWNER, doc.id, target);
+                        return `Access removed for ${ROLE_LABEL[target]}.`;
+                      })}>Revoke access · {ROLE_LABEL[target].split(' (')[0]}</button>
                     ))}
                   </div>
                 )}
