@@ -1040,6 +1040,7 @@ export default function MissionStudioPage() {
                                 <Star className="w-3 h-3" />Explore Aircraft
                               </Link>
                               <Link to={ownershipPath(rec.showroomId)}
+                                state={{ missionAnnualHours: rec.annualFlightHours }}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--navy))] transition-colors">
                                 <BarChart2 className="w-3 h-3" />Ownership Costs
                               </Link>

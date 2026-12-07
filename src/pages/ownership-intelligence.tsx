@@ -1,6 +1,6 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Info,
@@ -44,6 +44,11 @@ export default function OwnershipIntelligencePage() {
   const requestedAircraft = SHOWROOM_AIRCRAFT.find((aircraft) => aircraft.id === aircraftParam || aircraft.fullName === aircraftParam);
   const requestedProfile = AIRCRAFT_PROFILES.find((profile) => profile.id === (requestedAircraft?.id ?? aircraftParam));
   const initialProfileId = requestedProfile?.id ?? AIRCRAFT_PROFILES[3].id;
+  const { state } = useLocation();
+  const estimate: unknown = state?.missionAnnualHours;
+  const missionHours = requestedProfile && typeof estimate === 'number' && Number.isFinite(estimate) && estimate > 0 && estimate <= 1500
+    ? Math.round(estimate)
+    : null;
 
   // Aircraft selection
   const [selectedProfileId, setSelectedProfileId] = useState(initialProfileId);
@@ -51,6 +56,18 @@ export default function OwnershipIntelligencePage() {
 
   // Inputs state
   const [inputs, setInputs] = useState<OwnershipInputs>(() => defaultInputsForProfile(profile, 300));
+  const [appliedMissionHours, setAppliedMissionHours] = useState<number | null>(null);
+
+  // Browser history state is unavailable to the server during a direct reload.
+  useEffect(() => {
+    setAppliedMissionHours(missionHours);
+    if (missionHours !== null) {
+      setInputs((previous) => ({
+        ...previous,
+        operating: { ...previous.operating, annualFlightHours: missionHours },
+      }));
+    }
+  }, [missionHours]);
 
   // When profile changes, reset inputs
   const handleProfileChange = useCallback((id: string) => {
@@ -200,11 +217,16 @@ export default function OwnershipIntelligencePage() {
                       value={inputs.operating.annualFlightHours}
                       onChange={(v) => setOp({ annualFlightHours: v })}
                       suffix="hrs/yr"
-                      step={25}
-                      min={50}
+                      step={1}
+                      min={0}
                       max={1500}
                       compact
                     />
+                    {appliedMissionHours !== null && (
+                      <p className="text-xs leading-relaxed text-[hsl(var(--ivory)/0.7)]">
+                        Mission Studio estimated {appliedMissionHours} hours per year for trips the {requestedProfile?.name} covered in screening. Adjust the hours for your ownership scenario.
+                      </p>
+                    )}
                   </div>
                   <button
                     onClick={resetInputs}
