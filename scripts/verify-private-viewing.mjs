@@ -59,10 +59,11 @@ try {
     await form.getByPlaceholder('James',{exact:true}).fill('Staging');
     await form.getByPlaceholder('Harrison',{exact:true}).fill('Review');
     await form.getByPlaceholder('james@example.com').fill(role+'@example.invalid');
-    await form.locator('select').first().selectOption(role);
+    await form.getByLabel('Seller role', { exact: false }).selectOption(role);
     if (role==='broker') await form.getByPlaceholder(/Describe the documentation establishing/).fill('Synthetic owner mandate for staging review only.');
-    await form.getByPlaceholder('Gulfstream',{exact:true}).fill('Gulfstream');
-    await form.getByPlaceholder('G500',{exact:true}).fill('G700');
+    await form.getByLabel('Fill in manufacturer and model from the showroom').selectOption('g700');
+    assert.equal(await form.getByPlaceholder('Gulfstream',{exact:true}).inputValue(),'Gulfstream');
+    assert.equal(await form.getByPlaceholder('G500',{exact:true}).inputValue(),'G700');
     await form.getByPlaceholder('2021',{exact:true}).fill('2025');
     await form.getByPlaceholder('e.g. 71234').fill('SYNTHETIC-'+role);
     await form.getByPlaceholder('32000000').fill('1000000');
