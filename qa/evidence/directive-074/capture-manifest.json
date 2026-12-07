@@ -14,15 +14,12 @@
       "status": 200,
       "heading": "Beyond ownership.Above expectation.",
       "finalPath": "/",
-      "overflow": 146,
+      "overflow": 0,
       "brokenImages": [],
       "file": "screenshots/home-390.jpg",
       "source": {
-        "commit": "f5db9dff8280af866f5e2fc6a83fd868938a6cf4",
-        "trackedWorktreeChanges": [
-          "M qa/evidence/directive-074/home-map-restored/1440.jpg",
-          " M qa/evidence/directive-074/home-map-restored/834.jpg"
-        ]
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
       }
     },
     {
@@ -74,10 +71,12 @@
       "heading": "Where does life take you?",
       "finalPath": "/mission-studio",
       "overflow": 0,
-      "brokenImages": [
-        "/airo-assets/images/pages/mission-studio/hero"
-      ],
-      "file": "screenshots/mission-studio-390.jpg"
+      "brokenImages": [],
+      "file": "screenshots/mission-studio-390.jpg",
+      "source": {
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
+      }
     },
     {
       "key": "showroom",
@@ -89,10 +88,12 @@
       "heading": "Walk through the world's finest aircraft cabins.",
       "finalPath": "/virtual-showroom",
       "overflow": 0,
-      "brokenImages": [
-        "/airo-assets/images/showroom/hero"
-      ],
-      "file": "screenshots/showroom-390.jpg"
+      "brokenImages": [],
+      "file": "screenshots/showroom-390.jpg",
+      "source": {
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
+      }
     },
     {
       "key": "showroom-compare",
@@ -442,7 +443,11 @@
       "finalPath": "/my-altivelor",
       "overflow": 0,
       "brokenImages": [],
-      "file": "screenshots/my-altivelor-390.jpg"
+      "file": "screenshots/my-altivelor-390.jpg",
+      "source": {
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
+      }
     },
     {
       "key": "verification-lookup",
@@ -492,11 +497,8 @@
       "brokenImages": [],
       "file": "screenshots/home-834.jpg",
       "source": {
-        "commit": "f5db9dff8280af866f5e2fc6a83fd868938a6cf4",
-        "trackedWorktreeChanges": [
-          "M qa/evidence/directive-074/home-map-restored/1440.jpg",
-          " M qa/evidence/directive-074/home-map-restored/834.jpg"
-        ]
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
       }
     },
     {
@@ -548,10 +550,12 @@
       "heading": "Where does life take you?",
       "finalPath": "/mission-studio",
       "overflow": 0,
-      "brokenImages": [
-        "/airo-assets/images/pages/mission-studio/hero"
-      ],
-      "file": "screenshots/mission-studio-834.jpg"
+      "brokenImages": [],
+      "file": "screenshots/mission-studio-834.jpg",
+      "source": {
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
+      }
     },
     {
       "key": "showroom",
@@ -563,10 +567,12 @@
       "heading": "Walk through the world's finest aircraft cabins.",
       "finalPath": "/virtual-showroom",
       "overflow": 0,
-      "brokenImages": [
-        "/airo-assets/images/showroom/hero"
-      ],
-      "file": "screenshots/showroom-834.jpg"
+      "brokenImages": [],
+      "file": "screenshots/showroom-834.jpg",
+      "source": {
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
+      }
     },
     {
       "key": "showroom-compare",
@@ -908,11 +914,15 @@
         }
       ],
       "status": 200,
-      "heading": "My Altivelor",
+      "heading": null,
       "finalPath": "/my-altivelor",
       "overflow": 0,
       "brokenImages": [],
-      "file": "screenshots/my-altivelor-834.jpg"
+      "file": "screenshots/my-altivelor-834.jpg",
+      "source": {
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
+      }
     },
     {
       "key": "verification-lookup",
@@ -962,11 +972,8 @@
       "brokenImages": [],
       "file": "screenshots/home-1440.jpg",
       "source": {
-        "commit": "f5db9dff8280af866f5e2fc6a83fd868938a6cf4",
-        "trackedWorktreeChanges": [
-          "M qa/evidence/directive-074/home-map-restored/1440.jpg",
-          " M qa/evidence/directive-074/home-map-restored/834.jpg"
-        ]
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
       }
     },
     {
@@ -1018,10 +1025,12 @@
       "heading": "Where does life take you?",
       "finalPath": "/mission-studio",
       "overflow": 0,
-      "brokenImages": [
-        "/airo-assets/images/pages/mission-studio/hero"
-      ],
-      "file": "screenshots/mission-studio-1440.jpg"
+      "brokenImages": [],
+      "file": "screenshots/mission-studio-1440.jpg",
+      "source": {
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
+      }
     },
     {
       "key": "showroom",
@@ -1033,10 +1042,12 @@
       "heading": "Walk through the world's finest aircraft cabins.",
       "finalPath": "/virtual-showroom",
       "overflow": 0,
-      "brokenImages": [
-        "/airo-assets/images/showroom/hero"
-      ],
-      "file": "screenshots/showroom-1440.jpg"
+      "brokenImages": [],
+      "file": "screenshots/showroom-1440.jpg",
+      "source": {
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
+      }
     },
     {
       "key": "showroom-compare",
@@ -1383,19 +1394,18 @@
         {
           "path": "/api/auth/get-session",
           "status": 500
-        },
-        {
-          "path": "/api/auth/get-session",
-          "status": 500
         }
       ],
       "status": 200,
-      "heading": "My Altivelor",
+      "heading": null,
       "finalPath": "/my-altivelor",
       "overflow": 0,
       "brokenImages": [],
       "file": "screenshots/my-altivelor-1440.jpg",
-      "error": "TimeoutError: page.screenshot: Timeout 15000ms exceeded."
+      "source": {
+        "commit": "334b28f6bac59bc7b4e4279bdc38a36ec0b5bc15",
+        "trackedWorktreeChanges": []
+      }
     },
     {
       "key": "verification-lookup",

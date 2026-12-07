@@ -36,3 +36,13 @@ Candidate review is in [PR #47](https://github.com/JJLynn88/altivelor/pull/47), 
 ## Local private review
 
 Use the repository's `compose.private.yaml` and the [private staging smoke workflow](../../../.github/workflows/private-review-smoke.yml) as the runnable reference. Use a dedicated synthetic database, a disposable password file outside Git, a unique review password for each synthetic role, and random secrets. Set `RELEASE_ID` to the exact candidate SHA, keep port 8480 on loopback, and run `docker compose -f compose.private.yaml up --build -d --wait gate`. Configure `STAGING_DOCUMENT_ENCRYPTION_KEY` with a random 32-byte hex value before using sandbox uploads. The outer gate requires a review login and private room operations also require an application account. Consult the workflow for request and role assertions.
+
+## Integrated checks
+
+- 629 local unit and service tests passed. The local authenticated smoke passed discovery, comparison, cabin exploration, ownership calculation and a viewing request through to the reviewer inbox. Owner and broker each uploaded a synthetic image privately and submitted a listing to the review inbox.
+- The review decision and attributed buyer inquiry remain open. Scoped verification status is present.
+- The private transaction room has authenticated UI and tested permission and referral isolation. The full cross-party browser journey remains open.
+- Insurance and ownership service screens are available for review. Durable ownership lifecycle and live quotation processing remain open.
+- THIRDHOME is recorded as a founder-confirmed prospective relationship. The consent and withdrawal sandbox passed focused tests. A partner-facing live integration remains open.
+- The commercial dashboard has verified admin-read boundaries. Full user and partner administration remain open.
+- The capture manifest records 96 screenshots across 32 pages and three widths. Follow-up captures verify the homepage overflow and the two unavailable header image fixes. The manifest identifies their source commit.
