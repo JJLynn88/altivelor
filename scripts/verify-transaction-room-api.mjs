@@ -3,6 +3,7 @@
 // Creates throwaway accounts with random passwords, promotes one to admin in the LOCAL database, and prints no credentials.
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createConnection } from 'mysql2/promise';
 
 const mysql = async (sql) => {
@@ -37,7 +38,16 @@ async function account(email, signUp = true) {
     return res;
   };
   const json = (body) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const r = await call(signUp ? '/api/auth/sign-up/email' : '/api/auth/sign-in/email', json({ email, password: PASSWORD, name: 'QA', ...(signUp ? {} : {}) }));
+  const path = signUp ? '/api/auth/sign-up/email' : '/api/auth/sign-in/email';
+  const credentials = json({ email, password: PASSWORD, name: 'QA' });
+  let r = await call(path, credentials);
+  if (r.status === 429) {
+    const retryAfter = Number(r.headers.get('retry-after')) || 11;
+    if (retryAfter <= 30) {
+      await delay((retryAfter + 1) * 1000);
+      r = await call(path, credentials);
+    }
+  }
   if (!r.ok) throw new Error(`auth failed for ${email.split('@')[0]}: ${r.status}`);
   return { email, call, json };
 }
