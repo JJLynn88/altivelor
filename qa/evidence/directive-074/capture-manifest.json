@@ -1,0 +1,1436 @@
+{
+  "source": {
+    "commit": "a709ca7b04bb207f4bca17e32953aaacb4a11a02",
+    "trackedWorktreeChanges": []
+  },
+  "review": "Loopback synthetic visual sweep. External requests and server writes blocked. Results do not attest authorization or real inventory.",
+  "results": [
+    {
+      "key": "home",
+      "path": "/",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Beyond ownership.Above expectation.",
+      "finalPath": "/",
+      "overflow": 146,
+      "brokenImages": [],
+      "file": "screenshots/home-390.jpg",
+      "source": {
+        "commit": "f5db9dff8280af866f5e2fc6a83fd868938a6cf4",
+        "trackedWorktreeChanges": [
+          "M qa/evidence/directive-074/home-map-restored/1440.jpg",
+          " M qa/evidence/directive-074/home-map-restored/834.jpg"
+        ]
+      }
+    },
+    {
+      "key": "collection",
+      "path": "/aircraft-exchange",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "The Collection",
+      "finalPath": "/aircraft-exchange",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/collection-390.jpg"
+    },
+    {
+      "key": "listing-detail",
+      "path": "/aircraft-exchange/9009",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G700",
+      "finalPath": "/aircraft-exchange/9009",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/listing-detail-390.jpg"
+    },
+    {
+      "key": "listing-compare",
+      "path": "/aircraft-exchange/compare?ids=9009,9001",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Aircraft Comparison",
+      "finalPath": "/aircraft-exchange/compare",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/listing-compare-390.jpg"
+    },
+    {
+      "key": "mission-studio",
+      "path": "/mission-studio",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Where does life take you?",
+      "finalPath": "/mission-studio",
+      "overflow": 0,
+      "brokenImages": [
+        "/airo-assets/images/pages/mission-studio/hero"
+      ],
+      "file": "screenshots/mission-studio-390.jpg"
+    },
+    {
+      "key": "showroom",
+      "path": "/virtual-showroom",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Walk through the world's finest aircraft cabins.",
+      "finalPath": "/virtual-showroom",
+      "overflow": 0,
+      "brokenImages": [
+        "/airo-assets/images/showroom/hero"
+      ],
+      "file": "screenshots/showroom-390.jpg"
+    },
+    {
+      "key": "showroom-compare",
+      "path": "/virtual-showroom/compare?ids=king-air-360,g700",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Cabin Comparison",
+      "finalPath": "/virtual-showroom/compare",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/showroom-compare-390.jpg"
+    },
+    {
+      "key": "g700",
+      "path": "/virtual-showroom/g700",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G700",
+      "finalPath": "/virtual-showroom/g700",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/g700-390.jpg"
+    },
+    {
+      "key": "g800",
+      "path": "/virtual-showroom/g800",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G800",
+      "finalPath": "/virtual-showroom/g800",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/g800-390.jpg"
+    },
+    {
+      "key": "king-air-360",
+      "path": "/virtual-showroom/king-air-360",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Beechcraft King Air 360",
+      "finalPath": "/virtual-showroom/king-air-360",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/king-air-360-390.jpg"
+    },
+    {
+      "key": "g650er",
+      "path": "/virtual-showroom/g650er",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G650ER",
+      "finalPath": "/virtual-showroom/g650er",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/g650er-390.jpg"
+    },
+    {
+      "key": "global-7500",
+      "path": "/virtual-showroom/global-7500",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Bombardier Global 7500",
+      "finalPath": "/virtual-showroom/global-7500",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/global-7500-390.jpg"
+    },
+    {
+      "key": "pc-12-ngx",
+      "path": "/virtual-showroom/pc-12-ngx",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Pilatus PC-12 NGX",
+      "finalPath": "/virtual-showroom/pc-12-ngx",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/pc-12-ngx-390.jpg"
+    },
+    {
+      "key": "phenom-300e",
+      "path": "/virtual-showroom/phenom-300e",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Embraer Phenom 300E",
+      "finalPath": "/virtual-showroom/phenom-300e",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/phenom-300e-390.jpg"
+    },
+    {
+      "key": "citation-latitude",
+      "path": "/virtual-showroom/citation-latitude",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Cessna Citation Latitude",
+      "finalPath": "/virtual-showroom/citation-latitude",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/citation-latitude-390.jpg"
+    },
+    {
+      "key": "aircraft-models",
+      "path": "/aircraft-models",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Every model, one place.",
+      "finalPath": "/aircraft-models",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/aircraft-models-390.jpg"
+    },
+    {
+      "key": "ownership-intelligence",
+      "path": "/ownership-intelligence",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Ownership Intelligence",
+      "finalPath": "/ownership-intelligence",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/ownership-intelligence-390.jpg"
+    },
+    {
+      "key": "exchange",
+      "path": "/exchange",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Direct. Verified. Confidential.",
+      "finalPath": "/exchange",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/exchange-390.jpg"
+    },
+    {
+      "key": "buyer-registration",
+      "path": "/exchange/buyer",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Register as a qualified buyer",
+      "finalPath": "/exchange/buyer",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/buyer-registration-390.jpg"
+    },
+    {
+      "key": "seller-listing",
+      "path": "/exchange/seller",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "List your aircraft",
+      "finalPath": "/exchange/seller",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/seller-listing-390.jpg"
+    },
+    {
+      "key": "buyer-mandates",
+      "path": "/exchange/mandates",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Confidential acquisition mandates",
+      "finalPath": "/exchange/mandates",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/buyer-mandates-390.jpg"
+    },
+    {
+      "key": "market-intelligence",
+      "path": "/market-intelligence",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "The private aviation intelligence terminal",
+      "finalPath": "/market-intelligence",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/market-intelligence-390.jpg"
+    },
+    {
+      "key": "transaction-room",
+      "path": "/transaction-room",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Transaction room",
+      "finalPath": "/transaction-room",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/transaction-room-390.jpg"
+    },
+    {
+      "key": "escrow-settlement",
+      "path": "/escrow-settlement",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Settlement services for high-value aircraft transactions",
+      "finalPath": "/escrow-settlement",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/escrow-settlement-390.jpg"
+    },
+    {
+      "key": "charter-network",
+      "path": "/charter-network",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Your aircraft. Working for you.",
+      "finalPath": "/charter-network",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/charter-network-390.jpg"
+    },
+    {
+      "key": "private-office",
+      "path": "/private-office",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Your aviation family office",
+      "finalPath": "/private-office",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/private-office-390.jpg"
+    },
+    {
+      "key": "partner-alliance",
+      "path": "/partner-alliance",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Ownership, extended beyond the aircraft.",
+      "finalPath": "/partner-alliance",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/partner-alliance-390.jpg"
+    },
+    {
+      "key": "sign-in",
+      "path": "/client-login",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": "Sign In",
+      "finalPath": "/client-login",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/sign-in-390.jpg",
+      "source": {
+        "commit": "f5db9dff8280af866f5e2fc6a83fd868938a6cf4",
+        "trackedWorktreeChanges": [
+          "M qa/evidence/directive-074/home-map-restored/1440.jpg",
+          " M qa/evidence/directive-074/home-map-restored/834.jpg"
+        ]
+      }
+    },
+    {
+      "key": "sign-up",
+      "path": "/signup",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": null,
+      "finalPath": "/signup",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/sign-up-390.jpg"
+    },
+    {
+      "key": "my-altivelor",
+      "path": "/my-altivelor",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": null,
+      "finalPath": "/my-altivelor",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/my-altivelor-390.jpg"
+    },
+    {
+      "key": "verification-lookup",
+      "path": "/verify/alt_review_fixture",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/verification/status/alt_review_fixture",
+          "status": 500
+        },
+        {
+          "path": "/api/verification/status/alt_review_fixture",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": "Verification status",
+      "finalPath": "/verify/alt_review_fixture",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/verification-lookup-390.jpg"
+    },
+    {
+      "key": "demo-disclosures",
+      "path": "/demo-credits",
+      "width": 390,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Media credits",
+      "finalPath": "/demo-credits",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/demo-disclosures-390.jpg"
+    },
+    {
+      "key": "home",
+      "path": "/",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Beyond ownership.Above expectation.",
+      "finalPath": "/",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/home-834.jpg",
+      "source": {
+        "commit": "f5db9dff8280af866f5e2fc6a83fd868938a6cf4",
+        "trackedWorktreeChanges": [
+          "M qa/evidence/directive-074/home-map-restored/1440.jpg",
+          " M qa/evidence/directive-074/home-map-restored/834.jpg"
+        ]
+      }
+    },
+    {
+      "key": "collection",
+      "path": "/aircraft-exchange",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "The Collection",
+      "finalPath": "/aircraft-exchange",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/collection-834.jpg"
+    },
+    {
+      "key": "listing-detail",
+      "path": "/aircraft-exchange/9009",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G700",
+      "finalPath": "/aircraft-exchange/9009",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/listing-detail-834.jpg"
+    },
+    {
+      "key": "listing-compare",
+      "path": "/aircraft-exchange/compare?ids=9009,9001",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Aircraft Comparison",
+      "finalPath": "/aircraft-exchange/compare",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/listing-compare-834.jpg"
+    },
+    {
+      "key": "mission-studio",
+      "path": "/mission-studio",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Where does life take you?",
+      "finalPath": "/mission-studio",
+      "overflow": 0,
+      "brokenImages": [
+        "/airo-assets/images/pages/mission-studio/hero"
+      ],
+      "file": "screenshots/mission-studio-834.jpg"
+    },
+    {
+      "key": "showroom",
+      "path": "/virtual-showroom",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Walk through the world's finest aircraft cabins.",
+      "finalPath": "/virtual-showroom",
+      "overflow": 0,
+      "brokenImages": [
+        "/airo-assets/images/showroom/hero"
+      ],
+      "file": "screenshots/showroom-834.jpg"
+    },
+    {
+      "key": "showroom-compare",
+      "path": "/virtual-showroom/compare?ids=king-air-360,g700",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Cabin Comparison",
+      "finalPath": "/virtual-showroom/compare",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/showroom-compare-834.jpg"
+    },
+    {
+      "key": "g700",
+      "path": "/virtual-showroom/g700",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G700",
+      "finalPath": "/virtual-showroom/g700",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/g700-834.jpg"
+    },
+    {
+      "key": "g800",
+      "path": "/virtual-showroom/g800",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G800",
+      "finalPath": "/virtual-showroom/g800",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/g800-834.jpg"
+    },
+    {
+      "key": "king-air-360",
+      "path": "/virtual-showroom/king-air-360",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Beechcraft King Air 360",
+      "finalPath": "/virtual-showroom/king-air-360",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/king-air-360-834.jpg"
+    },
+    {
+      "key": "g650er",
+      "path": "/virtual-showroom/g650er",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G650ER",
+      "finalPath": "/virtual-showroom/g650er",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/g650er-834.jpg"
+    },
+    {
+      "key": "global-7500",
+      "path": "/virtual-showroom/global-7500",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Bombardier Global 7500",
+      "finalPath": "/virtual-showroom/global-7500",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/global-7500-834.jpg"
+    },
+    {
+      "key": "pc-12-ngx",
+      "path": "/virtual-showroom/pc-12-ngx",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Pilatus PC-12 NGX",
+      "finalPath": "/virtual-showroom/pc-12-ngx",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/pc-12-ngx-834.jpg"
+    },
+    {
+      "key": "phenom-300e",
+      "path": "/virtual-showroom/phenom-300e",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Embraer Phenom 300E",
+      "finalPath": "/virtual-showroom/phenom-300e",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/phenom-300e-834.jpg"
+    },
+    {
+      "key": "citation-latitude",
+      "path": "/virtual-showroom/citation-latitude",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Cessna Citation Latitude",
+      "finalPath": "/virtual-showroom/citation-latitude",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/citation-latitude-834.jpg"
+    },
+    {
+      "key": "aircraft-models",
+      "path": "/aircraft-models",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Every model, one place.",
+      "finalPath": "/aircraft-models",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/aircraft-models-834.jpg"
+    },
+    {
+      "key": "ownership-intelligence",
+      "path": "/ownership-intelligence",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Ownership Intelligence",
+      "finalPath": "/ownership-intelligence",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/ownership-intelligence-834.jpg"
+    },
+    {
+      "key": "exchange",
+      "path": "/exchange",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Direct. Verified. Confidential.",
+      "finalPath": "/exchange",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/exchange-834.jpg"
+    },
+    {
+      "key": "buyer-registration",
+      "path": "/exchange/buyer",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Register as a qualified buyer",
+      "finalPath": "/exchange/buyer",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/buyer-registration-834.jpg"
+    },
+    {
+      "key": "seller-listing",
+      "path": "/exchange/seller",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "List your aircraft",
+      "finalPath": "/exchange/seller",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/seller-listing-834.jpg"
+    },
+    {
+      "key": "buyer-mandates",
+      "path": "/exchange/mandates",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Confidential acquisition mandates",
+      "finalPath": "/exchange/mandates",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/buyer-mandates-834.jpg"
+    },
+    {
+      "key": "market-intelligence",
+      "path": "/market-intelligence",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "The private aviation intelligence terminal",
+      "finalPath": "/market-intelligence",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/market-intelligence-834.jpg"
+    },
+    {
+      "key": "transaction-room",
+      "path": "/transaction-room",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Transaction room",
+      "finalPath": "/transaction-room",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/transaction-room-834.jpg"
+    },
+    {
+      "key": "escrow-settlement",
+      "path": "/escrow-settlement",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Settlement services for high-value aircraft transactions",
+      "finalPath": "/escrow-settlement",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/escrow-settlement-834.jpg"
+    },
+    {
+      "key": "charter-network",
+      "path": "/charter-network",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Your aircraft. Working for you.",
+      "finalPath": "/charter-network",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/charter-network-834.jpg"
+    },
+    {
+      "key": "private-office",
+      "path": "/private-office",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Your aviation family office",
+      "finalPath": "/private-office",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/private-office-834.jpg"
+    },
+    {
+      "key": "partner-alliance",
+      "path": "/partner-alliance",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Ownership, extended beyond the aircraft.",
+      "finalPath": "/partner-alliance",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/partner-alliance-834.jpg"
+    },
+    {
+      "key": "sign-in",
+      "path": "/client-login",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": null,
+      "finalPath": "/client-login",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/sign-in-834.jpg",
+      "source": {
+        "commit": "f5db9dff8280af866f5e2fc6a83fd868938a6cf4",
+        "trackedWorktreeChanges": [
+          "M qa/evidence/directive-074/home-map-restored/1440.jpg",
+          " M qa/evidence/directive-074/home-map-restored/834.jpg"
+        ]
+      }
+    },
+    {
+      "key": "sign-up",
+      "path": "/signup",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": "Create Account",
+      "finalPath": "/signup",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/sign-up-834.jpg"
+    },
+    {
+      "key": "my-altivelor",
+      "path": "/my-altivelor",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": "My Altivelor",
+      "finalPath": "/my-altivelor",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/my-altivelor-834.jpg"
+    },
+    {
+      "key": "verification-lookup",
+      "path": "/verify/alt_review_fixture",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/verification/status/alt_review_fixture",
+          "status": 500
+        },
+        {
+          "path": "/api/verification/status/alt_review_fixture",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": "Verification status",
+      "finalPath": "/verify/alt_review_fixture",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/verification-lookup-834.jpg"
+    },
+    {
+      "key": "demo-disclosures",
+      "path": "/demo-credits",
+      "width": 834,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Media credits",
+      "finalPath": "/demo-credits",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/demo-disclosures-834.jpg"
+    },
+    {
+      "key": "home",
+      "path": "/",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Beyond ownership.Above expectation.",
+      "finalPath": "/",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/home-1440.jpg",
+      "source": {
+        "commit": "f5db9dff8280af866f5e2fc6a83fd868938a6cf4",
+        "trackedWorktreeChanges": [
+          "M qa/evidence/directive-074/home-map-restored/1440.jpg",
+          " M qa/evidence/directive-074/home-map-restored/834.jpg"
+        ]
+      }
+    },
+    {
+      "key": "collection",
+      "path": "/aircraft-exchange",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "The Collection",
+      "finalPath": "/aircraft-exchange",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/collection-1440.jpg"
+    },
+    {
+      "key": "listing-detail",
+      "path": "/aircraft-exchange/9009",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G700",
+      "finalPath": "/aircraft-exchange/9009",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/listing-detail-1440.jpg"
+    },
+    {
+      "key": "listing-compare",
+      "path": "/aircraft-exchange/compare?ids=9009,9001",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Aircraft Comparison",
+      "finalPath": "/aircraft-exchange/compare",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/listing-compare-1440.jpg"
+    },
+    {
+      "key": "mission-studio",
+      "path": "/mission-studio",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Where does life take you?",
+      "finalPath": "/mission-studio",
+      "overflow": 0,
+      "brokenImages": [
+        "/airo-assets/images/pages/mission-studio/hero"
+      ],
+      "file": "screenshots/mission-studio-1440.jpg"
+    },
+    {
+      "key": "showroom",
+      "path": "/virtual-showroom",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Walk through the world's finest aircraft cabins.",
+      "finalPath": "/virtual-showroom",
+      "overflow": 0,
+      "brokenImages": [
+        "/airo-assets/images/showroom/hero"
+      ],
+      "file": "screenshots/showroom-1440.jpg"
+    },
+    {
+      "key": "showroom-compare",
+      "path": "/virtual-showroom/compare?ids=king-air-360,g700",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Cabin Comparison",
+      "finalPath": "/virtual-showroom/compare",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/showroom-compare-1440.jpg"
+    },
+    {
+      "key": "g700",
+      "path": "/virtual-showroom/g700",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G700",
+      "finalPath": "/virtual-showroom/g700",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/g700-1440.jpg"
+    },
+    {
+      "key": "g800",
+      "path": "/virtual-showroom/g800",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G800",
+      "finalPath": "/virtual-showroom/g800",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/g800-1440.jpg"
+    },
+    {
+      "key": "king-air-360",
+      "path": "/virtual-showroom/king-air-360",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Beechcraft King Air 360",
+      "finalPath": "/virtual-showroom/king-air-360",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/king-air-360-1440.jpg"
+    },
+    {
+      "key": "g650er",
+      "path": "/virtual-showroom/g650er",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Gulfstream G650ER",
+      "finalPath": "/virtual-showroom/g650er",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/g650er-1440.jpg"
+    },
+    {
+      "key": "global-7500",
+      "path": "/virtual-showroom/global-7500",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Bombardier Global 7500",
+      "finalPath": "/virtual-showroom/global-7500",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/global-7500-1440.jpg"
+    },
+    {
+      "key": "pc-12-ngx",
+      "path": "/virtual-showroom/pc-12-ngx",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Pilatus PC-12 NGX",
+      "finalPath": "/virtual-showroom/pc-12-ngx",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/pc-12-ngx-1440.jpg"
+    },
+    {
+      "key": "phenom-300e",
+      "path": "/virtual-showroom/phenom-300e",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Embraer Phenom 300E",
+      "finalPath": "/virtual-showroom/phenom-300e",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/phenom-300e-1440.jpg"
+    },
+    {
+      "key": "citation-latitude",
+      "path": "/virtual-showroom/citation-latitude",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Cessna Citation Latitude",
+      "finalPath": "/virtual-showroom/citation-latitude",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/citation-latitude-1440.jpg"
+    },
+    {
+      "key": "aircraft-models",
+      "path": "/aircraft-models",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Every model, one place.",
+      "finalPath": "/aircraft-models",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/aircraft-models-1440.jpg"
+    },
+    {
+      "key": "ownership-intelligence",
+      "path": "/ownership-intelligence",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Ownership Intelligence",
+      "finalPath": "/ownership-intelligence",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/ownership-intelligence-1440.jpg"
+    },
+    {
+      "key": "exchange",
+      "path": "/exchange",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Direct. Verified. Confidential.",
+      "finalPath": "/exchange",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/exchange-1440.jpg"
+    },
+    {
+      "key": "buyer-registration",
+      "path": "/exchange/buyer",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Register as a qualified buyer",
+      "finalPath": "/exchange/buyer",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/buyer-registration-1440.jpg"
+    },
+    {
+      "key": "seller-listing",
+      "path": "/exchange/seller",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "List your aircraft",
+      "finalPath": "/exchange/seller",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/seller-listing-1440.jpg"
+    },
+    {
+      "key": "buyer-mandates",
+      "path": "/exchange/mandates",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Confidential acquisition mandates",
+      "finalPath": "/exchange/mandates",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/buyer-mandates-1440.jpg"
+    },
+    {
+      "key": "market-intelligence",
+      "path": "/market-intelligence",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "The private aviation intelligence terminal",
+      "finalPath": "/market-intelligence",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/market-intelligence-1440.jpg"
+    },
+    {
+      "key": "transaction-room",
+      "path": "/transaction-room",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Transaction room",
+      "finalPath": "/transaction-room",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/transaction-room-1440.jpg"
+    },
+    {
+      "key": "escrow-settlement",
+      "path": "/escrow-settlement",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Settlement services for high-value aircraft transactions",
+      "finalPath": "/escrow-settlement",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/escrow-settlement-1440.jpg"
+    },
+    {
+      "key": "charter-network",
+      "path": "/charter-network",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Your aircraft. Working for you.",
+      "finalPath": "/charter-network",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/charter-network-1440.jpg"
+    },
+    {
+      "key": "private-office",
+      "path": "/private-office",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Your aviation family office",
+      "finalPath": "/private-office",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/private-office-1440.jpg"
+    },
+    {
+      "key": "partner-alliance",
+      "path": "/partner-alliance",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Ownership, extended beyond the aircraft.",
+      "finalPath": "/partner-alliance",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/partner-alliance-1440.jpg"
+    },
+    {
+      "key": "sign-in",
+      "path": "/client-login",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": "Sign In",
+      "finalPath": "/client-login",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/sign-in-1440.jpg",
+      "source": {
+        "commit": "f5db9dff8280af866f5e2fc6a83fd868938a6cf4",
+        "trackedWorktreeChanges": [
+          "M qa/evidence/directive-074/home-map-restored/1440.jpg",
+          " M qa/evidence/directive-074/home-map-restored/834.jpg"
+        ]
+      }
+    },
+    {
+      "key": "sign-up",
+      "path": "/signup",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": "Create Account",
+      "finalPath": "/signup",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/sign-up-1440.jpg"
+    },
+    {
+      "key": "my-altivelor",
+      "path": "/my-altivelor",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        },
+        {
+          "path": "/api/auth/get-session",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": "My Altivelor",
+      "finalPath": "/my-altivelor",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/my-altivelor-1440.jpg",
+      "error": "TimeoutError: page.screenshot: Timeout 15000ms exceeded."
+    },
+    {
+      "key": "verification-lookup",
+      "path": "/verify/alt_review_fixture",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [
+        {
+          "path": "/api/verification/status/alt_review_fixture",
+          "status": 500
+        },
+        {
+          "path": "/api/verification/status/alt_review_fixture",
+          "status": 500
+        }
+      ],
+      "status": 200,
+      "heading": "Verification status",
+      "finalPath": "/verify/alt_review_fixture",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/verification-lookup-1440.jpg"
+    },
+    {
+      "key": "demo-disclosures",
+      "path": "/demo-credits",
+      "width": 1440,
+      "pageErrors": [],
+      "failedApiReads": [],
+      "status": 200,
+      "heading": "Media credits",
+      "finalPath": "/demo-credits",
+      "overflow": 0,
+      "brokenImages": [],
+      "file": "screenshots/demo-disclosures-1440.jpg"
+    }
+  ]
+}
