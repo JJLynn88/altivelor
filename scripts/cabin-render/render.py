@@ -15,17 +15,20 @@ import bpy
 from mathutils import Vector
 
 PALETTES = {
+    "hondajet-elite-ii": ("#ECEAE6", "#D2CFCA", "#48494A", 8),
     "king-air-360": ("#F1E5D3", "#BA9375", "#392E2B", 5),
     "citation-latitude": ("#EFE4D6", "#E3D0B6", "#503931", 7),
     "g700": ("#F2EBE1", "#DFD0BA", "#3E302A", 8),
+    "g800": ("#F1E9DD", "#E2D5C3", "#30231C", 8),
 }
 model, output = sys.argv[sys.argv.index("--") + 1:]
 spec_path = Path(__file__).resolve().parents[2] / "src/lib/flagship-cabin-specs.json"
 specs = json.loads(spec_path.read_text())
 plate = specs["plate"]
-width = specs["models"][model]["widthIn"]
-height = specs["models"][model]["heightIn"]
-liner_color, seat_color, wood_color, window_height = PALETTES[model]
+model_specs = {**specs["models"], **specs["illustrativeModels"]}[model]
+width = model_specs["widthIn"]
+height = model_specs["heightIn"]
+liner_color, seat_color, wood_color, window_height = PALETTES.get(model, ("#EEE2CF", "#C8AC8B", "#47332A", 7))
 plate_width_in = plate["width"] / plate["unitsPerInch"]
 plate_height_in = plate["height"] / plate["unitsPerInch"]
 camera_z = (plate["floorY"] - plate["height"] / 2) / plate["unitsPerInch"]
@@ -62,7 +65,7 @@ leather = material("Fine-grain executive leather", seat_color, .43, bump=.24)
 welt = material("Leather piping", "#8D6D58", .52)
 thread = material("French stitching", "#F6E3C5", .69)
 wood = material("Satin walnut", wood_color, .34, bump=.1)
-carpet = material("Heathered wool", "#71675D", .91, bump=.42)
+carpet = material("Heathered wool", "#514A43" if model == "g800" else "#71675D", .91, bump=.42)
 rim = material("Anodized champagne trim", "#C7AA7D", .31, .78)
 shell = material("Cut fuselage edge", "#304454", .34, .62)
 window = material("Cool daylight through glazing", "#CBE2F0", .24, emission=.55)
@@ -162,14 +165,39 @@ box("Rear passage", (0, depth-1, height*.38), (width*.24, 2, height*.76), gap, 2
 box("Rear passage inset", (0, depth-2.3, height*.37), (width*.19, 1, height*.70), wall, 1.8)
 
 for side in (-1, 1):
-    # Slight inward toe makes the simplified sidewall glazing visible in section.
-    for index, y in enumerate((8, 24, 42)):
-        x = side * width * (.445 - index*.055)
-        z = height * (.51 - index*.011)
-        frame = oval("Oval inner window reveal", (x, y, z), (window_height*.39, 1.65, window_height*.79), wood)
-        glass = oval("Daylight aperture", (x, y-1.65, z+.22), (window_height*.32, .40, window_height*.62), window)
-        frame.rotation_euler.z = side * .24
-        glass.rotation_euler.z = side * .24
+    # Project the reveal onto the tapered SIDE liner. From the aisle a side
+    # window is seen obliquely, with its long axis running along the fuselage.
+    gulfstream = model in ("g500", "g600", "g650er", "g700", "g800")
+    radius_y, radius_z = (12.5, 9.2) if gulfstream else (7.5, window_height)
+    # Keep the G700 and G800 scale plates to one visible window station so the
+    # orthographic projection cannot make separate windows look paired.
+    for y_center in ((19,) if model in ("g700", "g800") else (15, 47)):
+        def aperture(scale, inset, name, mat):
+            vertices = []
+            for step in range(96):
+                angle = math.tau * step / 96
+                along, up = math.cos(angle), math.sin(angle)
+                if model == "hawker-900xp":
+                    # The 900XP walkthrough shows rounded corners and straighter sides.
+                    along = math.copysign(abs(along)**.58, along)
+                    up = math.copysign(abs(up)**.58, up)
+                y = y_center + scale * radius_y * along
+                z = height * .55 + scale * radius_z * up
+                contour = profile(y)
+                for first, second in zip(contour, contour[1:]):
+                    if first[2] <= z <= second[2]:
+                        t = (z - first[2]) / (second[2] - first[2])
+                        x = first[0] + t * (second[0] - first[0])
+                        vertices.append((side * (x - inset), y, z))
+                        break
+            mesh = bpy.data.meshes.new(name)
+            mesh.from_pydata(vertices, [], [tuple(range(len(vertices)))])
+            obj = bpy.data.objects.new(name, mesh)
+            scene.collection.objects.link(obj)
+            finish(obj, mat)
+        aperture(1.12, .7, "Upholstered window surround", welt)
+        aperture(1.04, .95, "Recessed gasket", gap)
+        aperture(1, 1.12, "Daylight glazing", window)
     path("Cove lighting", [(side*width*.291, 2, height*.862), (side*width*.291, 59, height*.862)], .32, lamp)
     # Seat dimensions are visual design inputs, not aircraft measurements.
     center = side * width * plate["seatOffsetFraction"]
@@ -239,6 +267,9 @@ scene.render.border_min_x = .5 - (width/2 + 6) / plate_width_in
 scene.render.border_max_x = .5 + (width/2 + 6) / plate_width_in
 scene.render.border_min_y = .065
 scene.render.border_max_y = (height + 18) / plate_height_in
+if output.endswith(".webp"):
+    scene.render.image_settings.file_format = "WEBP"
+    scene.render.image_settings.quality = 95
 scene.render.image_settings.color_mode = "RGBA"
 scene.view_settings.view_transform = "AgX"
 scene.render.filepath = str(Path(output).resolve())

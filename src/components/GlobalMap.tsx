@@ -256,6 +256,20 @@ export default function GlobalMap() {
 
   return (
     <div className="w-full">
+      <div className="mb-3 flex flex-wrap items-end gap-3">
+        <label className="grid min-w-0 grow gap-1 text-sm sm:max-w-xs">
+          Starting city
+          <select
+            className="min-h-11 w-full border border-white/30 bg-[hsl(var(--navy))] px-3 text-[hsl(var(--ivory))]"
+            value={selected?.id ?? ''}
+            onChange={(event) => setSelected(HUBS.find((hub) => hub.id === event.target.value) ?? null)}
+          >
+            <option value="">Choose a city</option>
+            {HUBS.map((hub) => <option key={hub.id} value={hub.id}>{hub.name}, {hub.country}</option>)}
+          </select>
+        </label>
+        {selected && <Link to={`/mission-studio?from=${encodeURIComponent(selected.name)}`} className="house-link">Continue to Mission Studio</Link>}
+      </div>
       <div
         className="relative w-full overflow-hidden"
         style={{
@@ -279,7 +293,7 @@ export default function GlobalMap() {
               key={label}
               onClick={action}
               aria-label={label}
-              className="w-7 h-7 flex items-center justify-center"
+              className="size-11 flex items-center justify-center"
               style={{
                 background: 'hsl(var(--navy-deep) / 0.85)',
                 border: '1px solid hsl(var(--gold) / 0.3)',
@@ -401,7 +415,7 @@ export default function GlobalMap() {
                         textAnchor="middle"
                         fontSize={10 / view.scale}
                         fill={isActive ? 'hsl(var(--gold))' : 'hsl(var(--gold) / 0.65)'}
-                        fontFamily="Inter, sans-serif"
+                      fontFamily="var(--font-sans)"
                         style={{ pointerEvents: 'none', userSelect: 'none' }}
                       >
                         {hub.name}

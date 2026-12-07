@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Search, ArrowRight, BarChart2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type Aircraft, type AircraftListResponse, type AircraftFilters } from '@/lib/aircraft-types';
@@ -11,8 +11,10 @@ import AircraftCard from '@/components/AircraftCard';
 import AircraftFiltersPanel from '@/components/AircraftFilters';
 
 export default function AircraftExchangePage() {
-  const [filters, setFilters] = useState<AircraftFilters>({ page: '1', limit: '12' });
-  const [search, setSearch] = useState('');
+  const [params] = useSearchParams();
+  const initialSearch = params.get('q')?.trim().slice(0, 120) ?? '';
+  const [filters, setFilters] = useState<AircraftFilters>({ page: '1', limit: '12', search: initialSearch || undefined });
+  const [search, setSearch] = useState(initialSearch);
   const [data, setData] = useState<AircraftListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [compareIds, setCompareIds] = useState<number[]>([]);
@@ -101,6 +103,7 @@ export default function AircraftExchangePage() {
               />
               <button
                 type="submit"
+                aria-label="Search aircraft"
                 className="px-5 py-3 bg-[hsl(var(--gold))] text-[hsl(var(--navy))] hover:bg-[hsl(var(--ivory))] transition-colors duration-200"
                 style={{ borderRadius: '0 1px 1px 0' }}
               >

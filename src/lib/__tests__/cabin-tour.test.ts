@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { assetReport, classifyMedia, isCustomerFacing, aircraftPath, comparePath } from '../aircraft-assets';
-import { hasFullTour, normaliseSelection, planFor, resolveTour, stepZone, zonesForConfig } from '../cabin-tour';
+import { adjacentZone, hasFullTour, normaliseSelection, planFor, resolveTour, stepZone, zonesForConfig } from '../cabin-tour';
 import { SHOWROOM_AIRCRAFT } from '../showroom-data';
 
 const byId = (id: string) => SHOWROOM_AIRCRAFT.find((a) => a.id === id)!;
@@ -14,6 +14,56 @@ describe('cabin tour resolver', () => {
       expect(tour, a.id).not.toBeNull();
       expect(tour!.definition.aircraftId).toBe(a.id);
     }
+  });
+
+  it('keeps registered scenes inside their model directory and excludes the disputed dining view', () => {
+    for (const aircraft of SHOWROOM_AIRCRAFT.filter(a => hasFullTour(a.id))) {
+      for (const zone of resolveTour(aircraft)!.definition.zones) {
+        expect(zone.image).toBe(`/media/cabins/${aircraft.id}/${zone.id}.jpg`);
+      }
+    }
+    expect(resolveTour(byId('g650er'))!.definition.zones.map(zone => zone.id)).not.toContain('dining');
+  });
+
+  it('keeps the Piper main cabin to four opposing passenger seats', () => {
+    const aircraft = byId('piper-m600');
+    const config = resolveTour(aircraft)!.definition.configs[0]!;
+    expect(config.segments).toEqual([{ kind: 'club', len: 1, zone: 'cabin', count: 2 }]);
+    expect(planFor(aircraft, config).seats).toBe(4);
+  });
+
+  it('draws eight seats in two clubs for the 360ER executive configuration', () => {
+    const aircraft = byId('king-air-360er');
+    const config = resolveTour(aircraft)!.definition.configs[0]!;
+    expect(config.segments.map(segment => segment.kind)).toEqual(['galley', 'club', 'club', 'lav']);
+    expect(planFor(aircraft, config).seats).toBe(8);
+  });
+
+  it('shows the King Air 360 aft lavatory beyond two four-seat clubs', () => {
+    const aircraft = byId('king-air-360');
+    const definition = resolveTour(aircraft)!.definition;
+    const config = definition.configs[0]!;
+    expect(config.segments.map(segment => segment.kind)).toEqual(['club', 'club', 'lav']);
+    expect(config.segments[2]?.zone).toBe('aft-cabin');
+    expect(planFor(aircraft, config).seats).toBe(8);
+  });
+
+  it('places the Hawker club and divan seats behind the flight deck with the aisle clear', () => {
+    const aircraft = byId('hawker-900xp');
+    const plan = planFor(aircraft, resolveTour(aircraft)!.definition.configs[0]!);
+    expect(plan.regions[0]).toMatchObject({ kind: 'cockpit', x1: 0 });
+    expect(plan.seats).toBe(8);
+    const chairs = plan.elements.filter(e => e.type === 'seat');
+    expect(chairs.map(e => e.facing)).toEqual(['aft', 'aft', 'forward', 'forward', 'forward']);
+    expect(chairs.every(e => e.x >= 0 && (e.y > 0 || e.y + e.h < 0))).toBe(true);
+  });
+
+  it('keeps the HondaJet executive club clear of the aisle and flight deck', () => {
+    const aircraft = byId('hondajet-elite-ii');
+    const plan = planFor(aircraft, resolveTour(aircraft)!.definition.configs[0]!);
+    const seats = plan.elements.filter(e => e.type === 'seat');
+    expect(seats.map(e => e.facing)).toEqual(['aft', 'aft', 'forward', 'forward']);
+    expect(seats.every(e => e.x > 0 && (e.y > 0 || e.y + e.h < 0))).toBe(true);
   });
 
   it('ships every registered scene image and never claims a 360 panorama', () => {
@@ -51,6 +101,54 @@ describe('cabin tour resolver', () => {
     expect(sel.config.id).toBe('standard');
     expect(sel.zone.id).toBe(sel.zones[0]!.id);
     expect(stepZone(sel.zones, sel.zones[0]!.id, -1).id).toBe(sel.zones.at(-1)!.id);
+  });
+
+  it('follows the G800 floor plan and stops at both ends', () => {
+    const tour = resolveTour(byId('g800'))!.definition;
+    const { zones } = normaliseSelection(tour);
+    expect(zones.map((zone) => zone.id)).toEqual(['galley', 'club-lounge', 'dining', 'aft-lounge']);
+    expect(adjacentZone(zones, 0, -1, tour.guided)).toBeUndefined();
+    expect(adjacentZone(zones, 1, 1, tour.guided)?.id).toBe('dining');
+    expect(adjacentZone(zones, 3, 1, tour.guided)).toBeUndefined();
+  });
+
+  it('guides the G700 to the aft room in the selected configuration', () => {
+    const tour = resolveTour(byId('g700'))!.definition;
+    expect(tour.zones.find((zone) => zone.id === 'dining')?.technicalOnly).toBe(true);
+    for (const [configuration, destination] of [['four-living', 'aft-lounge'], ['master', 'master-suite']]) {
+      const { zones } = normaliseSelection(tour, configuration);
+      expect(adjacentZone(zones, 0, -1, tour.guided)).toBeUndefined();
+      expect(adjacentZone(zones, 1, 1, tour.guided)?.id).toBe(destination);
+      expect(adjacentZone(zones, 2, 1, tour.guided)).toBeUndefined();
+    }
+  });
+
+  it('shows the CJ4 reference layout with six individual seats and a two-place forward divan', () => {
+    const aircraft = byId('citation-cj4-gen2');
+    const config = resolveTour(aircraft)!.definition.configs[0]!;
+    const plan = planFor(aircraft, config);
+    expect(plan.seats).toBe(8);
+    expect(plan.elements.find((entry) => entry.type === 'divan')?.label).toBe('2');
+    expect(plan.elements.find((entry) => entry.label === 'Refreshment cabinet')?.y).toBeGreaterThan(0);
+    expect(plan.elements.filter((entry) => entry.type === 'seat').slice(-2).map((entry) => entry.facing)).toEqual(['forward', 'forward']);
+  });
+
+  it('links the XLS Gen2 floor-plan zones to its three cabin views', () => {
+    const aircraft = byId('citation-xls-gen2');
+    const tour = resolveTour(aircraft)!.definition;
+    const { config, zones } = normaliseSelection(tour);
+    expect(zones.map((zone) => zone.id)).toEqual(['entry', 'club', 'lavatory']);
+    expect(planFor(aircraft, config).seats).toBe(8);
+  });
+
+  it('requires publication approval before displaying registered concept scenes', () => {
+    vi.stubEnv('VITE_REQUIRE_PUBLICATION_APPROVAL', 'true');
+    try {
+      expect(resolveTour(byId('citation-xls-gen2'))).toBeNull();
+      expect(resolveTour(byId('g700'))).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
