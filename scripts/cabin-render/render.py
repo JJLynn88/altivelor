@@ -169,9 +169,9 @@ for side in (-1, 1):
     # window is seen obliquely, with its long axis running along the fuselage.
     gulfstream = model in ("g500", "g600", "g650er", "g700", "g800")
     radius_y, radius_z = (12.5, 9.2) if gulfstream else (7.5, window_height)
-    # Keep the G800 scale plate to one visible window station so the
+    # Keep the G700 and G800 scale plates to one visible window station so the
     # orthographic projection cannot make separate windows look paired.
-    for y_center in ((19,) if model == "g800" else (15, 47)):
+    for y_center in ((19,) if model in ("g700", "g800") else (15, 47)):
         def aperture(scale, inset, name, mat):
             vertices = []
             for step in range(96):

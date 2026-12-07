@@ -111,6 +111,16 @@ describe('cabin tour resolver', () => {
     expect(adjacentZone(zones, 1, 1, tour.guided)?.id).toBe('dining');
     expect(adjacentZone(zones, 3, 1, tour.guided)).toBeUndefined();
   });
+
+  it('guides the G700 to the aft room in the selected configuration', () => {
+    const tour = resolveTour(byId('g700'))!.definition;
+    for (const [configuration, destination] of [['four-living', 'aft-lounge'], ['master', 'master-suite']]) {
+      const { zones } = normaliseSelection(tour, configuration);
+      expect(adjacentZone(zones, 0, -1, tour.guided)).toBeUndefined();
+      expect(adjacentZone(zones, 1, 1, tour.guided)?.id).toBe(destination);
+      expect(adjacentZone(zones, 2, 1, tour.guided)).toBeUndefined();
+    }
+  });
 });
 
 describe('asset classification and links', () => {

@@ -57,7 +57,13 @@ const TOURS: Record<string, TourDefinition> = {
   },
   g700: {
     aircraftId: 'g700', caption: CONCEPT_NOTE,
-    zones: [scene('g700', 'forward-lounge', 'Forward club lounge'), scene('g700', 'dining', 'Dining & conference'), scene('g700', 'aft-lounge', 'Aft lounge'), scene('g700', 'master-suite', 'Master suite')],
+    guided: true,
+    zones: [
+      scene('g700', 'forward-lounge', 'Forward club lounge', { x: 51, y: 39 }),
+      scene('g700', 'dining', 'Dining & conference', { x: 51, y: 28 }),
+      scene('g700', 'aft-lounge', 'Aft lounge'),
+      scene('g700', 'master-suite', 'Master suite'),
+    ],
     configs: [
       { id: 'four-living', label: 'Lounge and divan', description: 'Club lounge, round dining table and an aft divan lounge.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.26, zone: 'forward-lounge', count: 3 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'divan', len: 0.3, zone: 'aft-lounge', count: 3, chairs: 1 }, { kind: 'lav', len: 0.14 }] },
       { id: 'master', label: 'Master suite', description: 'Replaces the aft lounge with a master suite and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.22, zone: 'forward-lounge', count: 2 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'suite', len: 0.28, zone: 'master-suite' }, { kind: 'shower', len: 0.2 }] },
