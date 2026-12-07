@@ -49,7 +49,7 @@ function ListingReview({ listing }: { listing: Listing }) {
     <li className="min-w-0 border border-white/15 p-5">
       <h3 className="font-heading text-xl">{listing.manufacturer} {listing.model}</h3>
       <p className="mt-1 text-sm capitalize text-white/65">ALT-L-{listing.id} · {listing.seller_role}</p>
-      {latest.action && <p className="mt-4 break-words text-sm">{actionLabels[latest.action]} · {latest.note}</p>}
+      {latest.action && <p data-testid="latest-listing-review" className="mt-4 break-words text-sm">{actionLabels[latest.action]} · {latest.note}</p>}
       <form onSubmit={save} className="mt-4 grid gap-3 text-sm">
         <label className="grid gap-1">
           Review action

@@ -142,10 +142,13 @@ try {
     await listing.getByLabel('Review action').selectOption(action);
     await listing.getByRole('button', { name: 'Save review' }).click();
     await listing.getByText('Review recorded.', { exact: true }).waitFor();
-    await reviewPage.reload();
-    await listing.getByText(note, { exact: false }).waitFor();
     const refreshed = await reviewer.request.get(base+'/api/private-review/listings');
-    assert.ok((await refreshed.json()).listings.some(l => l.id === id && l.review_action === action && l.status === 'pending_review'));
+    assert.equal(refreshed.status(), 200);
+    const saved = (await refreshed.json()).listings.find(l => l.id === id);
+    assert.deepEqual([saved?.review_action, saved?.review_note, saved?.status], [action, note, 'pending_review']);
+    await reviewPage.reload();
+    await listing.getByTestId('latest-listing-review').waitFor();
+    assert.ok((await listing.getByTestId('latest-listing-review').textContent()).includes(note));
     console.log(role+' submission and reviewer action verified');
   }
   if (process.env.REVIEW_SCREENSHOTS_DIR) {
