@@ -27,6 +27,7 @@ const MediaManagementPage = lazy(() => import('./pages/admin/media-management'))
 const VerifyPage = lazy(() => import('./pages/verify'));
 const DemoCreditsPage = lazy(() => import('./pages/demo-credits'));
 const AviationCompletenessPage = lazy(() => import('./pages/admin/aviation-completeness'));
+const PrivateViewingInbox = lazy(() => import('./pages/admin/private-viewings'));
 
 // Eager import so renderToString doesn't hit a Suspense boundary on 404 routes
 // and abort to client rendering. The prod 404 page is tiny; the dev-tools
@@ -153,6 +154,10 @@ export const routes: RouteObject[] = [
     path: '/admin/aviation-completeness',
     element: <AviationCompletenessPage />,
   },
+  ...(import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true' ? [{
+    path: '/admin/private-viewings',
+    element: <PrivateViewingInbox />,
+  }] : []),
   // Redirect legacy /sell-aircraft links to the seller registration form
   {
     path: '/sell-aircraft',

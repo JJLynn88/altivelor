@@ -353,8 +353,8 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     gallerySlots: ['showroom/pc-12-ngx-cabin', 'showroom/pc-12-ngx-cockpit'],
     mediaZones: [
       { zone: 'Exterior', description: 'PC-12 NGX exterior — three-quarter front view', slot: 'showroom/pc-12-ngx-exterior', available: true, sourceNote: 'Licensed stock aviation photography — not manufacturer-authorized imagery. Suitable for general marketing use. Replace with manufacturer-authorized photography before publication.' },
-      { zone: 'Cabin', description: 'Executive cabin — standard 6-seat configuration', slot: 'showroom/pc-12-ngx-interior', available: true, sourceNote: 'Licensed stock aviation photography — not manufacturer-authorized imagery. Suitable for general marketing use. Replace with manufacturer-authorized photography before publication.' },
-      { zone: 'Flight Deck', description: 'Honeywell Apex avionics suite', slot: 'showroom/pc-12-ngx-cockpit', available: true, sourceNote: 'Licensed stock aviation photography — not manufacturer-authorized imagery. Suitable for general marketing use. Replace with manufacturer-authorized photography before publication.' },
+      { zone: 'Cabin', description: 'Six-seat executive cabin concept with charcoal club seats', slot: 'showroom/pc-12-ngx-interior', available: true, sourceNote: 'Original Altivelor concept based on supplied references.' },
+      { zone: 'Flight Deck', description: 'Flight deck concept based on supplied references', slot: 'showroom/pc-12-ngx-cockpit', available: true, sourceNote: 'Original Altivelor concept based on supplied references.' },
       { zone: 'Cargo Door', description: 'Large cargo door — freight and medevac access', slot: 'showroom/pc-12-ngx-cargo-door', available: false, sourceNote: SOURCE_NOTE_PENDING },
     ],
     floorPlanConfigs: [
@@ -1166,7 +1166,7 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     cabinHeightIn: 77,
     cabinWidthIn: 107,
     cabinLengthIn: 696,
-    aisleHeightIn: 77,
+    aisleHeightIn: null,
     aisleWidthIn: 24,
     typicalSeats: 14,
     maxSeats: 19,
@@ -1189,16 +1189,15 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
       dualZone: 'standard',
       baggageInFlight: 'standard',
     },
-    tagline: 'The longest range. The largest Gulfstream cabin.',
-    description: "The G800 extends the G700 platform to achieve 8,200 nm of range — making it one of the longest-range business jets ever built. The same five-zone cabin and Symmetry Flight Deck, now with the ability to connect virtually any two cities on earth non-stop.",
+    tagline: 'Long-range flying with a choice of cabin layouts.',
+    description: 'Gulfstream offers the G800 with up to four living areas. A dedicated crew compartment changes how much space is available for passengers.',
     cabinHighlights: [
-      '8,200 nm non-stop range',
-      'Shares G700 five-zone cabin',
-      'Cabin altitude 4,850 ft at 51,000 ft',
-      '100% fresh air — no recirculated cabin air',
+      'Forward galley',
+      'Forward and aft lavatories',
+      'Gulfstream panoramic oval windows',
       'Gulfstream Symmetry Flight Deck',
     ],
-    dimensionNote: 'Dimensions per Gulfstream published specifications. G800 shares G700 fuselage with extended range capability.',
+    dimensionNote: 'Published finished cabin dimensions. Cabin length excludes the baggage compartment.',
     cabinEnvSlot: 'showroom/g800-cabin-env',
     heroSlot: 'showroom/g800-exterior',
     interiorSlot: 'showroom/g800-interior',
@@ -1209,7 +1208,7 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
       { zone: 'Aft Stateroom', description: 'Private stateroom', slot: 'showroom/g800-bedroom', available: false, sourceNote: SOURCE_NOTE_PENDING },
     ],
     floorPlanConfigs: [
-      { label: 'Standard 14-seat', description: 'Five living areas, galley, two lavs, stateroom', slot: 'showroom/g800-floorplan', available: false, sourceNote: FLOOR_PLAN_NOTE },
+      { label: 'Manufacturer layout options', description: 'Cabin arrangement depends on the selected living areas and crew compartment.', slot: 'showroom/g800-floorplan', available: false, sourceNote: FLOOR_PLAN_NOTE },
     ],
     floorPlanNote: FLOOR_PLAN_NOTE,
     has360Tour: false,
@@ -2272,19 +2271,16 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     fullName: 'Piper M600/SLS',
     cabinClass: 'Turboprop',
     introduced: 2017,
-    // Source: Piper Aircraft M600/SLS specifications
-    // cabinHeight: 48 in (4 ft 0 in) — Piper published spec
-    // cabinWidth: 48 in (4 ft 0 in) — Piper published spec
-    // cabinLength: 122 in (10 ft 2 in) — Piper published spec
-    cabinHeightIn: 48,
-    cabinWidthIn: 48,
-    cabinLengthIn: 122,
-    aisleHeightIn: 48,
+    // Piper M600/SLS 2021 revised specification book, page 6.
+    cabinHeightIn: 47,
+    cabinWidthIn: 49,
+    cabinLengthIn: 147,
+    aisleHeightIn: 47,
     aisleWidthIn: 12,
     typicalSeats: 4,
     maxSeats: 6,
     sleepingBerths: null,
-    baggageVolumeCuFt: 24,
+    baggageVolumeCuFt: 20,
     baggageAccessInFlight: false,
     maxRangeNm: 1658,
     maxCruiseSpeedKtas: 274,
@@ -2433,7 +2429,7 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     model: 'Citation CJ4 Gen2',
     fullName: 'Cessna Citation CJ4 Gen2',
     cabinClass: 'Light Jet',
-    introduced: 2023,
+    introduced: 2021,
     // Source: Textron Aviation Citation CJ4 Gen2 specifications
     // cabinHeight: 57 in (4 ft 9 in) — Textron published spec
     // cabinWidth: 58 in (4 ft 10 in) — Textron published spec
@@ -2465,11 +2461,11 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
       baggageInFlight: 'not-available',
     },
     tagline: 'The benchmark light jet — updated for a new generation.',
-    description: 'The Citation CJ4 Gen2 brings the proven CJ4 platform into the modern era with Collins Venue cabin management, enhanced connectivity and updated interior options. Williams FJ44-4A engines deliver efficient performance to 45,000 ft, while the Garmin G3000 avionics suite provides single-pilot capability with advanced automation.',
+    description: 'The Citation CJ4 Gen2 updates the CJ4 cabin with articulating seats, refreshed interior finishes and CoolView skylights in the aft lavatory. Williams FJ44-4A engines power the light jet, which is certified for single-pilot operation.',
     cabinHighlights: [
       'Collins Venue cabin management system',
       'Williams FJ44-4A engines — 3,621 lbf thrust each',
-      'Garmin G3000 avionics with autothrottle',
+      'CoolView aft lavatory skylights',
       'Single-pilot certified',
       'Largest cabin in the CJ family',
     ],
@@ -2481,7 +2477,7 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     mediaZones: [
       { zone: 'Exterior', description: 'Citation CJ4 Gen2 exterior', slot: 'showroom/citation-cj4-gen2-exterior', available: false, sourceNote: SOURCE_NOTE_PENDING },
       { zone: 'Cabin', description: 'Passenger cabin', slot: 'showroom/citation-cj4-gen2-interior', available: false, sourceNote: SOURCE_NOTE_PENDING },
-      { zone: 'Flight Deck', description: 'Garmin G3000 avionics', slot: 'showroom/citation-cj4-gen2-cockpit', available: false, sourceNote: SOURCE_NOTE_PENDING },
+      { zone: 'Flight Deck', description: 'CJ4 Gen2 flight deck', slot: 'showroom/citation-cj4-gen2-cockpit', available: false, sourceNote: SOURCE_NOTE_PENDING },
     ],
     floorPlanConfigs: [
       { label: 'Standard 8-seat', description: 'Standard configuration', slot: 'showroom/citation-cj4-gen2-floorplan', available: false, sourceNote: FLOOR_PLAN_NOTE },
@@ -2491,6 +2487,7 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     tourNote: null,
     manufacturerDocs: [
       { label: 'Citation CJ4 Gen2 Specifications', url: 'https://www.txtav.com/en/citation-cj4', type: 'spec-sheet' },
+      { label: 'Textron Aviation CJ4 Gen2 interior', url: 'https://media.txtav.com/197103-behind-the-scenes-the-team-behind-the-new-cj4-gen2-interior/', type: 'cabin-guide' },
     ],
     indicativeCosts: {
       newListPriceUsdM: 9.5,
