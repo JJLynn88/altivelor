@@ -43,9 +43,13 @@ describe('cabin tour resolver', () => {
     const aircraft = byId('king-air-360');
     const definition = resolveTour(aircraft)!.definition;
     const config = definition.configs[0]!;
-    expect(config.segments.map(segment => segment.kind)).toEqual(['club', 'club', 'lav']);
-    expect(config.segments[2]?.zone).toBe('aft-cabin');
-    expect(planFor(aircraft, config).seats).toBe(8);
+    expect(config.segments.map(segment => segment.kind)).toEqual(['entry', 'club', 'club', 'lav']);
+    expect(config.segments.at(-1)?.zone).toBe('aft-cabin');
+    expect(zonesForConfig(definition, config.id).map(zone => zone.id)).toEqual(['flight-deck', 'club-cabin', 'aft-cabin']);
+    const plan = planFor(aircraft, config);
+    expect(plan.regions[1]?.label).toBe('Forward refreshment center');
+    expect(plan.elements.find(element => element.label === 'Foldout table')?.y).toBeGreaterThan(0);
+    expect(plan.seats).toBe(8);
   });
 
   it('places the Hawker club and divan seats behind the flight deck with the aisle clear', () => {
@@ -111,8 +115,12 @@ describe('cabin tour resolver', () => {
 
   it('follows the G800 floor plan and stops at both ends', () => {
     const tour = resolveTour(byId('g800'))!.definition;
-    const { zones } = normaliseSelection(tour);
+    const { config, zones } = normaliseSelection(tour);
     expect(zones.map((zone) => zone.id)).toEqual(['galley', 'club-lounge', 'dining', 'aft-lounge']);
+    const { elements } = planFor(byId('g800'), config);
+    const table = elements.find(element => element.label === 'Side conference table')!;
+    expect(table.y + table.h).toBeLessThan(0);
+    expect(elements.find(element => element.label === 'Conference credenza')?.y).toBeGreaterThan(0);
     expect(adjacentZone(zones, 0, -1, tour.guided)).toBeUndefined();
     expect(adjacentZone(zones, 1, 1, tour.guided)?.id).toBe('dining');
     expect(adjacentZone(zones, 3, 1, tour.guided)).toBeUndefined();
@@ -122,7 +130,8 @@ describe('cabin tour resolver', () => {
     const tour = resolveTour(byId('g700'))!.definition;
     expect(tour.zones.find((zone) => zone.id === 'dining')?.technicalOnly).toBe(true);
     for (const [configuration, destination] of [['four-living', 'aft-lounge'], ['master', 'master-suite']]) {
-      const { zones } = normaliseSelection(tour, configuration);
+      const { config, zones } = normaliseSelection(tour, configuration);
+      expect(config.segments.find(segment => segment.zone === 'forward-lounge')?.count).toBe(2);
       expect(adjacentZone(zones, 0, -1, tour.guided)).toBeUndefined();
       expect(adjacentZone(zones, 1, 1, tour.guided)?.id).toBe(destination);
       expect(adjacentZone(zones, 2, 1, tour.guided)).toBeUndefined();

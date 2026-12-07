@@ -74,7 +74,7 @@ const TOURS: Record<string, TourDefinition> = {
       scene('g700', 'master-suite', 'Master suite'),
     ],
     configs: [
-      { id: 'four-living', label: 'Lounge and divan', description: 'Club lounge, dining area and an aft divan lounge.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.26, zone: 'forward-lounge', count: 3 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'divan', len: 0.3, zone: 'aft-lounge', count: 3, chairs: 1 }, { kind: 'lav', len: 0.14 }] },
+      { id: 'four-living', label: 'Lounge and divan', description: 'A four-seat club leads to the dining area and the aft divan lounge with two individual chairs.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.26, zone: 'forward-lounge', count: 2 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'divan', len: 0.3, zone: 'aft-lounge', count: 4, chairs: 2 }, { kind: 'lav', len: 0.14 }] },
       { id: 'master', label: 'Master suite', description: 'Replaces the aft lounge with a master suite and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.22, zone: 'forward-lounge', count: 2 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'suite', len: 0.28, zone: 'master-suite' }, { kind: 'shower', len: 0.2 }] },
     ],
   },
@@ -91,12 +91,12 @@ const TOURS: Record<string, TourDefinition> = {
     configs: [{
       id: 'club-dining-divan',
       label: 'Club, dining and divan',
-      description: 'A forward galley leads to four opposing club seats, a dining and conference area, and an aft lounge with a divan.',
+      description: 'A forward galley leads to four opposing club seats, a side conference table with a clear aisle, and an aft lounge with a divan.',
       sourced: false,
       segments: [
         { kind: 'galley', len: 0.14, zone: 'galley' },
         { kind: 'club', len: 0.24, zone: 'club-lounge', count: 2 },
-        { kind: 'dining', len: 0.23, zone: 'dining', count: 4 },
+        { kind: 'dining', len: 0.23, zone: 'dining', count: 4, sideConference: true },
         { kind: 'divan', len: 0.27, zone: 'aft-lounge', count: 4, chairs: 2 },
         { kind: 'lav', len: 0.12 },
       ],
@@ -243,7 +243,12 @@ const TOURS: Record<string, TourDefinition> = {
     aircraftId: 'king-air-360', caption: CONCEPT_NOTE,
     zones: [scene('king-air-360', 'flight-deck', 'Forward refreshment center and flight deck'), scene('king-air-360', 'club-cabin', 'Club cabin'), scene('king-air-360', 'aft-cabin', 'Aft belted lavatory')],
     configs: [
-      { id: 'double-club', label: 'Double club', description: 'A forward refreshment center sits at the cockpit entrance. Writing tables stow in the club sidewalls. Two four-seat clubs lead to a private aft compartment with a single side-facing belted lavatory seat. The plan counts the eight club seats.', sourced: false, cockpitZone: 'flight-deck', segments: [{ kind: 'club', len: 0.42, zone: 'club-cabin', count: 2 }, { kind: 'club', len: 0.42, count: 2 }, { kind: 'lav', len: 0.16, zone: 'aft-cabin' }] },
+      { id: 'double-club', label: 'Double club', description: 'A forward refreshment center sits at the cockpit entrance. Writing tables stow in the club sidewalls. Two four-seat clubs lead to a private aft compartment with a single side-facing belted lavatory seat. The plan counts the eight club seats.', sourced: false, cockpitZone: 'flight-deck', segments: [
+        { kind: 'entry', len: 0.12, planLabel: 'Forward refreshment center', zone: 'flight-deck' },
+        { kind: 'club', len: 0.36, zone: 'club-cabin', count: 2, sidewallTables: 'port' },
+        { kind: 'club', len: 0.36, count: 2 },
+        { kind: 'lav', len: 0.16, zone: 'aft-cabin' },
+      ] },
     ],
   },
 };
