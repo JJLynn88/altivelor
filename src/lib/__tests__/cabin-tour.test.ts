@@ -158,6 +158,17 @@ describe('cabin tour resolver', () => {
     expect(plan.elements.filter(item => item.type === 'seat').slice(-2).map(item => item.facing)).toEqual(['forward', 'forward']);
   });
 
+  it('shows the King Air 260 reference with three pairs and one aft side-facing seat', () => {
+    const aircraft = byId('king-air-260');
+    const { definition } = resolveTour(aircraft)!;
+    const plan = planFor(aircraft, definition.configs[0]!);
+    expect(definition.zones[0]?.image).toBe('/media/cabins/king-air-260/club.jpg');
+    expect(plan.seats).toBe(7);
+    expect(plan.elements.filter(item => item.type === 'seat' && item.facing)).toHaveLength(6);
+    expect(plan.elements.filter(item => item.label === 'Side-facing seat')).toHaveLength(1);
+    expect(plan.regions.at(-1)?.kind).toBe('baggage');
+  });
+
   it('requires publication approval before displaying registered concept scenes', () => {
     vi.stubEnv('VITE_REQUIRE_PUBLICATION_APPROVAL', 'true');
     try {

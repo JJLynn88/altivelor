@@ -1687,9 +1687,10 @@
   },
   "showroom/king-air-260-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/king-air-260/club.jpg",
     "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--9kJX6T.png",
     "searchQuery": "beechcraft king air executive cabin interior",
-    "caption": "beechcraft king air executive cabin interior",
+    "caption": "King Air 260 executive cabin concept based on supplied references",
     "alternatives": [],
     "aiGeneratedUrls": [
       "/airo-assets/uploads/photorealistic-interior-photograph-of-a--9kJX6T.png"

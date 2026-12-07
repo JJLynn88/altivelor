@@ -219,6 +219,18 @@ export function resolveTour(aircraft: ShowroomAircraft): ResolvedTour | null {
         id: 'executive-club', label: 'Executive club', sourced: false,
         description: 'Four opposing seats in the main club area. Additional passenger positions vary by configuration.',
         segments: [{ kind: 'galley', len: .16 }, { kind: 'club', len: .67, count: 2, zone: 'cabin' }, { kind: 'lav', len: .17 }],
+      }] : aircraft.id === 'king-air-260' ? [{
+        id: 'executive-seven',
+        label: 'Seven-seat executive cabin',
+        description: 'The reference shows three pairs of individual seats, one side-facing aft seat and baggage space behind the seating. This is an illustrative arrangement.',
+        sourced: false,
+        windowPositions: [.10, .23, .37, .50, .63],
+        segments: [
+          { kind: 'club', len: .21, count: 1, firstRowFacing: 'forward', planLabel: 'Forward seats' },
+          { kind: 'club', len: .43, count: 2, zone: 'cabin' },
+          { kind: 'side-seat', len: .15 },
+          { kind: 'baggage', len: .21 },
+        ],
       }] : aircraft.id === 'king-air-360er' ? [{
         id: 'double-club', label: 'Executive double club', sourced: false,
         description: 'Eight individual passenger seats in two facing clubs, with sidewall tables and a private aft lavatory.',
