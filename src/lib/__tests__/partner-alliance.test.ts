@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AllianceError, createStore, deleteOwnerData, exportOwnerData, ownerView, partnerView, submitReferral, transitionReferral,
+  AllianceError, THIRDHOME_SANDBOX, createStore, deleteOwnerData, exportOwnerData, ownerView, partnerView,
+  referralSource, submitReferral, transitionReferral,
 } from '../partner-alliance';
 
 const base = {
@@ -97,5 +98,43 @@ describe('stored data hygiene', () => {
   it('does not retain values the owner declined to share anywhere in the store', () => {
     const { store } = submit();
     expect(JSON.stringify(store)).not.toContain('555-0100');
+  });
+});
+
+describe('THIRDHOME prospective partner sandbox', () => {
+  const sample = {
+    ...base,
+    partnerId: THIRDHOME_SANDBOX.id,
+    source: referralSource('altivelor-one'),
+    values: { interest: 'Property exchange information', email: 'demo@example.invalid' },
+    consent: ['interest', 'email'] as const,
+  };
+
+  it('requires affirmative consent and an enumerated interest', () => {
+    expect(() => submitReferral(createStore(), { ...sample, consent: [] })).toThrowError(/Consent/);
+    expect(() => submitReferral(createStore(), {
+      ...sample, consent: [...sample.consent], values: { interest: 'A private property address' },
+    })).toThrowError(/listed introduction interest/);
+  });
+
+  it('preserves attribution and shares only the selected synthetic interest', () => {
+    const store = createStore();
+    const referral = submitReferral(store, { ...sample, consent: [...sample.consent] });
+    expect(partnerView(store, THIRDHOME_SANDBOX.id)).toMatchObject([
+      { source: 'altivelor-one', fields: { interest: 'Property exchange information' } },
+    ]);
+    expect(JSON.stringify(store)).not.toContain(sample.values.email);
+    expect(partnerView(store, 'demo-residence-club')).toHaveLength(0);
+    transitionReferral(store, referral.id, { role: 'owner', ownerId: sample.ownerId }, 'withdrawn');
+    expect(partnerView(store, THIRDHOME_SANDBOX.id)).toMatchObject([{ state: 'withdrawn', fields: {} }]);
+    expect(referralSource('spoofed-campaign')).toBe('partner-alliance');
+  });
+
+  it('does not expose an earlier owner’s audit entries after deletion and reinsertion', () => {
+    const { store, referral } = submit();
+    deleteOwnerData(store, base.ownerId);
+    const next = submitReferral(store, { ...sample, ownerId: 'owner-b', consent: [...sample.consent] });
+    expect(next.id).not.toBe(referral.id);
+    expect(exportOwnerData(store, 'owner-b').audit).toHaveLength(1);
   });
 });
