@@ -114,12 +114,23 @@ describe('cabin tour resolver', () => {
 
   it('guides the G700 to the aft room in the selected configuration', () => {
     const tour = resolveTour(byId('g700'))!.definition;
+    expect(tour.zones.find((zone) => zone.id === 'dining')?.technicalOnly).toBe(true);
     for (const [configuration, destination] of [['four-living', 'aft-lounge'], ['master', 'master-suite']]) {
       const { zones } = normaliseSelection(tour, configuration);
       expect(adjacentZone(zones, 0, -1, tour.guided)).toBeUndefined();
       expect(adjacentZone(zones, 1, 1, tour.guided)?.id).toBe(destination);
       expect(adjacentZone(zones, 2, 1, tour.guided)).toBeUndefined();
     }
+  });
+
+  it('shows the CJ4 reference layout with six individual seats and a two-place forward divan', () => {
+    const aircraft = byId('citation-cj4-gen2');
+    const config = resolveTour(aircraft)!.definition.configs[0]!;
+    const plan = planFor(aircraft, config);
+    expect(plan.seats).toBe(8);
+    expect(plan.elements.find((entry) => entry.type === 'divan')?.label).toBe('2');
+    expect(plan.elements.find((entry) => entry.label === 'Refreshment cabinet')?.y).toBeGreaterThan(0);
+    expect(plan.elements.filter((entry) => entry.type === 'seat').slice(-2).map((entry) => entry.facing)).toEqual(['forward', 'forward']);
   });
 });
 

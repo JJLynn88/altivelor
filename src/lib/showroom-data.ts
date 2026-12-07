@@ -2429,7 +2429,7 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     model: 'Citation CJ4 Gen2',
     fullName: 'Cessna Citation CJ4 Gen2',
     cabinClass: 'Light Jet',
-    introduced: 2023,
+    introduced: 2021,
     // Source: Textron Aviation Citation CJ4 Gen2 specifications
     // cabinHeight: 57 in (4 ft 9 in) — Textron published spec
     // cabinWidth: 58 in (4 ft 10 in) — Textron published spec
@@ -2461,11 +2461,11 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
       baggageInFlight: 'not-available',
     },
     tagline: 'The benchmark light jet — updated for a new generation.',
-    description: 'The Citation CJ4 Gen2 brings the proven CJ4 platform into the modern era with Collins Venue cabin management, enhanced connectivity and updated interior options. Williams FJ44-4A engines deliver efficient performance to 45,000 ft, while the Garmin G3000 avionics suite provides single-pilot capability with advanced automation.',
+    description: 'The Citation CJ4 Gen2 updates the CJ4 cabin with articulating seats, refreshed interior finishes and CoolView skylights in the aft lavatory. Williams FJ44-4A engines power the light jet, which is certified for single-pilot operation.',
     cabinHighlights: [
       'Collins Venue cabin management system',
       'Williams FJ44-4A engines — 3,621 lbf thrust each',
-      'Garmin G3000 avionics with autothrottle',
+      'CoolView aft lavatory skylights',
       'Single-pilot certified',
       'Largest cabin in the CJ family',
     ],
@@ -2477,7 +2477,7 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     mediaZones: [
       { zone: 'Exterior', description: 'Citation CJ4 Gen2 exterior', slot: 'showroom/citation-cj4-gen2-exterior', available: false, sourceNote: SOURCE_NOTE_PENDING },
       { zone: 'Cabin', description: 'Passenger cabin', slot: 'showroom/citation-cj4-gen2-interior', available: false, sourceNote: SOURCE_NOTE_PENDING },
-      { zone: 'Flight Deck', description: 'Garmin G3000 avionics', slot: 'showroom/citation-cj4-gen2-cockpit', available: false, sourceNote: SOURCE_NOTE_PENDING },
+      { zone: 'Flight Deck', description: 'CJ4 Gen2 flight deck', slot: 'showroom/citation-cj4-gen2-cockpit', available: false, sourceNote: SOURCE_NOTE_PENDING },
     ],
     floorPlanConfigs: [
       { label: 'Standard 8-seat', description: 'Standard configuration', slot: 'showroom/citation-cj4-gen2-floorplan', available: false, sourceNote: FLOOR_PLAN_NOTE },
@@ -2487,6 +2487,7 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     tourNote: null,
     manufacturerDocs: [
       { label: 'Citation CJ4 Gen2 Specifications', url: 'https://www.txtav.com/en/citation-cj4', type: 'spec-sheet' },
+      { label: 'Textron Aviation CJ4 Gen2 interior', url: 'https://media.txtav.com/197103-behind-the-scenes-the-team-behind-the-new-cj4-gen2-interior/', type: 'cabin-guide' },
     ],
     indicativeCosts: {
       newListPriceUsdM: 9.5,

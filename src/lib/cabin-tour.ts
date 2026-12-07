@@ -19,6 +19,7 @@ export interface TourZone {
   hotspots: TourHotspot[];
   /** Forward passage in the displayed image, in percent from the top-left. */
   forwardMarker?: { x: number; y: number };
+  technicalOnly?: boolean;
 }
 
 export interface TourConfig {
@@ -60,12 +61,12 @@ const TOURS: Record<string, TourDefinition> = {
     guided: true,
     zones: [
       scene('g700', 'forward-lounge', 'Forward club lounge', { x: 51, y: 39 }),
-      scene('g700', 'dining', 'Dining & conference', { x: 51, y: 28 }),
+      { ...scene('g700', 'dining', 'Dining & conference'), technicalOnly: true },
       scene('g700', 'aft-lounge', 'Aft lounge'),
       scene('g700', 'master-suite', 'Master suite'),
     ],
     configs: [
-      { id: 'four-living', label: 'Lounge and divan', description: 'Club lounge, round dining table and an aft divan lounge.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.26, zone: 'forward-lounge', count: 3 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'divan', len: 0.3, zone: 'aft-lounge', count: 3, chairs: 1 }, { kind: 'lav', len: 0.14 }] },
+      { id: 'four-living', label: 'Lounge and divan', description: 'Club lounge, dining area and an aft divan lounge.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.26, zone: 'forward-lounge', count: 3 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'divan', len: 0.3, zone: 'aft-lounge', count: 3, chairs: 1 }, { kind: 'lav', len: 0.14 }] },
       { id: 'master', label: 'Master suite', description: 'Replaces the aft lounge with a master suite and shower.', sourced: false, segments: [{ kind: 'galley', len: 0.1 }, { kind: 'club', len: 0.22, zone: 'forward-lounge', count: 2 }, { kind: 'dining', len: 0.2, zone: 'dining', count: 4 }, { kind: 'suite', len: 0.28, zone: 'master-suite' }, { kind: 'shower', len: 0.2 }] },
     ],
   },
@@ -150,7 +151,18 @@ export function resolveTour(aircraft: ShowroomAircraft): ResolvedTour | null {
       aircraftId: aircraft.id,
       caption: 'Original cabin illustration for this model. Not photography and not a 360-degree panorama.',
       zones: [{ id: 'cabin', label: 'Cabin', image: fallback.url, hotspots: [] }],
-      configs: aircraft.id === 'hondajet-elite-ii' ? [{
+      configs: aircraft.id === 'citation-cj4-gen2' ? [{
+        id: 'forward-divan',
+        label: 'Forward divan and club',
+        sourced: false,
+        description: 'Illustrative layout based on a documented CJ4 configuration. A forward two-place side-facing divan sits opposite a refreshment cabinet, followed by four club seats, two forward-facing aft seats and a lavatory. Gen2 interiors vary by aircraft.',
+        segments: [
+          { kind: 'divan', len: .23, count: 2, oppositeCabinet: 'Refreshment cabinet' },
+          { kind: 'club', len: .39, count: 2, zone: 'cabin' },
+          { kind: 'club', len: .21, count: 1, firstRowFacing: 'forward' },
+          { kind: 'lav', len: .17 },
+        ],
+      }] : aircraft.id === 'hondajet-elite-ii' ? [{
         id: 'executive-club', label: 'Executive club', sourced: false,
         description: 'Four opposing seats in the main club area. Additional passenger positions vary by configuration.',
         segments: [{ kind: 'galley', len: .16 }, { kind: 'club', len: .67, count: 2, zone: 'cabin' }, { kind: 'lav', len: .17 }],

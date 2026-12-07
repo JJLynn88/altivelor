@@ -1,7 +1,7 @@
 import HondaJetGroundDisplay from './HondaJetGroundDisplay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Bookmark, BookmarkCheck, CalendarCheck, ChevronLeft, ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, CalendarCheck, ChevronLeft, ChevronRight, Map, Maximize2, Minimize2, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import type { ShowroomAircraft } from '@/lib/showroom-data';
 import { inchesToFtIn } from '@/lib/showroom-data';
@@ -163,7 +163,12 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
           ) : (
           <div id="cabin-scene" ref={viewer} tabIndex={0} onKeyDown={onKey} aria-roledescription="cabin viewer" aria-label={`${zone.label}, view ${index + 1} of ${zones.length}. Use left and right arrow keys to change area.`}
             className="relative aspect-[3/2] w-full scroll-mt-24 overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] lg:aspect-[16/9]">
-            {imageBroken ? (
+            {zone.technicalOnly ? (
+              <div className="flex h-full flex-col justify-center bg-[hsl(var(--navy))] px-4 pb-16 pt-12 sm:px-10">
+                <p className="mb-2 text-sm text-[hsl(var(--ivory)/0.8)]">Concept floor plan</p>
+                <CabinFloorPlan plan={plan} activeZone={zone.id} label={`Overhead plan of ${aircraft.fullName}, ${config.label}`} zoneLabels={zoneLabels} />
+              </div>
+            ) : imageBroken ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 px-6 pb-16 pt-12 text-center text-sm text-[hsl(var(--ivory)/0.8)]">
                 <p role="status">The {zone.label.toLowerCase()} image could not be loaded.</p>
                 <button type="button" onClick={() => {
@@ -182,7 +187,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
               <button type="button" onClick={() => go(prevZone.id)} aria-label={`Back to ${prevZone.label}`} title={`Back to ${prevZone.label}`} style={{ left: '90%', top: '78%' }} data-hotspot={prevZone.id}
                 className="absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[hsl(var(--ivory)/0.7)] bg-black/45 text-[hsl(var(--ivory))] backdrop-blur-sm hover:bg-[hsl(var(--ivory))] hover:text-[hsl(var(--navy))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[hsl(var(--gold))]"><ChevronLeft size={16} aria-hidden="true" /></button>
             )}
-            <span className="absolute bottom-3 left-3 max-w-[85%] bg-black/75 px-2 py-1 text-[11px] leading-tight">{aircraft.fullName} · {single ? 'Cabin illustration' : 'Interior design concept'} · Exact interior unverified</span>
+            <span className="absolute bottom-3 left-3 max-w-[85%] bg-black/75 px-2 py-1 text-[11px] leading-tight">{aircraft.fullName} · {zone.technicalOnly ? 'Illustrative layout' : single ? 'Cabin illustration' : 'Interior design concept'} · Exact interior unverified</span>
             <div className="absolute right-3 top-3 flex gap-2">
               {zones.length > 1 && (<>
                 <button type="button" aria-label="Previous area" disabled={!prevZone} onClick={() => prevZone && go(prevZone.id)} className="grid h-11 w-11 place-items-center bg-black/55 enabled:hover:bg-black/80 disabled:opacity-45"><ChevronLeft size={20} aria-hidden="true" /></button>
@@ -205,7 +210,9 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
                   <button type="button" onClick={() => go(z.id)} aria-current={z.id === zone.id} aria-label={z.label}
                     className={`block h-full w-full overflow-hidden border bg-black/35 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--gold))] ${z.id === zone.id ? 'border-[hsl(var(--gold))] text-[hsl(var(--gold))]' : 'border-white/15 hover:border-white/45'}`}>
                     <span className="block aspect-[2/1] bg-black/45">
-                      {!failed.includes(z.image) && <img src={z.image} alt="" decoding="async" className="h-full w-full object-cover" onError={() => setFailed((current) => current.includes(z.image) ? current : [...current, z.image])} />}
+                      {z.technicalOnly ? (
+                        <span className="grid h-full place-items-center bg-[hsl(var(--navy))]" aria-hidden="true"><Map size={26} /></span>
+                      ) : !failed.includes(z.image) && <img src={z.image} alt="" decoding="async" className="h-full w-full object-cover" onError={() => setFailed((current) => current.includes(z.image) ? current : [...current, z.image])} />}
                     </span>
                     <span className="block px-2 py-2 text-[11px] leading-tight sm:px-3 sm:text-xs">{z.label}</span>
                   </button>

@@ -18,6 +18,10 @@ export interface Segment {
   count?: number;
   /** divan only: club chairs facing the divan. */
   chairs?: number;
+  /** Direction of the first pair in a club segment. */
+  firstRowFacing?: 'forward' | 'aft';
+  /** Cabinet opposite the side-facing divan. */
+  oppositeCabinet?: string;
 }
 
 export interface PlanElement { type: 'seat' | 'divan' | 'table' | 'bed' | 'unit'; x: number; y: number; w: number; h: number; label?: string; facing?: 'forward' | 'aft' }
@@ -61,7 +65,8 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
       const rows = s.count ?? 0;
       for (let r = 0; r < rows; r++) {
         const cx = x0 + ((r + 0.5) / rows) * span;
-        for (const side of [-1, 1]) elements.push({ type: 'seat', x: cx - seat / 2, y: side * sideY - seat / 2, w: seat, h: seat, facing: r % 2 === 0 ? 'aft' : 'forward' });
+        const facing = (r % 2 === 0) === (s.firstRowFacing === 'forward') ? 'forward' : 'aft';
+        for (const side of [-1, 1]) elements.push({ type: 'seat', x: cx - seat / 2, y: side * sideY - seat / 2, w: seat, h: seat, facing });
       }
     } else if (s.kind === 'dining') {
       const seats = s.count ?? 0;
@@ -79,6 +84,9 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
       const places = s.count ?? 0;
       elements.push({ type: 'divan', x: x0 + span * 0.08, y: -widthIn / 2 + 3, w: span * 0.84, h: seat * 1.05, label: `${places}` });
       const chairs = s.chairs ?? 0;
+      if (s.oppositeCabinet) {
+        elements.push({ type: 'unit', x: x0 + 3, y: widthIn * 0.3 - 3, w: span - 6, h: widthIn * 0.2, label: s.oppositeCabinet });
+      }
       for (let i = 0; i < chairs; i++) {
         const cx = x0 + ((i + 0.5) / chairs) * span;
         elements.push({ type: 'seat', x: cx - seat / 2, y: sideY - seat / 2 + widthIn * 0.04, w: seat, h: seat, facing: 'forward' });
