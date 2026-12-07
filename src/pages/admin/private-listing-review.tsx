@@ -34,7 +34,7 @@ function ListingReview({ listing }: { listing: Listing }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, note }),
       });
-      if (!response.ok) throw new Error('Review unavailable');
+      if (response.status !== 201) throw new Error('Review unavailable');
       setLatest({ action, note });
       form.reset();
       setStatus('Review recorded.');
