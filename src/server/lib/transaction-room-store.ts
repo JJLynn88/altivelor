@@ -1,7 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { txDocuments, txEvents, txHandoffs, txParticipants, txRooms, user } from '../db/schema.js';
-import type { HandoffTarget, RoomDocument, RoomRole, TransactionRoom } from '../../lib/transaction-room.js';
+import type { RoomDocument, RoomRole, TransactionRoom } from '../../lib/transaction-room.js';
 import { ServiceError, type RoomStore, type StoredRoom } from './transaction-room-service.js';
 
 /** MySQL-backed RoomStore. Row order is preserved for events so the audit trail stays chronological. */
@@ -51,7 +51,7 @@ export const mysqlRoomStore: RoomStore = {
     return [...owned.map((r) => ({ ...r, role: 'owner' })), ...shared];
   },
 
-  async saveRoom(room, replacement) {
+  async saveRoom(room, mutation) {
     const snapshot = persistedEvents.get(room);
     if (!snapshot) throw new ServiceError(409, 'Reload the room before making changes.');
     let lastId = snapshot.lastId;
@@ -60,12 +60,16 @@ export const mysqlRoomStore: RoomStore = {
       if (!lockedRoom) throw new ServiceError(404, 'Room not found.');
       const [latest] = await tx.select({ id: txEvents.id }).from(txEvents).where(eq(txEvents.roomId, room.id)).orderBy(desc(txEvents.id)).limit(1).for('update');
       if (latest?.id !== snapshot.lastId) throw new ServiceError(409, 'Room changed. Reload it and retry.');
-      if (replacement) {
-        const { docId, blob, mimeType } = replacement;
+      if (mutation?.kind === 'document') {
+        const { docId, blob, mimeType } = mutation;
         await tx.update(txDocuments).set({
           ciphertext: blob.ciphertext, iv: blob.iv.toString('hex'), authTag: blob.authTag.toString('hex'),
           keyVersion: blob.keyVersion, sha256: blob.sha256, mimeType,
         }).where(and(eq(txDocuments.roomId, room.id), eq(txDocuments.id, docId)));
+      }
+      if (mutation?.kind === 'participant') {
+        const { userId, role, assignedBy } = mutation;
+        await tx.insert(txParticipants).values({ roomId: room.id, userId, role, assignedBy }).onDuplicateKeyUpdate({ set: { role, assignedBy } });
       }
       for (const d of room.documents) {
         await tx.update(txDocuments).set({
@@ -89,10 +93,6 @@ export const mysqlRoomStore: RoomStore = {
     const [row] = await db.select().from(txDocuments).where(and(eq(txDocuments.roomId, roomId), eq(txDocuments.id, docId))).limit(1);
     if (!row?.ciphertext || !row.iv || !row.authTag) return null;
     return { blob: { ciphertext: row.ciphertext, iv: Buffer.from(row.iv, 'hex'), authTag: Buffer.from(row.authTag, 'hex') }, mimeType: row.mimeType ?? 'application/octet-stream', fileName: row.fileName ?? docId };
-  },
-
-  async addParticipant(roomId, userId, role: HandoffTarget, assignedBy) {
-    await db.insert(txParticipants).values({ roomId, userId, role, assignedBy }).onDuplicateKeyUpdate({ set: { role, assignedBy } });
   },
 
   async findUserIdByEmail(email) {

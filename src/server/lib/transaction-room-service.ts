@@ -21,14 +21,17 @@ export class ServiceError extends Error {
 export interface Principal { userId: string; isAdmin: boolean }
 export interface StoredRoom { room: TransactionRoom; ownerUserId: string; participants: { userId: string; role: HandoffTarget }[] }
 
+export type RoomMutation =
+  | { kind: 'document'; docId: string; blob: EncryptedBlob; mimeType: string }
+  | { kind: 'participant'; userId: string; role: HandoffTarget; assignedBy: string };
+
 export interface RoomStore {
   insertRoom(room: TransactionRoom, ownerUserId: string): Promise<void>;
   getRoom(id: string): Promise<StoredRoom | null>;
   listRoomsFor(userId: string): Promise<{ id: string; aircraftLabel: string; role: string }[]>;
   /** Persist document metadata, handoffs and any events not yet stored. Must run atomically. */
-  saveRoom(room: TransactionRoom, replacement?: { docId: string; blob: EncryptedBlob; mimeType: string }): Promise<void>;
+  saveRoom(room: TransactionRoom, mutation?: RoomMutation): Promise<void>;
   getBlob(roomId: string, docId: string): Promise<{ blob: Pick<EncryptedBlob, 'ciphertext' | 'iv' | 'authTag'>; mimeType: string; fileName: string } | null>;
-  addParticipant(roomId: string, userId: string, role: HandoffTarget, assignedBy: string): Promise<void>;
   findUserIdByEmail(email: string): Promise<string | null>;
   deleteRoom(id: string): Promise<void>;
 }
@@ -95,7 +98,7 @@ export async function uploadDocument(store: RoomStore, p: Principal, roomId: str
   const mime = sniffMime(bytes);
   if (!mime) throw new ServiceError(400, 'Only PDF, PNG or JPEG content is accepted.');
   const doc = guard(() => attachDocument(room, actor, docId, { name: fileName, type: mime, size: bytes.length }));
-  await store.saveRoom(room, { docId, blob: encryptDocument(bytes, roomId, docId), mimeType: mime });
+  await store.saveRoom(room, { kind: 'document', docId, blob: encryptDocument(bytes, roomId, docId), mimeType: mime });
   return publicDocument(doc);
 }
 
@@ -154,9 +157,8 @@ export async function assignParticipant(store: RoomStore, p: Principal, roomId: 
   const userId = await store.findUserIdByEmail(email.trim().toLowerCase());
   if (!userId) throw new ServiceError(404, 'No account with that email.');
   if (userId === stored.ownerUserId) throw new ServiceError(409, 'The owner cannot also be a provider.');
-  await store.addParticipant(roomId, userId, role as HandoffTarget, p.userId);
   stored.room.events.push({ at: new Date().toISOString(), actor: `admin:${p.userId}`, action: `assigned ${role} participant` });
-  await store.saveRoom(stored.room);
+  await store.saveRoom(stored.room, { kind: 'participant', userId, role: role as HandoffTarget, assignedBy: p.userId });
 }
 
 export async function exportOwnerRoom(store: RoomStore, p: Principal, roomId: string) {

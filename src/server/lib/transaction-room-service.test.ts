@@ -5,7 +5,6 @@ import {
   type RoomStore, type StoredRoom,
 } from './transaction-room-service';
 import type { EncryptedBlob } from './document-crypto';
-import type { HandoffTarget } from '../../lib/transaction-room';
 
 const KEY = Buffer.alloc(32, 7);
 process.env['DOCUMENT_ENCRYPTION_KEY'] = KEY.toString('hex');
@@ -21,11 +20,15 @@ function memoryStore(): RoomStore & { blobs: Map<string, EncryptedBlob & { mimeT
     async insertRoom(room, ownerUserId) { rooms.set(room.id, { room: structuredClone(room), ownerUserId, participants: [] }); },
     async getRoom(id) { const r = rooms.get(id); return r ? clone(r) : null; },
     async listRoomsFor() { return []; },
-    async saveRoom(room, replacement) {
-      if (replacement) {
-        const { docId, blob, mimeType } = replacement;
+    async saveRoom(room, mutation) {
+      if (mutation?.kind === 'document') {
+        const { docId, blob, mimeType } = mutation;
         const fileName = room.documents.find((document) => document.id === docId)?.fileName ?? docId;
         blobs.set(`${room.id}/${docId}`, { ...blob, mimeType, fileName });
+      }
+      if (mutation?.kind === 'participant') {
+        const participants = rooms.get(room.id)!.participants;
+        rooms.get(room.id)!.participants = [...participants.filter(({ userId }) => userId !== mutation.userId), { userId: mutation.userId, role: mutation.role }];
       }
       rooms.get(room.id)!.room = structuredClone(room);
     },
@@ -34,7 +37,6 @@ function memoryStore(): RoomStore & { blobs: Map<string, EncryptedBlob & { mimeT
       const name = rooms.get(roomId)!.room.documents.find((d) => d.id === docId)?.fileName ?? docId;
       return b ? { blob: b, mimeType: b.mimeType, fileName: name } : null;
     },
-    async addParticipant(roomId, userId, role: HandoffTarget) { rooms.get(roomId)!.participants.push({ userId, role }); },
     async findUserIdByEmail(email) { return emails.get(email) ?? null; },
     async deleteRoom(id) { rooms.delete(id); },
   };
