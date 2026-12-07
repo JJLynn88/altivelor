@@ -19,9 +19,13 @@ export interface Segment {
   /** Club only. Draw sidewall tables with the aisle clear. */
   sidewallTables?: true | 'port';
   planLabel?: string;
+  /** Conference table and paired seats sit on one side of the aisle. */
+  sideConference?: boolean;
+  /** Suite only. Number of berths represented by its bed. */
+  berths?: number;
   /** club: rows of two seats. dining: seats around the table. divan: divan places. */
   count?: number;
-  /** divan only: club chairs facing the divan. */
+  /** Chairs opposite the divan or berth. */
   chairs?: number;
   /** Direction of the first pair in a club segment. */
   firstRowFacing?: 'forward' | 'aft';
@@ -47,9 +51,18 @@ const KIND_LABEL: Record<SegmentKind | 'cockpit', string> = {
   club: 'Club seating', dining: 'Dining', divan: 'Lounge', suite: 'Stateroom', galley: 'Galley', lav: 'Lavatory', shower: 'Shower', crew: 'Crew rest', closet: 'Closet', cockpit: 'Flight deck', entry: 'Entry', baggage: 'Baggage', 'single-seat': 'Individual seat',
 };
 
-export const segmentSeats = (s: Segment): number => (s.kind === 'club' ? (s.count ?? 0) * 2 : s.kind === 'single-seat' ? 1 : s.kind === 'dining' ? (s.count ?? 0) : s.kind === 'divan' ? (s.count ?? 0) + (s.chairs ?? 0) : 0);
+export function segmentSeats(segment: Segment): number {
+  switch (segment.kind) {
+    case 'club': return (segment.count ?? 0) * 2;
+    case 'single-seat': return 1;
+    case 'dining': return segment.count ?? 0;
+    case 'divan': return (segment.count ?? 0) + (segment.chairs ?? 0);
+    case 'suite': return segment.chairs ?? 0;
+    default: return 0;
+  }
+}
 export const layoutSeats = (segments: Segment[]): number => segments.reduce((sum, s) => sum + segmentSeats(s), 0);
-export const layoutBerths = (segments: Segment[]): number => segments.filter((s) => s.kind === 'suite').length * 2;
+export const layoutBerths = (segments: Segment[]): number => segments.reduce((sum, s) => sum + (s.kind === 'suite' ? s.berths ?? 2 : 0), 0);
 
 export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[], cockpitZone?: string, windowPositions?: number[]): Plan {
   const total = segments.reduce((sum, s) => sum + s.len, 0);
@@ -83,6 +96,15 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
       }
     } else if (s.kind === 'single-seat') {
       elements.push({ type: 'seat', x: mid - seat / 2, y: -widthIn / 2 + 3, w: seat, h: seat, label: s.firstRowFacing ? 'Forward cabin seat' : 'Side-facing seat', facing: s.firstRowFacing });
+    } else if (s.kind === 'dining' && s.sideConference) {
+      const chair = Math.min(seat, widthIn * 0.17);
+      const edge = -widthIn / 2 + 3;
+      elements.push({ type: 'table', x: x0 + span * 0.28, y: edge, w: span * 0.44, h: widthIn * 0.37, label: 'Side conference table' });
+      elements.push({ type: 'unit', x: x0 + 3, y: widthIn * 0.3, w: span - 6, h: widthIn * 0.17, label: 'Conference credenza' });
+      for (const y of [edge, edge + chair + 2]) {
+        elements.push({ type: 'seat', x: x0 + span * 0.14 - chair / 2, y, w: chair, h: chair, facing: 'aft' });
+        elements.push({ type: 'seat', x: x0 + span * 0.86 - chair / 2, y, w: chair, h: chair, facing: 'forward' });
+      }
     } else if (s.kind === 'dining') {
       const seats = s.count ?? 0;
       const tw = Math.min(widthIn * 0.36, 40);
@@ -109,6 +131,11 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
     } else if (s.kind === 'suite') {
       elements.push({ type: 'bed', x: x0 + span * 0.1, y: -widthIn / 2 + 3, w: span * 0.8, h: Math.min(widthIn * 0.55, 62) });
       elements.push({ type: 'unit', x: x0 + span * 0.1, y: widthIn / 2 - widthIn * 0.12 - 3, w: span * 0.5, h: widthIn * 0.12, label: 'Credenza' });
+      const chairs = s.chairs ?? 0;
+      for (let i = 0; i < chairs; i++) {
+        const cx = x0 + span * (0.62 + (i / chairs) * 0.25);
+        elements.push({ type: 'seat', x: cx - seat / 2, y: widthIn / 2 - seat - 3, w: seat, h: seat, facing: 'forward' });
+      }
     } else {
       const label = KIND_LABEL[s.kind];
       if (s.kind === 'galley') {

@@ -164,6 +164,21 @@ describe('cabin tour resolver', () => {
     expect(plan.elements.filter(item => item.type === 'seat').slice(-2).map(item => item.facing)).toEqual(['forward', 'forward']);
   });
 
+  it('maps the Global 7500 side conference, entertainment and private berth in order', () => {
+    const aircraft = byId('global-7500');
+    const { definition } = resolveTour(aircraft)!;
+    const { config, zone, zones } = normaliseSelection(definition);
+    expect(zone.id).toBe('club-lounge');
+    expect(zones.map(item => item.id)).toEqual(['flight-deck', 'galley', 'club-lounge', 'dining', 'entertainment', 'master-suite', 'lavatory']);
+    const plan = planFor(aircraft, config);
+    const table = plan.elements.find(item => item.label === 'Side conference table')!;
+    expect(table.y + table.h).toBeLessThan(0);
+    expect(plan.elements.find(item => item.label === 'Media console')?.y).toBeGreaterThan(0);
+    expect(plan.seats).toBe(12);
+    expect(plan.berths).toBe(1);
+    expect(zonesForConfig(definition, 'four-living').some(item => item.id === 'master-suite')).toBe(false);
+  });
+
   it('links the Vision Jet baggage view without placing it in the passenger cabin', () => {
     const aircraft = byId('vision-jet-sf50');
     const { definition } = resolveTour(aircraft)!;

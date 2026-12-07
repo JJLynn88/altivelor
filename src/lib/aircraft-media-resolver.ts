@@ -96,9 +96,12 @@ export function resolveIllustrativeCabinMedia(
   if (!slot || slot !== expectedSlot) return null;
 
   const media = (mediaManifest as Record<string, { mediaType?: string; currentUrl?: string; showroomUrl?: string }>)[slot];
-  const ownClubUrl = `/media/cabins/${aircraft.id}/club.jpg`;
-  const url = media?.showroomUrl === ownClubUrl
-    ? requirePublicationApproval() ? null : ownClubUrl
+  const cabinDirectory = `/media/cabins/${aircraft.id}`;
+  const showroomUrl = media?.showroomUrl;
+  const isOwnClub = showroomUrl === `${cabinDirectory}/club.jpg` ||
+    showroomUrl === `${cabinDirectory}/club-lounge.jpg`;
+  const url = isOwnClub
+    ? requirePublicationApproval() ? null : showroomUrl
     : media?.currentUrl?.startsWith('/airo-assets/uploads/') ? media.currentUrl : null;
   if (media?.mediaType !== 'generated' || !url) {
     return null;
