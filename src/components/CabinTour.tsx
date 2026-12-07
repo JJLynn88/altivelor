@@ -93,7 +93,9 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
     if (event.key === 'ArrowLeft' && prevZone) { event.preventDefault(); go(prevZone.id); }
   };
 
-  const seatsLine = `${plan.seats} seats in this concept layout${plan.berths ? `, ${plan.berths} sleeping berths` : ''}`;
+  const seatsLine = config.partialSeating
+    ? `${plan.seats} reference seats shown · ${aircraft.typicalSeats} typical seats published`
+    : `${plan.seats} seats in this concept layout${plan.berths ? `, ${plan.berths} sleeping berths` : ''}`;
   const specs: [string, string][] = [
     ['Cabin length', inchesToFtIn(aircraft.cabinLengthIn)],
     ['Cabin width', inchesToFtIn(aircraft.cabinWidthIn)],

@@ -34,6 +34,8 @@ export interface TourConfig {
   windowPositions?: number[];
   /** Related views outside the passenger cabin plan. */
   supplementalZones?: string[];
+  /** The plan depicts only the seating shown in the supplied references. */
+  partialSeating?: boolean;
   /** True only when capacity is taken from a manufacturer source; every bespoke layout here is a concept. */
   sourced: boolean;
 }
@@ -118,6 +120,7 @@ const TOURS: Record<string, TourDefinition> = {
       sourced: false,
       cockpitZone: 'flight-deck',
       supplementalZones: ['baggage'],
+      partialSeating: true,
       segments: [
         { kind: 'club', len: .54, planLabel: 'Forward cabin' },
         { kind: 'club', len: .46, count: 1, firstRowFacing: 'forward', zone: 'club', alternateZones: ['tables'] },

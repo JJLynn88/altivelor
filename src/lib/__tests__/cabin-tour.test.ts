@@ -91,7 +91,13 @@ describe('cabin tour resolver', () => {
   it('keeps each default layout consistent with the published typical seating', () => {
     for (const a of SHOWROOM_AIRCRAFT.filter((x) => hasFullTour(x.id))) {
       const first = resolveTour(a)!.definition.configs[0]!;
-      expect(planFor(a, first).seats, a.id).toBe(a.typicalSeats);
+      const seats = planFor(a, first).seats;
+      if (first.partialSeating) {
+        expect(seats, a.id).toBeGreaterThan(0);
+        expect(seats, a.id).toBeLessThan(a.typicalSeats);
+      } else {
+        expect(seats, a.id).toBe(a.typicalSeats);
+      }
     }
   });
 
@@ -165,6 +171,7 @@ describe('cabin tour resolver', () => {
     expect(zone.id).toBe('club');
     expect(zones.map(item => item.id)).toEqual(['flight-deck', 'club', 'tables', 'baggage']);
     const plan = planFor(aircraft, config);
+    expect(config.partialSeating).toBe(true);
     expect(plan.seats).toBe(2);
     expect(plan.regions.some(region => region.zone === 'baggage')).toBe(false);
     expect(plan.regions.find(region => region.zone === 'club')?.alternateZones).toEqual(['tables']);
