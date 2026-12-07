@@ -138,6 +138,16 @@ export function shareDocument(room: TransactionRoom, actor: Actor, docId: string
   log(room, actor, `shared ${doc.kind} with ${role}`, at);
 }
 
+/** Revoke a single grant while preserving consent and access to other documents. */
+export function revokeDocumentAccess(room: TransactionRoom, actor: Actor, docId: string, role: HandoffTarget, at = now()): void {
+  if (!isOwner(room, actor)) throw new RoomError('forbidden', 'Only the owner can revoke document access.');
+  const doc = room.documents.find((document) => document.id === docId);
+  if (!doc) throw new RoomError('not-found', 'Unknown document.');
+  if (!doc.sharedWith.includes(role)) return;
+  doc.sharedWith = doc.sharedWith.filter((recipient) => recipient !== role);
+  log(room, actor, `revoked ${role} access to ${doc.kind} (${doc.id})`, at);
+}
+
 /** Owner consents to a handoff and requests it. Revoking consent clears all sharing with that target. */
 export function setConsent(room: TransactionRoom, actor: Actor, target: HandoffTarget, consented: boolean, at = now()): Handoff {
   if (!isOwner(room, actor)) throw new RoomError('forbidden', 'Only the owner can change consent.');
