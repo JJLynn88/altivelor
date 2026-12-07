@@ -18,14 +18,7 @@ export const schemas = {
         "aircraft": z.array(z.object({
           "id": z.string(),
           "make": z.string(),
-          "model": z.string(),
-          "year": z.number(),
-          "price": z.string(),
-          "range": z.string(),
-          "cabinClass": z.string(),
-          "cabinLength": z.string(),
-          "cabinWidth": z.string(),
-          "passengers": z.number()
+          "model": z.string()
         }))
       }),
       "globalNetwork": z.object({

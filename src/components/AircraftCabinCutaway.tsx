@@ -1,3 +1,4 @@
+import { PASSENGER_ART } from '@/lib/flagship-passenger-art';
 import { useId } from 'react';
 import FlagshipCabinPlate, { FLAGSHIP_CABINS } from './FlagshipCabinPlate';
 /**
@@ -59,9 +60,9 @@ const C = {
   floorWood2:  '#1E1208',
 
   // Seats — dark cognac leather
-  seatBase:    '#3D1F0A',
-  seatLight:   '#5C3015',
-  seatDark:    '#1F0E04',
+  seatBase:    '#ab927a',
+  seatLight:   '#eadbc5',
+  seatDark:    '#796655',
   seatStitch:  'rgba(197,173,130,0.25)',
   seatMetal:   '#8A7A6A',
 
@@ -127,15 +128,15 @@ function Defs({ id }: { id: string }) {
 
       {/* Seat leather */}
       <linearGradient id={`${id}-seat`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%"   stopColor="#5C3015" />
-        <stop offset="40%"  stopColor="#3D1F0A" />
-        <stop offset="100%" stopColor="#1F0E04" />
+        <stop offset="0%"   stopColor="#eadbc5" />
+        <stop offset="40%"  stopColor="#ab927a" />
+        <stop offset="100%" stopColor="#796655" />
       </linearGradient>
 
       {/* Seat cushion top */}
       <linearGradient id={`${id}-cushion`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%"   stopColor="#6B3A1A" />
-        <stop offset="100%" stopColor="#3D1F0A" />
+        <stop offset="0%"   stopColor="#e2ceb5" />
+        <stop offset="100%" stopColor="#ab927a" />
       </linearGradient>
 
       {/* Window sky */}
@@ -179,15 +180,15 @@ interface SeatProps {
 
 function ExecSeat({ cx, floorY, cabinH, id, occupied = false, facingRight = false }: SeatProps) {
   const seatH   = cabinH * 0.085;  // cushion height
-  const seatW   = cabinH * 0.155;  // cushion width
+  const seatW   = Math.min(19 * SCALE_PX, cabinH * 0.28);  // cushion width
   const backH   = cabinH * 0.32;   // back height
   const backW   = seatW * 0.92;
-  const legH    = cabinH * 0.04;
+  const legH    = 18 * SCALE_PX - seatH;
   const armW    = seatW * 0.12;
   const armH    = backH * 0.55;
-  const armY    = floorY - seatH - armH;
+  const armY    = floorY - 18 * SCALE_PX - armH;
 
-  const cushY   = floorY - seatH;
+  const cushY   = floorY - 18 * SCALE_PX;
   const backY   = cushY - backH;
   const legY    = floorY - legH;
 
@@ -328,253 +329,6 @@ function CabinWindow({ cx, cy, id }: { cx: number; cy: number; id: string }) {
   );
 }
 
-// ─── Standing male passenger ──────────────────────────────────────────────────
-function StandingMale({ totalIn, cx, floorY, id }: { totalIn: number; cx: number; floorY: number; id: string }) {
-  const s = (totalIn / 72) * SCALE_PX;
-  const c = C;
-  const p = (v: number) => v * s;
-
-  return (
-    <g transform={`translate(${cx}, ${floorY - p(72)})`}>
-      {/* Shadow on floor */}
-      <ellipse cx={0} cy={p(72)} rx={p(8)} ry={p(2)} fill="rgba(0,0,0,0.35)" />
-
-      {/* Shoes */}
-      <ellipse cx={p(-2.5)} cy={p(71.5)} rx={p(4.5)} ry={p(1.2)} fill={c.mShoe} />
-      <ellipse cx={p(2.5)}  cy={p(71.5)} rx={p(4.5)} ry={p(1.2)} fill={c.mShoe} />
-
-      {/* Trouser legs */}
-      <path d={`M ${p(-7.5)},${p(44)} L ${p(-1.5)},${p(44)} L ${p(-1.5)},${p(70)} L ${p(-7.5)},${p(70)} Z`} fill={c.mSuit} />
-      <path d={`M ${p(1.5)},${p(44)}  L ${p(7.5)},${p(44)}  L ${p(7.5)},${p(70)}  L ${p(1.5)},${p(70)}  Z`} fill={c.mSuit} />
-      {/* Trouser crease */}
-      <line x1={p(-4.5)} y1={p(46)} x2={p(-4.5)} y2={p(68)} stroke={c.mSuitDk} strokeWidth={p(0.35)} opacity="0.6" />
-      <line x1={p(4.5)}  y1={p(46)} x2={p(4.5)}  y2={p(68)} stroke={c.mSuitDk} strokeWidth={p(0.35)} opacity="0.6" />
-
-      {/* Jacket body */}
-      <path d={`M ${p(-9.5)},${p(13)} L ${p(9.5)},${p(13)} L ${p(8)},${p(44)} L ${p(-8)},${p(44)} Z`} fill={c.mSuit} />
-      {/* Jacket side shadow */}
-      <path d={`M ${p(-9.5)},${p(13)} L ${p(-11)},${p(17)} L ${p(-9)},${p(44)} L ${p(-8)},${p(44)} Z`} fill={c.mSuitDk} opacity="0.5" />
-      <path d={`M ${p(9.5)},${p(13)}  L ${p(11)},${p(17)}  L ${p(9)},${p(44)}  L ${p(8)},${p(44)}  Z`} fill={c.mSuitDk} opacity="0.5" />
-
-      {/* Shirt / collar */}
-      <path d={`M ${p(-3.5)},${p(12.5)} L ${p(3.5)},${p(12.5)} L ${p(2.5)},${p(18)} L ${p(-2.5)},${p(18)} Z`} fill={c.mShirt} />
-
-      {/* Lapels */}
-      <path d={`M ${p(-5.5)},${p(13)} L ${p(-3.5)},${p(12.5)} L ${p(-2)},${p(22)} Z`} fill={c.mSuit} />
-      <path d={`M ${p(5.5)},${p(13)}  L ${p(3.5)},${p(12.5)}  L ${p(2)},${p(22)}  Z`} fill={c.mSuit} />
-
-      {/* Left arm */}
-      <path d={`M ${p(-9.5)},${p(13)} L ${p(-12.5)},${p(13)} L ${p(-11)},${p(50)} L ${p(-8)},${p(50)} Z`} fill={c.mSuit} />
-      {/* Right arm */}
-      <path d={`M ${p(9.5)},${p(13)}  L ${p(12.5)},${p(13)}  L ${p(11)},${p(50)}  L ${p(8)},${p(50)}  Z`} fill={c.mSuit} />
-
-      {/* Hands */}
-      <ellipse cx={p(-9.5)} cy={p(52)} rx={p(2.2)} ry={p(2.8)} fill={`url(#${id}-skin)`} />
-      <ellipse cx={p(9.5)}  cy={p(52)} rx={p(2.2)} ry={p(2.8)} fill={`url(#${id}-skin)`} />
-
-      {/* Neck */}
-      <rect x={p(-2.2)} y={p(9)} width={p(4.4)} height={p(4)} rx={p(1)} fill={`url(#${id}-skin)`} />
-
-      {/* Head */}
-      <ellipse cx={0} cy={p(4.5)} rx={p(4.2)} ry={p(4.8)} fill={`url(#${id}-skin)`} />
-      {/* Hair */}
-      <ellipse cx={0} cy={p(1.5)} rx={p(4.2)} ry={p(2.5)} fill={c.mHair} />
-      {/* Ear */}
-      <ellipse cx={p(-4.2)} cy={p(5)} rx={p(0.9)} ry={p(1.4)} fill={c.mSkinDk} />
-      {/* Face features */}
-      <ellipse cx={p(-1.2)} cy={p(5.5)} rx={p(0.7)} ry={p(0.5)} fill={c.mSkinDk} opacity="0.6" />
-      <ellipse cx={p(1.2)}  cy={p(5.5)} rx={p(0.7)} ry={p(0.5)} fill={c.mSkinDk} opacity="0.6" />
-      <path d={`M ${p(-1.5)},${p(7.5)} Q 0,${p(8.5)} ${p(1.5)},${p(7.5)}`} stroke={c.mSkinDk} strokeWidth={p(0.4)} fill="none" opacity="0.7" />
-    </g>
-  );
-}
-
-// ─── Standing female passenger ────────────────────────────────────────────────
-function StandingFemale({ totalIn, cx, floorY, id }: { totalIn: number; cx: number; floorY: number; id: string }) {
-  const s = (totalIn / 72) * SCALE_PX;
-  const c = C;
-  const p = (v: number) => v * s;
-
-  return (
-    <g transform={`translate(${cx}, ${floorY - p(72)})`}>
-      {/* Shadow */}
-      <ellipse cx={0} cy={p(72)} rx={p(7)} ry={p(1.8)} fill="rgba(0,0,0,0.3)" />
-
-      {/* Shoes */}
-      <ellipse cx={p(-2)} cy={p(71.5)} rx={p(3.8)} ry={p(1.1)} fill={c.fShoe} />
-      <ellipse cx={p(2)}  cy={p(71.5)} rx={p(3.8)} ry={p(1.1)} fill={c.fShoe} />
-      {/* Heel */}
-      <rect x={p(-3.5)} y={p(69)} width={p(1.2)} height={p(2.5)} rx="0.5" fill={c.fShoe} />
-      <rect x={p(2.3)}  y={p(69)} width={p(1.2)} height={p(2.5)} rx="0.5" fill={c.fShoe} />
-
-      {/* Skirt / trousers */}
-      <path d={`M ${p(-7)},${p(42)} L ${p(7)},${p(42)} L ${p(8.5)},${p(70)} L ${p(-8.5)},${p(70)} Z`} fill={c.fSuit} />
-      <path d={`M ${p(-7)},${p(42)} L ${p(-8.5)},${p(46)} L ${p(-9.5)},${p(70)} L ${p(-8.5)},${p(70)} Z`} fill={c.fSuitDk} opacity="0.5" />
-
-      {/* Jacket */}
-      <path d={`M ${p(-8.5)},${p(13)} L ${p(8.5)},${p(13)} L ${p(7)},${p(42)} L ${p(-7)},${p(42)} Z`} fill={c.fSuit} />
-      <path d={`M ${p(-8.5)},${p(13)} L ${p(-10)},${p(17)} L ${p(-8)},${p(42)} L ${p(-7)},${p(42)} Z`} fill={c.fSuitDk} opacity="0.45" />
-
-      {/* Shirt */}
-      <path d={`M ${p(-3)},${p(12.5)} L ${p(3)},${p(12.5)} L ${p(2)},${p(20)} L ${p(-2)},${p(20)} Z`} fill={c.fShirt} />
-
-      {/* Lapels */}
-      <path d={`M ${p(-5)},${p(13)} L ${p(-3)},${p(12.5)} L ${p(-1.5)},${p(21)} Z`} fill={c.fSuit} />
-      <path d={`M ${p(5)},${p(13)}  L ${p(3)},${p(12.5)}  L ${p(1.5)},${p(21)}  Z`} fill={c.fSuit} />
-
-      {/* Arms */}
-      <path d={`M ${p(-8.5)},${p(13)} L ${p(-11)},${p(13)} L ${p(-10)},${p(48)} L ${p(-7)},${p(48)} Z`} fill={c.fSuit} />
-      <path d={`M ${p(8.5)},${p(13)}  L ${p(11)},${p(13)}  L ${p(10)},${p(48)}  L ${p(7)},${p(48)}  Z`} fill={c.fSuit} />
-
-      {/* Hands */}
-      <ellipse cx={p(-8.5)} cy={p(50)} rx={p(2)} ry={p(2.5)} fill={`url(#${id}-skin)`} />
-      <ellipse cx={p(8.5)}  cy={p(50)} rx={p(2)} ry={p(2.5)} fill={`url(#${id}-skin)`} />
-
-      {/* Neck */}
-      <rect x={p(-2)} y={p(9)} width={p(4)} height={p(4)} rx={p(1)} fill={`url(#${id}-skin)`} />
-
-      {/* Head */}
-      <ellipse cx={0} cy={p(4.5)} rx={p(3.8)} ry={p(4.5)} fill={`url(#${id}-skin)`} />
-
-      {/* Hair — longer, swept back */}
-      <ellipse cx={0} cy={p(1.5)} rx={p(4.2)} ry={p(2.8)} fill={c.fHair} />
-      <path d={`M ${p(-4)},${p(4)} Q ${p(-5.5)},${p(10)} ${p(-4.5)},${p(16)}`} stroke={c.fHair} strokeWidth={p(1.8)} fill="none" />
-      <path d={`M ${p(4)},${p(4)}  Q ${p(5.5)},${p(10)}  ${p(4.5)},${p(16)}`}  stroke={c.fHair} strokeWidth={p(1.8)} fill="none" />
-
-      {/* Face */}
-      <ellipse cx={p(-1.1)} cy={p(5.2)} rx={p(0.65)} ry={p(0.45)} fill={c.fSkinDk} opacity="0.55" />
-      <ellipse cx={p(1.1)}  cy={p(5.2)} rx={p(0.65)} ry={p(0.45)} fill={c.fSkinDk} opacity="0.55" />
-      <path d={`M ${p(-1.3)},${p(7.2)} Q 0,${p(8.2)} ${p(1.3)},${p(7.2)}`} stroke={c.fSkinDk} strokeWidth={p(0.35)} fill="none" opacity="0.65" />
-    </g>
-  );
-}
-
-// ─── Seated male passenger ────────────────────────────────────────────────────
-function SeatedMale({ totalIn, cx, seatSurfaceY, id }: { totalIn: number; cx: number; seatSurfaceY: number; id: string }) {
-  const s = (totalIn / 72) * SCALE_PX;
-  const c = C;
-  const p = (v: number) => v * s;
-
-  // Seated: torso + head above seat surface; legs forward
-  const torsoH = p(32);
-  const headCy = seatSurfaceY - torsoH - p(4.5);
-
-  return (
-    <g>
-      {/* Shadow */}
-      <ellipse cx={cx} cy={seatSurfaceY + p(1)} rx={p(9)} ry={p(1.5)} fill="rgba(0,0,0,0.25)" />
-
-      {/* Thighs — horizontal */}
-      <path
-        d={`M ${cx - p(4)},${seatSurfaceY - p(3)} L ${cx + p(14)},${seatSurfaceY - p(3)} L ${cx + p(14)},${seatSurfaceY + p(4)} L ${cx - p(4)},${seatSurfaceY + p(4)} Z`}
-        fill={c.mSuit}
-      />
-      {/* Shins — vertical */}
-      <path
-        d={`M ${cx + p(10)},${seatSurfaceY} L ${cx + p(14)},${seatSurfaceY} L ${cx + p(14)},${seatSurfaceY + p(22)} L ${cx + p(10)},${seatSurfaceY + p(22)} Z`}
-        fill={c.mSuit}
-      />
-      {/* Shoes */}
-      <ellipse cx={cx + p(12)} cy={seatSurfaceY + p(23)} rx={p(4.5)} ry={p(1.5)} fill={c.mShoe} />
-
-      {/* Torso */}
-      <path
-        d={`M ${cx - p(9)},${seatSurfaceY} L ${cx + p(9)},${seatSurfaceY} L ${cx + p(8)},${seatSurfaceY - torsoH} L ${cx - p(8)},${seatSurfaceY - torsoH} Z`}
-        fill={c.mSuit}
-      />
-      {/* Jacket shadow */}
-      <path
-        d={`M ${cx - p(9)},${seatSurfaceY} L ${cx - p(10.5)},${seatSurfaceY - p(4)} L ${cx - p(9.5)},${seatSurfaceY - torsoH} L ${cx - p(8)},${seatSurfaceY - torsoH} Z`}
-        fill={c.mSuitDk} opacity="0.5"
-      />
-
-      {/* Shirt */}
-      <path
-        d={`M ${cx - p(3)},${seatSurfaceY - torsoH + p(2)} L ${cx + p(3)},${seatSurfaceY - torsoH + p(2)} L ${cx + p(2.5)},${seatSurfaceY - torsoH + p(10)} L ${cx - p(2.5)},${seatSurfaceY - torsoH + p(10)} Z`}
-        fill={c.mShirt}
-      />
-
-      {/* Arms resting on armrests */}
-      <path
-        d={`M ${cx - p(9)},${seatSurfaceY - torsoH + p(4)} L ${cx - p(12)},${seatSurfaceY - torsoH + p(4)} L ${cx - p(12)},${seatSurfaceY - p(3)} L ${cx - p(9)},${seatSurfaceY - p(3)} Z`}
-        fill={c.mSuit}
-      />
-      <ellipse cx={cx - p(11)} cy={seatSurfaceY - p(2)} rx={p(2)} ry={p(2.5)} fill={`url(#${id}-skin)`} />
-
-      {/* Neck */}
-      <rect x={cx - p(2.2)} y={seatSurfaceY - torsoH - p(4)} width={p(4.4)} height={p(4)} rx={p(1)} fill={`url(#${id}-skin)`} />
-
-      {/* Head */}
-      <ellipse cx={cx} cy={headCy} rx={p(4.2)} ry={p(4.8)} fill={`url(#${id}-skin)`} />
-      <ellipse cx={cx} cy={headCy - p(3)} rx={p(4.2)} ry={p(2.5)} fill={c.mHair} />
-      <ellipse cx={cx - p(4.2)} cy={headCy} rx={p(0.9)} ry={p(1.4)} fill={c.mSkinDk} />
-      <ellipse cx={cx - p(1.2)} cy={headCy + p(1)} rx={p(0.7)} ry={p(0.5)} fill={c.mSkinDk} opacity="0.6" />
-      <ellipse cx={cx + p(1.2)} cy={headCy + p(1)} rx={p(0.7)} ry={p(0.5)} fill={c.mSkinDk} opacity="0.6" />
-    </g>
-  );
-}
-
-// ─── Seated female passenger ──────────────────────────────────────────────────
-function SeatedFemale({ totalIn, cx, seatSurfaceY, id }: { totalIn: number; cx: number; seatSurfaceY: number; id: string }) {
-  const s = (totalIn / 72) * SCALE_PX;
-  const c = C;
-  const p = (v: number) => v * s;
-
-  const torsoH = p(30);
-  const headCy = seatSurfaceY - torsoH - p(4.5);
-
-  return (
-    <g>
-      <ellipse cx={cx} cy={seatSurfaceY + p(1)} rx={p(8)} ry={p(1.4)} fill="rgba(0,0,0,0.22)" />
-
-      {/* Thighs */}
-      <path
-        d={`M ${cx - p(3.5)},${seatSurfaceY - p(2.5)} L ${cx + p(13)},${seatSurfaceY - p(2.5)} L ${cx + p(13)},${seatSurfaceY + p(3.5)} L ${cx - p(3.5)},${seatSurfaceY + p(3.5)} Z`}
-        fill={c.fSuit}
-      />
-      {/* Shins */}
-      <path
-        d={`M ${cx + p(9)},${seatSurfaceY} L ${cx + p(13)},${seatSurfaceY} L ${cx + p(13)},${seatSurfaceY + p(20)} L ${cx + p(9)},${seatSurfaceY + p(20)} Z`}
-        fill={c.fSuit}
-      />
-      <ellipse cx={cx + p(11)} cy={seatSurfaceY + p(21)} rx={p(3.8)} ry={p(1.3)} fill={c.fShoe} />
-
-      {/* Torso */}
-      <path
-        d={`M ${cx - p(8)},${seatSurfaceY} L ${cx + p(8)},${seatSurfaceY} L ${cx + p(7)},${seatSurfaceY - torsoH} L ${cx - p(7)},${seatSurfaceY - torsoH} Z`}
-        fill={c.fSuit}
-      />
-      <path
-        d={`M ${cx - p(8)},${seatSurfaceY} L ${cx - p(9.5)},${seatSurfaceY - p(4)} L ${cx - p(8.5)},${seatSurfaceY - torsoH} L ${cx - p(7)},${seatSurfaceY - torsoH} Z`}
-        fill={c.fSuitDk} opacity="0.45"
-      />
-
-      {/* Shirt */}
-      <path
-        d={`M ${cx - p(2.5)},${seatSurfaceY - torsoH + p(2)} L ${cx + p(2.5)},${seatSurfaceY - torsoH + p(2)} L ${cx + p(2)},${seatSurfaceY - torsoH + p(10)} L ${cx - p(2)},${seatSurfaceY - torsoH + p(10)} Z`}
-        fill={c.fShirt}
-      />
-
-      {/* Arm */}
-      <path
-        d={`M ${cx - p(8)},${seatSurfaceY - torsoH + p(4)} L ${cx - p(11)},${seatSurfaceY - torsoH + p(4)} L ${cx - p(11)},${seatSurfaceY - p(2.5)} L ${cx - p(8)},${seatSurfaceY - p(2.5)} Z`}
-        fill={c.fSuit}
-      />
-      <ellipse cx={cx - p(10)} cy={seatSurfaceY - p(1.5)} rx={p(1.8)} ry={p(2.2)} fill={`url(#${id}-skin)`} />
-
-      {/* Neck */}
-      <rect x={cx - p(2)} y={seatSurfaceY - torsoH - p(4)} width={p(4)} height={p(4)} rx={p(1)} fill={`url(#${id}-skin)`} />
-
-      {/* Head */}
-      <ellipse cx={cx} cy={headCy} rx={p(3.8)} ry={p(4.5)} fill={`url(#${id}-skin)`} />
-      <ellipse cx={cx} cy={headCy - p(3)} rx={p(4.2)} ry={p(2.8)} fill={c.fHair} />
-      <path d={`M ${cx - p(3.8)},${headCy} Q ${cx - p(5.5)},${headCy + p(6)} ${cx - p(4.5)},${headCy + p(12)}`} stroke={c.fHair} strokeWidth={p(1.8)} fill="none" />
-      <ellipse cx={cx - p(1.1)} cy={headCy + p(0.8)} rx={p(0.65)} ry={p(0.45)} fill={c.fSkinDk} opacity="0.55" />
-      <ellipse cx={cx + p(1.1)} cy={headCy + p(0.8)} rx={p(0.65)} ry={p(0.45)} fill={c.fSkinDk} opacity="0.55" />
-    </g>
-  );
-}
-
 // ─── Dimension annotation ─────────────────────────────────────────────────────
 function DimLine({
   x, y1, y2, label, sublabel, side = 'right',
@@ -697,8 +451,12 @@ function IllustrativeCabinCutaway({
 
   // Passenger height bar
   const personH    = passengerHeightIn * SCALE_PX;
-  const personBaseY = effectivePosition === 'seated' ? seatSurfaceY : floorY;
-  const personTopY  = personBaseY - (effectivePosition === 'seated' ? personH * 0.52 : personH);
+  const art = PASSENGER_ART[gender][effectivePosition];
+  const drawnHeight = personH * art.heightRatio;
+  const drawnWidth = drawnHeight * art.width / art.height;
+  const seated = effectivePosition === 'seated';
+  const personBaseY = seated ? seatSurfaceY + drawnHeight * art.hipFromFeet : floorY;
+  const personTopY = personBaseY - drawnHeight;
   const isClamped   = effectivePosition === 'standing' && personTopY < ceilY;
 
   // Window positions — two per side, at shoulder height
@@ -708,8 +466,8 @@ function IllustrativeCabinCutaway({
     <svg
       viewBox={`0 0 ${svgW} ${svgH}`}
       width="100%"
-      height="100%"
-      style={{ maxHeight: '380px' }}
+      height="auto"
+      style={{ maxHeight: '490px' }}
       aria-label={`${aircraft.fullName} cabin cross-section — ${fmt(cabinWidthIn, unit)} wide × ${fmt(cabinHeightIn, unit)} tall`}
     >
       <Defs id={id} />
@@ -835,15 +593,11 @@ function IllustrativeCabinCutaway({
       />
 
       {/* ── Passenger figure ── */}
-      {effectivePosition === 'standing' ? (
-        gender === 'male'
-          ? <StandingMale  totalIn={passengerHeightIn} cx={passengerX} floorY={floorY} id={id} />
-          : <StandingFemale totalIn={passengerHeightIn} cx={passengerX} floorY={floorY} id={id} />
-      ) : (
-        gender === 'male'
-          ? <SeatedMale   totalIn={passengerHeightIn} cx={passengerX} seatSurfaceY={seatSurfaceY} id={id} />
-          : <SeatedFemale totalIn={passengerHeightIn} cx={passengerX} seatSurfaceY={seatSurfaceY} id={id} />
-      )}
+      <svg x={(seated ? rightSeatX : passengerX) - drawnWidth / 2} y={personTopY}
+        width={drawnWidth} height={drawnHeight} viewBox={`${art.x} ${art.y} ${art.width} ${art.height}`}
+        overflow="hidden" data-cabin-passenger={`${gender}-${effectivePosition}`}>
+        <image href="/showroom/cabin/passengers.webp" width={art.sheetWidth} height={art.sheetHeight} />
+      </svg>
 
       {/* ── Ceiling clamp warning ── */}
       {isClamped && (

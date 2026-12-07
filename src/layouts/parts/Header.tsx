@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
+import BrandMark from './BrandMark';
 
 const navItems = [
   { label: 'Aircraft Exchange', href: '/aircraft-exchange' },
@@ -20,6 +21,7 @@ export default function Header() {
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -37,11 +39,7 @@ export default function Header() {
         <div className="max-w-[1440px] mx-auto px-6 lg:px-12 flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
           <Link to="/" className="flex-shrink-0 self-center">
-            <img
-              src="/airo-assets/images/logo/horizontal/dark"
-              alt="Altivelor"
-              className="block h-auto max-h-8 md:max-h-10 w-auto max-w-[180px] object-contain"
-            />
+            <BrandMark />
           </Link>
 
           {/* Desktop Nav */}

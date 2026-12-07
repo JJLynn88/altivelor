@@ -18,9 +18,13 @@ export interface Segment {
   count?: number;
   /** divan only: club chairs facing the divan. */
   chairs?: number;
+  /** Direction of the first pair in a club segment. */
+  firstRowFacing?: 'forward' | 'aft';
+  /** Cabinet opposite the side-facing divan. */
+  oppositeCabinet?: string;
 }
 
-export interface PlanElement { type: 'seat' | 'divan' | 'table' | 'bed' | 'unit'; x: number; y: number; w: number; h: number; label?: string }
+export interface PlanElement { type: 'seat' | 'divan' | 'table' | 'bed' | 'unit'; x: number; y: number; w: number; h: number; label?: string; facing?: 'forward' | 'aft' }
 export interface PlanRegion { kind: SegmentKind | 'cockpit'; zone?: string; x0: number; x1: number; label: string }
 
 export interface Plan {
@@ -46,7 +50,7 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
   const cockpit = Math.min(90, lengthIn * 0.28);
   const elements: PlanElement[] = [];
   const regions: PlanRegion[] = [];
-  if (cockpitZone) regions.push({ kind: 'cockpit', zone: cockpitZone, x0: -cockpit, x1: 0, label: KIND_LABEL.cockpit });
+  regions.push({ kind: 'cockpit', zone: cockpitZone, x0: -cockpit, x1: 0, label: KIND_LABEL.cockpit });
   const seat = Math.min(26, widthIn * 0.21);
   const sideY = widthIn * 0.27;
   let cursor = 0;
@@ -61,7 +65,8 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
       const rows = s.count ?? 0;
       for (let r = 0; r < rows; r++) {
         const cx = x0 + ((r + 0.5) / rows) * span;
-        for (const side of [-1, 1]) elements.push({ type: 'seat', x: cx - seat / 2, y: side * sideY - seat / 2, w: seat, h: seat });
+        const facing = (r % 2 === 0) === (s.firstRowFacing === 'forward') ? 'forward' : 'aft';
+        for (const side of [-1, 1]) elements.push({ type: 'seat', x: cx - seat / 2, y: side * sideY - seat / 2, w: seat, h: seat, facing });
       }
     } else if (s.kind === 'dining') {
       const seats = s.count ?? 0;
@@ -79,9 +84,12 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
       const places = s.count ?? 0;
       elements.push({ type: 'divan', x: x0 + span * 0.08, y: -widthIn / 2 + 3, w: span * 0.84, h: seat * 1.05, label: `${places}` });
       const chairs = s.chairs ?? 0;
+      if (s.oppositeCabinet) {
+        elements.push({ type: 'unit', x: x0 + 3, y: widthIn * 0.3 - 3, w: span - 6, h: widthIn * 0.2, label: s.oppositeCabinet });
+      }
       for (let i = 0; i < chairs; i++) {
         const cx = x0 + ((i + 0.5) / chairs) * span;
-        elements.push({ type: 'seat', x: cx - seat / 2, y: sideY - seat / 2 + widthIn * 0.04, w: seat, h: seat });
+        elements.push({ type: 'seat', x: cx - seat / 2, y: sideY - seat / 2 + widthIn * 0.04, w: seat, h: seat, facing: 'forward' });
       }
     } else if (s.kind === 'suite') {
       elements.push({ type: 'bed', x: x0 + span * 0.1, y: -widthIn / 2 + 3, w: span * 0.8, h: Math.min(widthIn * 0.55, 62) });
@@ -97,7 +105,7 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
     }
     void mid;
   }
-  return { length: lengthIn, width: widthIn, cockpit: cockpitZone ? cockpit : 0, elements, regions, seats: layoutSeats(segments), berths: layoutBerths(segments) };
+  return { length: lengthIn, width: widthIn, cockpit, elements, regions, seats: layoutSeats(segments), berths: layoutBerths(segments) };
 }
 
 /** Plain typical-seating plan for models without a bespoke layout: flight deck, club rows, lavatory. Labelled concept. */
