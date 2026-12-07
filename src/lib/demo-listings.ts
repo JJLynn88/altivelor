@@ -156,9 +156,14 @@ export function queryDemoListings(filters: AircraftFilters): AircraftListRespons
     return primary || b.year - a.year || a.id - b.id;
   });
 
+  const regions = new Map<string | null, number>();
+  for (const listing of matches) {
+    regions.set(listing.locationRegion, (regions.get(listing.locationRegion) ?? 0) + 1);
+  }
   const limit = Math.max(1, Number(filters.limit) || 12);
   const page = Math.max(1, Number(filters.page) || 1);
   return {
+    regions: Array.from(regions, ([name, count]) => ({ name, count })),
     data: matches.slice((page - 1) * limit, page * limit),
     pagination: { total: matches.length, page, limit, pages: Math.max(1, Math.ceil(matches.length / limit)) },
   };

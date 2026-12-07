@@ -39,6 +39,7 @@ export interface Aircraft {
 
 export interface AircraftListResponse {
   data: Aircraft[];
+  regions?: { name: string | null; count: number }[];
   pagination: {
     total: number;
     page: number;

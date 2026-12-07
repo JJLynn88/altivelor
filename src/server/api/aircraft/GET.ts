@@ -86,8 +86,13 @@ export default async function handler(req: Request, res: Response) {
     const rows = await db.select(publicAircraftFields).from(aircraft).where(where)
       .orderBy(...order, desc(aircraft.year), asc(aircraft.id)).limit(limitNum).offset(offset);
 
+    const regionRows = q.regions === 'true' ? await db
+      .select({ name: aircraft.locationRegion, count: sql<number>`count(*)` })
+      .from(aircraft).where(where).groupBy(aircraft.locationRegion) : undefined;
+
     res.json({
       data: rows,
+      regions: regionRows?.map(region => ({ ...region, count: Number(region.count) })),
       pagination: { total, page: pageNum, limit: limitNum, pages: Math.ceil(total / limitNum) },
     });
   } catch (error) {

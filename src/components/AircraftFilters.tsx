@@ -28,6 +28,8 @@ export default function AircraftFiltersPanel({ filters, onChange }: {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {collectionFilterKeys.filter(key => key !== 'search').map(key => {
             const choices = options[key];
+            const current = filters[key];
+            const listedChoices = choices && current && !choices.includes(current) ? [...choices, current] : choices;
             const numeric = key.startsWith('min_') || key.startsWith('max_');
             return (
               <label key={key} className="space-y-1 text-xs">
@@ -37,10 +39,10 @@ export default function AircraftFiltersPanel({ filters, onChange }: {
                     <option value="">Any status</option>
                     <option value="true">Verified only</option>
                   </select>
-                ) : choices ? (
+                ) : listedChoices ? (
                   <select className={fieldClass} name={key} defaultValue={filters[key] ?? ''}>
                     <option value="">Any</option>
-                    {choices.map(value => <option key={value}>{value}</option>)}
+                    {listedChoices.map(value => <option key={value}>{value}</option>)}
                   </select>
                 ) : (
                   <input className={fieldClass} name={key} defaultValue={filters[key] ?? ''}

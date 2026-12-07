@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, X } from 'lucide-react';
@@ -11,6 +11,7 @@ import AircraftCard from '@/components/AircraftCard';
 import AircraftFiltersPanel from '@/components/AircraftFilters';
 
 const action = 'inline-flex min-h-11 items-center justify-center border border-current px-3 text-sm font-semibold aria-pressed:bg-[hsl(var(--navy))] aria-pressed:text-white disabled:opacity-50';
+const CollectionMap = lazy(() => import('@/components/CollectionMap'));
 const demo = isAcademicDemo();
 const storageKey = `altivelor.collection.${demo ? 'demo' : 'public'}`;
 
@@ -44,13 +45,14 @@ export default function AircraftExchangePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [view, setView] = useState<'grid' | 'list' | 'map'>('grid');
   const [savedOnly, setSavedOnly] = useState(false);
   const [saved, setSaved] = useCollectionStorage<number>(`${storageKey}.aircraft`, [], isId);
   const [searches, setSearches] = useCollectionStorage<string>(`${storageKey}.searches`, [], isQuery);
   const [compareIds, setCompareIds] = useCollectionStorage<number>(`${storageKey}.compare`, [], isId);
   const [notice, setNotice] = useState('');
-  const savedIds = saved.join(',');
+  const savedIds = savedOnly ? saved.join(',') : '';
+  const mapView = view === 'map';
 
   useEffect(() => {
     const controller = new AbortController();
@@ -69,6 +71,7 @@ export default function AircraftExchangePage() {
     setLoading(true);
     const apiParams = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => { if (value) apiParams.set(key, value); });
+    if (mapView) apiParams.set('regions', 'true');
     void fetch('/api/aircraft?' + apiParams, { signal: controller.signal }).then(async response => {
       if (!response.ok) throw new Error('Collection request failed');
       const payload = await response.json() as AircraftListResponse;
@@ -80,7 +83,7 @@ export default function AircraftExchangePage() {
       if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
-  }, [filters, savedOnly, savedIds, retry]);
+  }, [filters, savedOnly, savedIds, retry, mapView]);
 
   const update = (next: AircraftFilters) => setParams(collectionParams(next));
   const active = collectionFilterKeys.filter(key => filters[key]);
@@ -129,7 +132,7 @@ export default function AircraftExchangePage() {
         <section className="house-wrap py-8 lg:py-12" aria-label="Aircraft results">
           <div className="mb-5 flex flex-wrap items-center gap-2">
             <button className={action} aria-pressed={!savedOnly} onClick={() => setSavedOnly(false)}>Browse</button>
-            <button className={action} aria-pressed={savedOnly} onClick={() => setSavedOnly(true)}>Saved aircraft ({saved.length})</button>
+            <button className={action} aria-pressed={savedOnly} onClick={() => { if (mapView) setView('grid'); setSavedOnly(true); }}>Saved aircraft ({saved.length})</button>
             {compareIds.length > 0 && (
               <>
                 <Link className={action} to={`/aircraft-exchange/compare?ids=${compareIds.join(',')}`}>Compare ({compareIds.length})</Link>
@@ -190,6 +193,7 @@ export default function AircraftExchangePage() {
               </label>}
               <button className={action} aria-pressed={view === 'grid'} onClick={() => setView('grid')}>Grid</button>
               <button className={action} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
+              {!savedOnly && <button className={action} aria-pressed={mapView} onClick={() => setView('map')}>Map</button>}
             </div>
           </div>
 
@@ -204,14 +208,20 @@ export default function AircraftExchangePage() {
               <Link className="house-link" to="/virtual-showroom">Explore aircraft models in the Showroom <ArrowRight size={14} /></Link>
             </div>
           ) : (
-            <div className={view === 'list' ? 'grid gap-5' : 'grid gap-5 md:grid-cols-2 xl:grid-cols-3'}>
-              {aircraft.map(item => (
-                <AircraftCard key={item.id} aircraft={item} compact={view === 'list'}
-                  saved={saved.includes(item.id)} onToggleSaved={() => toggleSaved(item.id)}
-                  compareIds={compareIds} onToggleCompare={id => setCompareIds(compareIds.includes(id)
-                    ? compareIds.filter(value => value !== id) : [...compareIds, id].slice(0, 4))} />
-              ))}
-            </div>
+            <>
+              {mapView && <Suspense fallback={<p role="status">Loading map…</p>}>
+                <CollectionMap regions={data?.regions ?? []} selected={filters.location_region}
+                  onSelect={region => update({ ...filters, location_region: region, page: '1' })} />
+              </Suspense>}
+              <div className={view === 'list' ? 'grid gap-5' : 'grid gap-5 md:grid-cols-2 xl:grid-cols-3'}>
+                {aircraft.map(item => (
+                  <AircraftCard key={item.id} aircraft={item} compact={view === 'list'}
+                    saved={saved.includes(item.id)} onToggleSaved={() => toggleSaved(item.id)}
+                    compareIds={compareIds} onToggleCompare={id => setCompareIds(compareIds.includes(id)
+                      ? compareIds.filter(value => value !== id) : [...compareIds, id].slice(0, 4))} />
+                ))}
+              </div>
+            </>
           ))}
 
           {!loading && !error && !savedOnly && pagination && pagination.pages > 1 && (

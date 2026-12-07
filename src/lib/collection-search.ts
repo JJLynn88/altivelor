@@ -17,6 +17,7 @@ export function readCollectionFilters(params: URLSearchParams): AircraftFilters 
   const filters: AircraftFilters = { page: '1', limit: '12' };
   for (const key of collectionFilterKeys) {
     const value = params.get(key === 'search' ? 'q' : key)?.trim().slice(0, 120);
+    if (key === 'altivelor_verified' && value !== 'true') continue;
     if (value) filters[key] = value;
   }
   const page = params.get('page');

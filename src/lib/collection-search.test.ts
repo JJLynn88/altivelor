@@ -20,6 +20,12 @@ describe('Collection search', () => {
     expect(queryDemoListings({ ids: String(g700.id), min_cabin_height: '1000' }).data).toEqual([]);
   });
 
+  it('counts regions across all filtered pages', () => {
+    const { data, pagination, regions } = queryDemoListings({ limit: '1' });
+    expect(data).toHaveLength(1);
+    expect(regions?.reduce((total, region) => total + region.count, 0)).toBe(pagination.total);
+  });
+
   it('places undisclosed prices after public asking prices', () => {
     const { data } = queryDemoListings({ sort: 'price', limit: '100' });
     const index = data.findIndex(item => item.priceOnRequest || item.askingPrice === null);
