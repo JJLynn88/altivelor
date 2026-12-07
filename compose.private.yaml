@@ -1,0 +1,64 @@
+name: altivelor-private-review
+x-app: &app
+  image: altivelor-private-review:${RELEASE_ID:?set tested commit SHA}
+  build:
+    context: .
+    dockerfile: Dockerfile.staging
+  environment: &app-env
+    DB_HOST: db
+    DB_PORT: "3306"
+    DB_NAME: altivelor_review
+    DB_USER: review_app
+    DB_PASSWORD: ${STAGING_DB_PASSWORD:?provide isolated staging password}
+    BETTER_AUTH_SECRET: ${STAGING_AUTH_SECRET:?provide isolated staging auth secret}
+services:
+  db:
+    image: mysql:8.4.4
+    environment:
+      MYSQL_DATABASE: altivelor_review
+      MYSQL_USER: review_app
+      MYSQL_PASSWORD: ${STAGING_DB_PASSWORD:?required}
+      MYSQL_ROOT_PASSWORD: ${STAGING_DB_ROOT_PASSWORD:?provide isolated root password}
+    volumes:
+      - review-db:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=tcp -h127.0.0.1 -u"$$MYSQL_USER" "$$MYSQL_DATABASE" -Nse "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    command: [npm, run, db:migrate]
+    depends_on:
+      db:
+        condition: service_healthy
+  app:
+    <<: *app
+    environment:
+      <<: *app-env
+      NODE_ENV: production
+      PRIVATE_VIEWING_STAGE: enabled
+      PRIVATE_VIEWING_REVIEWER: ${STAGING_VIEWING_REVIEWER:?provide authorized reviewer login}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  gate:
+    image: nginx:stable-alpine
+    ports:
+      - "127.0.0.1:8480:8080"
+    volumes:
+      - ./private-review.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${STAGING_HTPASSWD_FILE:?absolute path to external htpasswd file}:/run/review.htpasswd:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  review-db:

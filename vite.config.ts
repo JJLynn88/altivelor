@@ -33,6 +33,7 @@ function omitDemoMediaPlugin(): Plugin {
 function aircraftMediaManifestPlugin(): Plugin {
   const moduleId = "virtual:aircraft-media";
   const resolvedModuleId = "\0" + moduleId;
+  const manifestPath = path.resolve(__dirname, "airo-media.json");
   return {
     name: "aircraft-media-manifest",
     resolveId(id: string) {
@@ -40,8 +41,16 @@ function aircraftMediaManifestPlugin(): Plugin {
     },
     async load(id: string) {
       if (id !== resolvedModuleId) return null;
-      const manifest = await readFile(path.resolve(__dirname, "airo-media.json"), "utf8");
+      this.addWatchFile(manifestPath);
+      const manifest = await readFile(manifestPath, "utf8");
       return `export default ${manifest};`;
+    },
+    handleHotUpdate({ file, server }) {
+      if (file !== manifestPath) return;
+      const module = server.moduleGraph.getModuleById(resolvedModuleId);
+      if (module) server.moduleGraph.invalidateModule(module);
+      server.ws.send({ type: "full-reload" });
+      return [];
     }
   };
 }

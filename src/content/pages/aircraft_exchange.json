@@ -1,9 +1,9 @@
 {
-  "heading": "Aircraft Exchange",
-  "subheading": "New and pre-owned private aircraft from the world's leading manufacturers. Every listing includes complete technical specifications, ownership economics, and verified availability status.",
-  "eyebrow": "Global Marketplace",
-  "searchPlaceholder": "Search by manufacturer, model, or location…",
-  "disclaimer": "Demonstration platform — all listings are sample data and do not represent real aircraft for sale.",
+  "heading": "The Collection",
+  "subheading": "Explore private aircraft by model, mission and cabin. Compare published listing details, step inside the showroom and find the right fit for the way you travel.",
+  "eyebrow": "Altivelor Aircraft Exchange",
+  "searchPlaceholder": "Model, manufacturer or location",
+  "disclaimer": "Demonstration listings use synthetic aircraft records. They represent no aircraft offered for sale.",
   "manufacturerPhotoDisclaimer": "Manufacturer reference image — not the specific aircraft offered",
   "noResultsText": "No aircraft match your current filters."
 }

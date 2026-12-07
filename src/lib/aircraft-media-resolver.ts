@@ -95,13 +95,17 @@ export function resolveIllustrativeCabinMedia(
   const slot = aircraft.cabinEnvSlot;
   if (!slot || slot !== expectedSlot) return null;
 
-  const media = (mediaManifest as Record<string, { mediaType?: string; currentUrl?: string }>)[slot];
-  if (media?.mediaType !== 'generated' || !media.currentUrl?.startsWith('/airo-assets/uploads/')) {
+  const media = (mediaManifest as Record<string, { mediaType?: string; currentUrl?: string; showroomUrl?: string }>)[slot];
+  const ownClubUrl = `/media/cabins/${aircraft.id}/club.jpg`;
+  const url = media?.showroomUrl === ownClubUrl
+    ? requirePublicationApproval() ? null : ownClubUrl
+    : media?.currentUrl?.startsWith('/airo-assets/uploads/') ? media.currentUrl : null;
+  if (media?.mediaType !== 'generated' || !url) {
     return null;
   }
 
   return {
-    url: media.currentUrl,
+    url,
     label: 'ai-generated',
     provenanceNote: 'Original generated cabin illustration; not verified aircraft photography or listing imagery.',
   };
