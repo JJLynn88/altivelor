@@ -1270,6 +1270,7 @@
   },
   "showroom/pc-12-ngx-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/pc-12-ngx/club.jpg",
     "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-club.jpg",
     "searchQuery": "pilatus pc-12 executive cabin interior forward",
     "caption": "PC-12 NGX cabin concept based on supplied references",

@@ -21,3 +21,12 @@ The founder identified a seat added to the right of the airstair cabinet. The re
 | [1440 px](https://github.com/JJLynn88/altivelor/blob/d821876f774bd510df6299fb92711899fe22c475/qa/evidence/pc-12-ngx/entry-1440.jpg) | [1440 px](entry-1440.jpg) |
 
 Chromium confirmed the corrected entry and onward tour navigation at both widths. All 21 cabin-tour tests passed locally after the correction.
+
+## Showroom card
+
+The preview was retaining an old media manifest. The card and the aircraft tour now load the same charcoal club image, and the preview reloads when the media manifest changes. The exterior toggle still uses the aircraft page's exterior image.
+
+| Width | Before | After |
+| --- | --- | --- |
+| 390 px | [Card](before-showroom-card-390.jpg) | [Card](after-showroom-card-390.jpg) |
+| 1440 px | [Card](before-showroom-card-1440.jpg) | [Card](after-showroom-card-1440.jpg) |

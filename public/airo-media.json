@@ -223,6 +223,7 @@
   },
   "showroom/pc-12-ngx-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/pc-12-ngx/club.jpg",
     "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-club.jpg"
   },
   "showroom/king-air-360-cabin-env": {
