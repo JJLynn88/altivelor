@@ -158,6 +158,18 @@ describe('cabin tour resolver', () => {
     expect(plan.elements.filter(item => item.type === 'seat').slice(-2).map(item => item.facing)).toEqual(['forward', 'forward']);
   });
 
+  it('links the Vision Jet baggage view without placing it in the passenger cabin', () => {
+    const aircraft = byId('vision-jet-sf50');
+    const { definition } = resolveTour(aircraft)!;
+    const { config, zone, zones } = normaliseSelection(definition);
+    expect(zone.id).toBe('club');
+    expect(zones.map(item => item.id)).toEqual(['flight-deck', 'club', 'tables', 'baggage']);
+    const plan = planFor(aircraft, config);
+    expect(plan.seats).toBe(2);
+    expect(plan.regions.some(region => region.zone === 'baggage')).toBe(false);
+    expect(plan.regions.find(region => region.zone === 'club')?.alternateZones).toEqual(['tables']);
+  });
+
   it('shows the Phenom 300E reference with a forward single, four-place club and aft pair', () => {
     const aircraft = byId('phenom-300e');
     const { definition } = resolveTour(aircraft)!;

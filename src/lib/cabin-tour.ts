@@ -32,6 +32,8 @@ export interface TourConfig {
   cockpitZone?: string;
   /** Illustrative window stations, measured as fractions of cabin length. */
   windowPositions?: number[];
+  /** Related views outside the passenger cabin plan. */
+  supplementalZones?: string[];
   /** True only when capacity is taken from a manufacturer source; every bespoke layout here is a concept. */
   sourced: boolean;
 }
@@ -95,6 +97,30 @@ const TOURS: Record<string, TourDefinition> = {
         { kind: 'dining', len: 0.23, zone: 'dining', count: 4 },
         { kind: 'divan', len: 0.27, zone: 'aft-lounge', count: 4, chairs: 2 },
         { kind: 'lav', len: 0.12 },
+      ],
+    }],
+  },
+  'vision-jet-sf50': {
+    aircraftId: 'vision-jet-sf50',
+    caption: 'Altivelor concept views based on supplied Vision Jet G2+ references. Seating and equipment vary by aircraft.',
+    guided: true,
+    defaultZone: 'club',
+    zones: [
+      scene('vision-jet-sf50', 'flight-deck', 'Flight deck'),
+      scene('vision-jet-sf50', 'club', 'Rear passenger seats'),
+      scene('vision-jet-sf50', 'tables', 'Passenger tables extended'),
+      scene('vision-jet-sf50', 'baggage', 'Exterior baggage compartment'),
+    ],
+    configs: [{
+      id: 'rear-passenger-pair',
+      label: 'Rear passenger pair',
+      description: 'The plan highlights the two seats shown in the photos. The table view shows the same pair with both trays deployed. The baggage compartment is accessed from outside the aircraft.',
+      sourced: false,
+      cockpitZone: 'flight-deck',
+      supplementalZones: ['baggage'],
+      segments: [
+        { kind: 'club', len: .54, planLabel: 'Forward cabin' },
+        { kind: 'club', len: .46, count: 1, firstRowFacing: 'forward', zone: 'club', alternateZones: ['tables'] },
       ],
     }],
   },
@@ -276,7 +302,7 @@ function withHotspots(def: TourDefinition): TourDefinition {
 
 /** Ordered scene ids a configuration can show, forward to aft. */
 export function configZoneIds(config: TourConfig): string[] {
-  const ids = [...(config.cockpitZone ? [config.cockpitZone] : []), ...config.segments.flatMap((s) => [...(s.zone ? [s.zone] : []), ...(s.alternateZones ?? [])])];
+  const ids = [...(config.cockpitZone ? [config.cockpitZone] : []), ...config.segments.flatMap((s) => [...(s.zone ? [s.zone] : []), ...(s.alternateZones ?? [])]), ...(config.supplementalZones ?? [])];
   return [...new Set(ids)];
 }
 
