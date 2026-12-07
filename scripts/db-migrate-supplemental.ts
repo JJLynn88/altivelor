@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { sql } from 'drizzle-orm';
+import { db } from '../src/server/db/client.js';
 import type { Request, Response } from 'express';
 import authMigration from '../src/server/api/admin/migrate-auth/POST.js';
 import charterMigration from '../src/server/api/admin/migrate-charter/POST.js';
@@ -45,6 +48,7 @@ try {
     await runMigration(name, handler);
     console.log(`Applied ${name} migration.`);
   }
+  await db.execute(sql.raw(await readFile(new URL('./private-viewing-table.sql', import.meta.url), 'utf8')));
 } finally {
   await closeConnection();
 }

@@ -1,4 +1,4 @@
-import { and, eq, type SQL } from 'drizzle-orm';
+import { and, eq, sql, type SQL } from 'drizzle-orm';
 import { aircraft } from '../../db/schema.js';
 
 export const publicAircraftFields = {
@@ -6,7 +6,7 @@ export const publicAircraftFields = {
   manufacturer: aircraft.manufacturer,
   model: aircraft.model,
   year: aircraft.year,
-  askingPrice: aircraft.askingPrice,
+  askingPrice: sql<string | null>`case when ${aircraft.priceOnRequest} then null else ${aircraft.askingPrice} end`,
   priceOnRequest: aircraft.priceOnRequest,
   estimatedAnnualFixedCost: aircraft.estimatedAnnualFixedCost,
   estimatedDryHourlyCost: aircraft.estimatedDryHourlyCost,

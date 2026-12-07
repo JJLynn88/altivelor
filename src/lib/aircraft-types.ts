@@ -39,6 +39,7 @@ export interface Aircraft {
 
 export interface AircraftListResponse {
   data: Aircraft[];
+  regions?: { name: string | null; count: number }[];
   pagination: {
     total: number;
     page: number;
@@ -58,6 +59,10 @@ export interface AircraftFilters {
   min_range?: string;
   max_range?: string;
   min_passengers?: string;
+  min_cabin_height?: string;
+  min_cabin_width?: string;
+  sort?: string;
+  ids?: string;
   location_region?: string;
   location_country?: string;
   altivelor_verified?: string;
