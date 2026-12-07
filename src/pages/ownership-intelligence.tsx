@@ -23,6 +23,7 @@ import SectionPanel from '@/components/ownership/SectionPanel';
 import MetricCard from '@/components/ownership/MetricCard';
 import OwnershipChart from '@/components/ownership/OwnershipChart';
 import CostBreakdownBar from '@/components/ownership/CostBreakdownBar';
+import OwnershipScenarioDashboard from '@/components/ownership/OwnershipScenarioDashboard';
 
 // ─── Comparison modes ─────────────────────────────────────────────────────────
 
@@ -38,6 +39,11 @@ const COMPARISON_LABELS = (mode: ComparisonMode): string => {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function OwnershipIntelligencePage() {
+  const [searchParams] = useSearchParams();
+  return searchParams.get('view') === 'illustrative' ? <IllustrativeCalculator /> : <OwnershipScenarioDashboard />;
+}
+
+function IllustrativeCalculator() {
   // Pre-select aircraft from ?aircraft= query param (passed from Virtual Showroom)
   const [searchParams] = useSearchParams();
   const aircraftParam = searchParams.get('aircraft');

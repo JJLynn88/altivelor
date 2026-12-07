@@ -18,7 +18,7 @@
  */
 
 import { useState, useCallback, useRef, useEffect, useId } from 'react';
-import { aircraftPath, charterPath, ownershipPath } from '@/lib/aircraft-assets';
+import { aircraftPath, charterPath, comparePath, ownershipPath } from '@/lib/aircraft-assets';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useSearchParams } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
@@ -38,6 +38,7 @@ import {
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import MissionMap from '@/components/MissionMap';
+import { AIRPORT_COORDINATE_SOURCE, DEFAULT_SCREENING_MARGIN_PCT, screeningRange, searchMissionLocations } from '@/lib/mission-screening';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -53,6 +54,8 @@ interface Destination {
 
 interface TravelProfile {
   homeCity: City | null;
+  screeningMarginPct: number;
+  preferredFbo: string;
   destinations: Destination[];
   maxPassengers: number;
   maxBudgetUsdM: number | null;
@@ -77,7 +80,7 @@ interface RouteAnalysis {
 interface ProfileSummary {
   longestRouteNm: number;
   longestRouteCityName: string;
-  /** Screening range = longest route × (1 + SCREENING_MARGIN).
+  /** Screening range = longest route × (1 + selected screening margin).
    *  Used for preliminary range pass/fail only. Mission coverage uses per-route analysis. */
   screeningRangeNm: number;
   totalAnnualHours: number;
@@ -117,8 +120,6 @@ interface AircraftRecommendation {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const SCREENING_MARGIN = 0.10;
-
 function generateId(): string {
   return Math.random().toString(36).slice(2, 9);
 }
@@ -137,7 +138,7 @@ function analyzeProfile(profile: TravelProfile): ProfileSummary | null {
     const distanceNm = Math.round(
       haversineNm(profile.homeCity!.lat, profile.homeCity!.lon, dest.city.lat, dest.city.lon)
     );
-    const distanceWithMarginNm = Math.round(distanceNm * (1 + SCREENING_MARGIN));
+    const distanceWithMarginNm = screeningRange(distanceNm, profile.screeningMarginPct);
     // Profile-level estimate only — uses 400 KTAS as a neutral baseline.
     // Per-aircraft flight hours are computed in recommendAircraft using maxCruiseSpeedKtas.
     const hoursPerLeg = distanceNm / 400 + 0.5;
@@ -163,7 +164,7 @@ function analyzeProfile(profile: TravelProfile): ProfileSummary | null {
     longestRouteNm: longestRoute.distanceNm,
     longestRouteCityName: longestRoute.cityName,
     // P5: consistent formula — required range = route distance × (1 + margin)
-    screeningRangeNm: Math.round(longestRoute.distanceNm * (1 + SCREENING_MARGIN)),
+    screeningRangeNm: screeningRange(longestRoute.distanceNm, profile.screeningMarginPct),
     totalAnnualHours: Math.round(totalAnnualHours * 10) / 10,
     totalAnnualTrips,
     maxPassengers: profile.maxPassengers,
@@ -308,7 +309,7 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
 
   useEffect(() => {
     if (query.length >= 2) {
-      setResults(searchCities(query, 8));
+      setResults(searchMissionLocations(query, 8));
       setOpen(true);
     } else {
       setResults([]);
@@ -460,6 +461,8 @@ export default function MissionStudioPage() {
 
   const [profile, setProfile] = useState<TravelProfile>({
     homeCity: null,
+    screeningMarginPct: DEFAULT_SCREENING_MARGIN_PCT,
+    preferredFbo: '',
     destinations: [],
     maxPassengers: 4,
     maxBudgetUsdM: null,
@@ -477,6 +480,7 @@ export default function MissionStudioPage() {
     }
   }, [fromCity]);
 
+  const [comparison, setComparison] = useState<string[]>([]);
   const [summary, setSummary] = useState<ProfileSummary | null>(null);
   const [recommendations, setRecommendations] = useState<AircraftRecommendation[]>([]);
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
@@ -820,6 +824,20 @@ export default function MissionStudioPage() {
                 </div>
               </div>
 
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-sm text-[hsl(var(--ivory))]">Preliminary range margin
+                  <select className="mt-1 block w-full bg-[hsl(var(--navy))] p-2" value={profile.screeningMarginPct}
+                    onChange={event => setProfile(current => ({ ...current, screeningMarginPct: Number(event.target.value) }))}>
+                    {[0, 5, 10, 15, 20, 25, 30, 40, 50].map(value => <option key={value} value={value}>{value}%</option>)}
+                  </select>
+                </label>
+                <label className="text-sm text-[hsl(var(--ivory))]">Preferred FBO
+                  <input className="mt-1 block w-full bg-[hsl(var(--navy))] p-2" maxLength={100} value={profile.preferredFbo}
+                    onChange={event => setProfile(current => ({ ...current, preferredFbo: event.target.value }))} />
+                </label>
+              </div>
+              {profile.homeCity?.airportElevationFt != null && <p className="text-xs text-[hsl(var(--ivory))]">Home airport elevation {profile.homeCity.airportElevationFt.toLocaleString()} ft MSL</p>}
+
               {/* Disclaimer (collapsible) */}
               <div style={{ borderTop: '1px solid hsl(var(--gold)/0.12)', paddingTop: '1rem' }}>
                 <button
@@ -839,7 +857,7 @@ export default function MissionStudioPage() {
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden">
                       <p className="mt-2 text-[10px] leading-relaxed" style={{ color: 'hsl(var(--ivory)/0.4)', fontFamily: 'var(--font-sans)' }}>
-                        {mission_studio.disclaimer} Distances are great-circle between city centers. The 10% screening margin is a preliminary acquisition comparison tool, not an operational fuel reserve. Annual hours estimated at 400 ktas average cruise speed plus 0.5 hr overhead per leg.
+                        {mission_studio.disclaimer} Distances use great-circle geometry between the selected airport locations or city centers. Elevation is reference information. The selected {profile.screeningMarginPct}% margin applies only to preliminary range screening. Operational reserves, runway performance and payload require professional validation. <a className="underline" href={AIRPORT_COORDINATE_SOURCE}>Airport data source</a>. Annual hours estimated at 400 ktas average cruise speed plus 0.5 hr overhead per leg.
                       </p>
                     </motion.div>
                   )}
@@ -894,6 +912,16 @@ export default function MissionStudioPage() {
             >
               <div className="max-w-5xl mx-auto px-6 space-y-10">
 
+                {comparison.length > 0 && (
+                  <section className="rounded border border-[hsl(var(--gold))] p-4" aria-label="Selected mission comparisons">
+                    <Link className="house-link" to={comparePath(comparison)}>Compare {comparison.length} selected aircraft</Link>
+                    <ul className="grid gap-2 text-sm md:grid-cols-2">
+                      {recommendations.filter(item => item.showroomId && comparison.includes(item.showroomId)).map(item => (
+                        <li key={item.id}>{item.fullName} · {item.missionCoveragePct}% range and seat screening coverage · {item.annualFlightHours} estimated hours per year</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 {/* Profile summary */}
                 <div>
                   <h2 className="text-2xl font-normal text-[hsl(var(--navy))] mb-6" style={{ fontFamily: 'var(--font-heading)' }}>
@@ -902,7 +930,7 @@ export default function MissionStudioPage() {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     {[
                       { label: 'Longest route', value: `${summary.longestRouteNm.toLocaleString()} NM`, sub: summary.longestRouteCityName, icon: Ruler },
-                      { label: 'Screening range', value: `${summary.screeningRangeNm.toLocaleString()} NM`, sub: '+10% acquisition margin', icon: Plane },
+                      { label: 'Screening range', value: `${summary.screeningRangeNm.toLocaleString()} NM`, sub: `+${profile.screeningMarginPct}% screening margin`, icon: Plane },
                       { label: 'Annual flight hours', value: `~${summary.totalAnnualHours} hrs`, sub: `${summary.totalAnnualTrips} round trips`, icon: Clock },
                       { label: 'Max passengers', value: `${summary.maxPassengers}`, sub: 'across all routes', icon: Users },
                     ].map(({ label, value, sub, icon: Icon }) => (
@@ -926,7 +954,7 @@ export default function MissionStudioPage() {
                         <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
                           {[
                             ['Distance', `${route.distanceNm.toLocaleString()} NM`],
-                            ['With 10% margin', `${route.distanceWithMarginNm.toLocaleString()} NM`],
+                            [`With ${profile.screeningMarginPct}% margin`, `${route.distanceWithMarginNm.toLocaleString()} NM`],
                             ['Round trips per year', route.annualTrips],
                             ['Passengers', route.passengers],
                             ['Est. hours per year', route.annualHours],
@@ -944,7 +972,7 @@ export default function MissionStudioPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-[hsl(var(--border))]">
-                          {['Destination', 'Distance', '+10% margin', 'Round trips/yr', 'Pax', 'Est. hrs/yr'].map((h) => (
+                          {['Destination', 'Distance', `+${profile.screeningMarginPct}% margin`, 'Round trips/yr', 'Pax', 'Est. hrs/yr'].map((h) => (
                             <th key={h} className={`py-2 ${h === 'Destination' ? 'text-left pr-4' : 'text-right pr-4'} text-xs font-medium text-[hsl(var(--muted-foreground))] uppercase tracking-wide`}>{h}</th>
                           ))}
                         </tr>
@@ -980,7 +1008,7 @@ export default function MissionStudioPage() {
                     Aircraft recommendations
                   </h2>
                   <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">
-                    Screening {SHOWROOM_AIRCRAFT.length} aircraft against your profile. Screening range: {summary.screeningRangeNm.toLocaleString()} NM (longest route + 10% margin).
+                    Screening {SHOWROOM_AIRCRAFT.length} aircraft against your profile. Screening range: {summary.screeningRangeNm.toLocaleString()} NM (longest route + {profile.screeningMarginPct}% margin).
                   </p>
 
                   <div className="space-y-4">
@@ -1040,10 +1068,17 @@ export default function MissionStudioPage() {
                                 <Star className="w-3 h-3" />Explore Aircraft
                               </Link>
                               <Link to={ownershipPath(rec.showroomId)}
-                                state={{ missionAnnualHours: rec.annualFlightHours }}
+                                state={{ missionAnnualHours: rec.annualFlightHours, missionOrigin: profile.homeCity ? formatCity(profile.homeCity) : undefined }}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--navy))] transition-colors">
                                 <BarChart2 className="w-3 h-3" />Ownership Costs
                               </Link>
+                              <button type="button" aria-pressed={comparison.includes(rec.showroomId)}
+                                disabled={comparison.length === 4 && !comparison.includes(rec.showroomId)}
+                                className="rounded border border-current px-3 py-1.5 text-xs aria-pressed:bg-[hsl(var(--navy))] aria-pressed:text-white disabled:opacity-50"
+                                onClick={() => {
+                                  const id = rec.showroomId!;
+                                  setComparison(selected => selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id].slice(0, 4));
+                                }}>Compare aircraft</button>
                               <Link to={charterPath(rec.showroomId)}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--navy))] transition-colors">
                                 <CheckCircle className="w-3 h-3" />Charter Economics
