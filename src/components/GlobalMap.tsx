@@ -2,7 +2,7 @@
  * GlobalMap — D3 Geo + Natural Earth TopoJSON world map.
  *
  * Geographic data: Natural Earth 1:110m via world-atlas@2 (public domain).
- * Projection: Mercator (geoMercator) — standard for aviation route maps.
+ * Projection: Natural Earth, fitted to the complete world outline.
  * All hub coordinates are WGS84 decimal degrees.
  * Route arcs use d3-geo great-circle interpolation.
  *
@@ -26,10 +26,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Globe, Plane, Route, X, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router';
 import {
-  geoMercator,
+  geoNaturalEarth1,
   geoPath,
   geoGraticule,
-  geoInterpolate,
 } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
@@ -117,33 +116,24 @@ const CONNECTIONS: [string, string][] = [
   ['dallas', 'mexico-city'], ['miami', 'mexico-city'],
 ];
 
-// ─── Great-circle arc ─────────────────────────────────────────────────────────
-
-function greatCircleArc(
-  a: Hub,
-  b: Hub,
-  project: (coords: [number, number]) => [number, number] | null,
-  steps = 60
-): string {
-  const interp = geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
-  const points: [number, number][] = [];
-  for (let i = 0; i <= steps; i++) {
-    const [lon, lat] = interp(i / steps);
-    const pt = project([lon, lat]);
-    if (pt) points.push(pt);
-  }
-  if (points.length < 2) return '';
-  return points
-    .map((p, i) => (i === 0 ? `M${p[0].toFixed(1)},${p[1].toFixed(1)}` : `L${p[0].toFixed(1)},${p[1].toFixed(1)}`))
-    .join(' ');
-}
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
+// The projection stream clips great-circle routes at the antimeridian.
 const W = 960;
 const H = 500;
 const MIN_SCALE = 1;
 const MAX_SCALE = 8;
+const projection = geoNaturalEarth1().fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' });
+const pathGen = geoPath(projection);
+const graticule = geoGraticule().step([30, 30]);
+const routePaths = CONNECTIONS.map(([aId, bId]) => {
+  const a = hubIndex[aId];
+  const b = hubIndex[bId];
+  return { id: `${aId}-${bId}`, path: pathGen({ type: 'LineString', coordinates: [[a.lon, a.lat], [b.lon, b.lat]] }) };
+});
+
+function mapPoint(svg: SVGSVGElement | null, x: number, y: number) {
+  const matrix = svg?.getScreenCTM();
+  return matrix ? new DOMPoint(x, y).matrixTransform(matrix.inverse()) : null;
+}
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -161,16 +151,6 @@ export default function GlobalMap() {
       .then((data: Topology) => setTopoData(data))
       .catch(() => { /* silently degrade */ });
   }, []);
-
-  const projection = geoMercator().scale(153).translate([W / 2, H / 2 + 40]);
-  const pathGen = geoPath(projection);
-  const graticule = geoGraticule().step([30, 30]);
-
-  const project = useCallback(
-    (coords: [number, number]): [number, number] | null => projection(coords),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
 
   const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
 
@@ -190,20 +170,19 @@ export default function GlobalMap() {
   const handleWheel = useCallback(
     (e: WheelEvent<SVGSVGElement>) => {
       e.preventDefault();
-      const rect = svgRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const svgX = ((e.clientX - rect.left) / rect.width) * W;
-      const svgY = ((e.clientY - rect.top) / rect.height) * H;
-      zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, svgX, svgY);
+      const point = mapPoint(svgRef.current, e.clientX, e.clientY);
+      if (point) zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, point.x, point.y);
     },
     [zoomBy]
   );
 
   const handleMouseDown = useCallback((e: ReactMouseEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
+    const point = mapPoint(svgRef.current, e.clientX, e.clientY);
+    if (!point) return;
     setIsDragging(true);
     setView((v) => {
-      dragStart.current = { x: e.clientX, y: e.clientY, tx: v.tx, ty: v.ty };
+      dragStart.current = { x: point.x, y: point.y, tx: v.tx, ty: v.ty };
       return v;
     });
   }, []);
@@ -211,11 +190,10 @@ export default function GlobalMap() {
   const handleMouseMove = useCallback(
     (e: ReactMouseEvent<SVGSVGElement>) => {
       if (!isDragging || !dragStart.current) return;
-      const rect = svgRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const dx = (e.clientX - dragStart.current.x) * (W / rect.width);
-      const dy = (e.clientY - dragStart.current.y) * (H / rect.height);
-      setView((v) => ({ ...v, tx: dragStart.current!.tx + dx, ty: dragStart.current!.ty + dy }));
+      const point = mapPoint(svgRef.current, e.clientX, e.clientY);
+      const start = dragStart.current;
+      if (!point) return;
+      setView((v) => ({ ...v, tx: start.tx + point.x - start.x, ty: start.ty + point.y - start.y }));
     },
     [isDragging]
   );
@@ -227,8 +205,10 @@ export default function GlobalMap() {
   const handleTouchStart = useCallback((e: ReactTouchEvent<SVGSVGElement>) => {
     if (e.touches.length !== 1) return;
     const t = e.touches[0];
+    const point = mapPoint(svgRef.current, t.clientX, t.clientY);
+    if (!point) return;
     setView((v) => {
-      touchStart.current = { x: t.clientX, y: t.clientY, tx: v.tx, ty: v.ty };
+      touchStart.current = { x: point.x, y: point.y, tx: v.tx, ty: v.ty };
       return v;
     });
   }, []);
@@ -236,11 +216,10 @@ export default function GlobalMap() {
   const handleTouchMove = useCallback((e: ReactTouchEvent<SVGSVGElement>) => {
     if (e.touches.length !== 1 || !touchStart.current) return;
     const t = e.touches[0];
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const dx = (t.clientX - touchStart.current.x) * (W / rect.width);
-    const dy = (t.clientY - touchStart.current.y) * (H / rect.height);
-    setView((v) => ({ ...v, tx: touchStart.current!.tx + dx, ty: touchStart.current!.ty + dy }));
+    const point = mapPoint(svgRef.current, t.clientX, t.clientY);
+    const start = touchStart.current;
+    if (!point) return;
+    setView((v) => ({ ...v, tx: start.tx + point.x - start.x, ty: start.ty + point.y - start.y }));
   }, []);
 
   const countries = topoData
@@ -367,27 +346,21 @@ export default function GlobalMap() {
                 ))}
 
               {/* Route arcs */}
-              {CONNECTIONS.map(([aId, bId], idx) => {
-                const a = hubIndex[aId];
-                const b = hubIndex[bId];
-                if (!a || !b) return null;
-                const d = greatCircleArc(a, b, project);
-                if (!d) return null;
-                return (
-                  <path
-                    key={idx}
-                    d={d}
-                    fill="none"
-                    stroke="hsl(var(--gold) / 0.3)"
-                    strokeWidth={0.8 / view.scale}
-                    filter="url(#routeGlow)"
-                  />
-                );
-              })}
+              {routePaths.map(({ id, path }) => path && (
+                <path
+                  key={id}
+                  data-route={id}
+                  d={path}
+                  fill="none"
+                  stroke="hsl(var(--gold) / 0.3)"
+                  strokeWidth={0.8 / view.scale}
+                  filter="url(#routeGlow)"
+                />
+              ))}
 
               {/* Hub markers */}
               {HUBS.map((hub) => {
-                const pt = project([hub.lon, hub.lat]);
+                const pt = projection([hub.lon, hub.lat]);
                 if (!pt) return null;
                 const [x, y] = pt;
                 const isActive = selected?.id === hub.id;
