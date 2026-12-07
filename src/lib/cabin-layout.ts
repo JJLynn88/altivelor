@@ -6,7 +6,7 @@
  * These are Altivelor concept layouts: they respect the audited dimensions but are not manufacturer floor plans.
  * Interior arrangements vary by customer; the UI says so wherever a layout is shown.
  */
-export type SegmentKind = 'club' | 'dining' | 'divan' | 'suite' | 'galley' | 'lav' | 'shower' | 'crew' | 'closet' | 'entry' | 'baggage' | 'side-seat';
+export type SegmentKind = 'club' | 'dining' | 'divan' | 'suite' | 'galley' | 'lav' | 'shower' | 'crew' | 'closet' | 'entry' | 'baggage' | 'single-seat';
 
 export interface Segment {
   kind: SegmentKind;
@@ -16,8 +16,8 @@ export interface Segment {
   zone?: string;
   /** Other camera views of this same area. */
   alternateZones?: string[];
-  /** Club only. Draw one table on each side of the aisle. */
-  sidewallTables?: boolean;
+  /** Club only. Draw sidewall tables with the aisle clear. */
+  sidewallTables?: true | 'port';
   planLabel?: string;
   /** club: rows of two seats. dining: seats around the table. divan: divan places. */
   count?: number;
@@ -44,10 +44,10 @@ export interface Plan {
 }
 
 const KIND_LABEL: Record<SegmentKind | 'cockpit', string> = {
-  club: 'Club seating', dining: 'Dining', divan: 'Lounge', suite: 'Stateroom', galley: 'Galley', lav: 'Lavatory', shower: 'Shower', crew: 'Crew rest', closet: 'Closet', cockpit: 'Flight deck', entry: 'Entry', baggage: 'Baggage', 'side-seat': 'Side seat',
+  club: 'Club seating', dining: 'Dining', divan: 'Lounge', suite: 'Stateroom', galley: 'Galley', lav: 'Lavatory', shower: 'Shower', crew: 'Crew rest', closet: 'Closet', cockpit: 'Flight deck', entry: 'Entry', baggage: 'Baggage', 'single-seat': 'Individual seat',
 };
 
-export const segmentSeats = (s: Segment): number => (s.kind === 'club' ? (s.count ?? 0) * 2 : s.kind === 'side-seat' ? 1 : s.kind === 'dining' ? (s.count ?? 0) : s.kind === 'divan' ? (s.count ?? 0) + (s.chairs ?? 0) : 0);
+export const segmentSeats = (s: Segment): number => (s.kind === 'club' ? (s.count ?? 0) * 2 : s.kind === 'single-seat' ? 1 : s.kind === 'dining' ? (s.count ?? 0) : s.kind === 'divan' ? (s.count ?? 0) + (s.chairs ?? 0) : 0);
 export const layoutSeats = (segments: Segment[]): number => segments.reduce((sum, s) => sum + segmentSeats(s), 0);
 export const layoutBerths = (segments: Segment[]): number => segments.filter((s) => s.kind === 'suite').length * 2;
 
@@ -76,12 +76,13 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
       }
       if (s.sidewallTables) {
         const depth = widthIn * 0.28;
-        for (const y of [-widthIn / 2, widthIn / 2 - depth]) {
+        const sidePositions = s.sidewallTables === 'port' ? [widthIn / 2 - depth] : [-widthIn / 2, widthIn / 2 - depth];
+        for (const y of sidePositions) {
           elements.push({ type: 'table', x: mid - span * 0.12, y, w: span * 0.24, h: depth, label: 'Foldout table' });
         }
       }
-    } else if (s.kind === 'side-seat') {
-      elements.push({ type: 'seat', x: mid - seat / 2, y: -widthIn / 2 + 3, w: seat, h: seat, label: 'Side-facing seat' });
+    } else if (s.kind === 'single-seat') {
+      elements.push({ type: 'seat', x: mid - seat / 2, y: -widthIn / 2 + 3, w: seat, h: seat, label: s.firstRowFacing ? 'Forward cabin seat' : 'Side-facing seat', facing: s.firstRowFacing });
     } else if (s.kind === 'dining') {
       const seats = s.count ?? 0;
       const tw = Math.min(widthIn * 0.36, 40);

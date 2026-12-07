@@ -219,6 +219,18 @@ export function resolveTour(aircraft: ShowroomAircraft): ResolvedTour | null {
         id: 'executive-club', label: 'Executive club', sourced: false,
         description: 'Four opposing seats in the main club area. Additional passenger positions vary by configuration.',
         segments: [{ kind: 'galley', len: .16 }, { kind: 'club', len: .67, count: 2, zone: 'cabin' }, { kind: 'lav', len: .17 }],
+      }] : aircraft.id === 'phenom-300e' ? [{
+        id: 'executive-seven',
+        label: 'Seven-seat executive cabin',
+        description: 'An individual forward seat sits ahead of a four-seat club with sidewall tables. A separate forward-facing pair sits behind the club, with a lavatory at the rear.',
+        sourced: false,
+        segments: [
+          { kind: 'galley', len: .10 },
+          { kind: 'single-seat', len: .15, firstRowFacing: 'aft', planLabel: 'Forward seat' },
+          { kind: 'club', len: .37, count: 2, zone: 'cabin', sidewallTables: 'port' },
+          { kind: 'club', len: .22, count: 1, firstRowFacing: 'forward', planLabel: 'Aft seats' },
+          { kind: 'lav', len: .16 },
+        ],
       }] : aircraft.id === 'king-air-260' ? [{
         id: 'executive-seven',
         label: 'Seven-seat executive cabin',
@@ -228,7 +240,7 @@ export function resolveTour(aircraft: ShowroomAircraft): ResolvedTour | null {
         segments: [
           { kind: 'club', len: .21, count: 1, firstRowFacing: 'forward', planLabel: 'Forward seats' },
           { kind: 'club', len: .43, count: 2, zone: 'cabin' },
-          { kind: 'side-seat', len: .15 },
+          { kind: 'single-seat', len: .15, planLabel: 'Side seat' },
           { kind: 'baggage', len: .21 },
         ],
       }] : aircraft.id === 'king-air-360er' ? [{
