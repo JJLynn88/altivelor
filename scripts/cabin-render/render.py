@@ -19,6 +19,7 @@ PALETTES = {
     "king-air-360": ("#F1E5D3", "#BA9375", "#392E2B", 5),
     "citation-latitude": ("#EFE4D6", "#E3D0B6", "#503931", 7),
     "g700": ("#F2EBE1", "#DFD0BA", "#3E302A", 8),
+    "g800": ("#F1E9DD", "#E2D5C3", "#30231C", 8),
 }
 model, output = sys.argv[sys.argv.index("--") + 1:]
 spec_path = Path(__file__).resolve().parents[2] / "src/lib/flagship-cabin-specs.json"
@@ -64,7 +65,7 @@ leather = material("Fine-grain executive leather", seat_color, .43, bump=.24)
 welt = material("Leather piping", "#8D6D58", .52)
 thread = material("French stitching", "#F6E3C5", .69)
 wood = material("Satin walnut", wood_color, .34, bump=.1)
-carpet = material("Heathered wool", "#71675D", .91, bump=.42)
+carpet = material("Heathered wool", "#514A43" if model == "g800" else "#71675D", .91, bump=.42)
 rim = material("Anodized champagne trim", "#C7AA7D", .31, .78)
 shell = material("Cut fuselage edge", "#304454", .34, .62)
 window = material("Cool daylight through glazing", "#CBE2F0", .24, emission=.55)
@@ -168,7 +169,9 @@ for side in (-1, 1):
     # window is seen obliquely, with its long axis running along the fuselage.
     gulfstream = model in ("g500", "g600", "g650er", "g700", "g800")
     radius_y, radius_z = (12.5, 9.2) if gulfstream else (7.5, window_height)
-    for y_center in (15, 47):
+    # Keep the G800 scale plate to one visible window station so the
+    # orthographic projection cannot make separate windows look paired.
+    for y_center in ((19,) if model == "g800" else (15, 47)):
         def aperture(scale, inset, name, mat):
             vertices = []
             for step in range(96):

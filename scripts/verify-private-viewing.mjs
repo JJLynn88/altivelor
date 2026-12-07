@@ -23,8 +23,15 @@ try {
   await page.goBack();
   await tour.locator('[data-shortlist]').click();
   assert.equal(await tour.locator('[data-shortlist]').getAttribute('aria-pressed'),'true');
-  await tour.locator('[data-private-viewing]').click();
+  const viewingTrigger = tour.locator('[data-private-viewing]');
+  await viewingTrigger.click();
+  await page.getByRole('dialog').waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  assert.equal(await viewingTrigger.evaluate(el => el === document.activeElement), true);
+  await page.keyboard.press('Enter');
   const form=page.getByRole('dialog');
+  await form.waitFor();
   await form.getByLabel('Name',{exact:true}).fill('Private journey test');
   await form.getByLabel('Email',{exact:true}).fill('journey@example.invalid');
   const response = page.waitForResponse(r=>r.url()===base+'/api/private-viewings' && r.request().method()==='POST');

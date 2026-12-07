@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { assetReport, classifyMedia, isCustomerFacing, aircraftPath, comparePath } from '../aircraft-assets';
-import { hasFullTour, normaliseSelection, planFor, resolveTour, stepZone, zonesForConfig } from '../cabin-tour';
+import { adjacentZone, hasFullTour, normaliseSelection, planFor, resolveTour, stepZone, zonesForConfig } from '../cabin-tour';
 import { SHOWROOM_AIRCRAFT } from '../showroom-data';
 
 const byId = (id: string) => SHOWROOM_AIRCRAFT.find((a) => a.id === id)!;
@@ -101,6 +101,15 @@ describe('cabin tour resolver', () => {
     expect(sel.config.id).toBe('standard');
     expect(sel.zone.id).toBe(sel.zones[0]!.id);
     expect(stepZone(sel.zones, sel.zones[0]!.id, -1).id).toBe(sel.zones.at(-1)!.id);
+  });
+
+  it('follows the G800 floor plan and stops at both ends', () => {
+    const tour = resolveTour(byId('g800'))!.definition;
+    const { zones } = normaliseSelection(tour);
+    expect(zones.map((zone) => zone.id)).toEqual(['galley', 'club-lounge', 'dining', 'aft-lounge']);
+    expect(adjacentZone(zones, 0, -1, tour.guided)).toBeUndefined();
+    expect(adjacentZone(zones, 1, 1, tour.guided)?.id).toBe('dining');
+    expect(adjacentZone(zones, 3, 1, tour.guided)).toBeUndefined();
   });
 });
 

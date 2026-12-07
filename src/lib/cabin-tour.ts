@@ -17,6 +17,8 @@ export interface TourZone {
   label: string;
   image: string;
   hotspots: TourHotspot[];
+  /** Forward passage in the displayed image, in percent from the top-left. */
+  forwardMarker?: { x: number; y: number };
 }
 
 export interface TourConfig {
@@ -37,10 +39,11 @@ export interface TourDefinition {
   /** Licensed OEM panorama, when one exists and is authorised. Unset everywhere today. */
   panoramaUrl?: string;
   caption: string;
+  guided?: boolean;
 }
 
 const DIR = '/media/cabins';
-const scene = (aircraft: string, id: string, label: string): TourZone => ({ id, label, image: `${DIR}/${aircraft}/${id}.jpg`, hotspots: [] });
+const scene = (aircraft: string, id: string, label: string, forwardMarker?: TourZone['forwardMarker']): TourZone => ({ id, label, image: `${DIR}/${aircraft}/${id}.jpg`, hotspots: [], forwardMarker });
 const CONCEPT_NOTE = 'Concept scenes in the style of this model. Not photography of a specific aircraft and not verified to its exact interior.';
 
 const TOURS: Record<string, TourDefinition> = {
@@ -63,10 +66,11 @@ const TOURS: Record<string, TourDefinition> = {
   g800: {
     aircraftId: 'g800',
     caption: CONCEPT_NOTE,
+    guided: true,
     zones: [
-      scene('g800', 'galley', 'Forward galley'),
-      scene('g800', 'club-lounge', 'Forward club lounge'),
-      scene('g800', 'dining', 'Dining & conference'),
+      scene('g800', 'galley', 'Forward galley', { x: 49, y: 49 }),
+      scene('g800', 'club-lounge', 'Forward club lounge', { x: 50, y: 46 }),
+      scene('g800', 'dining', 'Dining & conference', { x: 77, y: 43 }),
       scene('g800', 'aft-lounge', 'Aft divan lounge'),
     ],
     configs: [{
@@ -201,3 +205,9 @@ export const stepZone = (zones: TourZone[], currentId: string, delta: 1 | -1): T
   const index = Math.max(0, zones.findIndex((z) => z.id === currentId));
   return zones[(index + delta + zones.length) % zones.length]!;
 };
+
+/** Guided tours stop at the ends of the current floor plan. */
+export function adjacentZone(zones: TourZone[], index: number, delta: 1 | -1, guided = false): TourZone | undefined {
+  if (zones.length < 2) return undefined;
+  return guided ? zones[index + delta] : stepZone(zones, zones[index]!.id, delta);
+}
