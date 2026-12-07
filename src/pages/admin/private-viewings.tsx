@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
+import PrivateListingReview from './private-listing-review';
 
 interface ViewingRequest {
   request_id: string;
@@ -89,6 +90,7 @@ export default function PrivateViewingInbox() {
             ))}
           </ul>
         )}
+        {inbox.status === 'ready' && <PrivateListingReview />}
       </div>
     </main>
   );

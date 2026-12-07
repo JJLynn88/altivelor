@@ -257,3 +257,9 @@ policy and deduplicates airframes. Broker and buyer records reflect Exchange
 verification states. These database counts can include synthetic records and do
 not establish market traction. Commercial metrics with no approved data source
 remain unmeasured. The dashboard has no write, export, billing, or tenant role.
+
+The private staging listing queue records reviewer actions in the append-only
+`review_listing_events` table. The staging gateway supplies the authenticated
+identity and the server enforces reviewer access. Queue entries display the
+latest action. Evidence requests are internal notes and listing status stays
+pending review.

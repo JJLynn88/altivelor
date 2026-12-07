@@ -125,6 +125,35 @@ try {
     const listingInbox=await reviewer.request.get(base+'/api/private-review/listings');
     assert.equal(listingInbox.status(),200);
     assert.ok((await listingInbox.json()).listings.some(l=>l.id===id && l.seller_role===role && l.status==='pending_review'));
-    console.log(role+' submission verified in the private listing review inbox');
+    const eventUrl = base+'/api/private-review/listings/'+id+'/events';
+    const note = 'Synthetic '+role+' evidence check';
+    const denied = await buyer.request.post(eventUrl, {
+      headers: { 'X-Review-Identity': 'reviewer' },
+      data: { action: 'evidence_requested', note },
+    });
+    assert.equal(denied.status(), 403);
+    assert.equal((await reviewer.request.post(eventUrl, {
+      data: { action: 'approved', note },
+    })).status(), 400);
+    await reviewPage.reload();
+    const listing = reviewPage.getByRole('listitem').filter({ has: reviewPage.getByText('ALT-L-'+id+' · '+role, { exact: true }) });
+    await listing.getByLabel('Private review note').fill(note);
+    const action = role === 'owner' ? 'evidence_requested' : 'scope_reviewed';
+    await listing.getByLabel('Review action').selectOption(action);
+    await listing.getByRole('button', { name: 'Save review' }).click();
+    await listing.getByText('Review recorded.', { exact: true }).waitFor();
+    await reviewPage.reload();
+    await listing.getByText(note, { exact: false }).waitFor();
+    const refreshed = await reviewer.request.get(base+'/api/private-review/listings');
+    assert.ok((await refreshed.json()).listings.some(l => l.id === id && l.review_action === action && l.status === 'pending_review'));
+    console.log(role+' submission and reviewer action verified');
+  }
+  if (process.env.REVIEW_SCREENSHOTS_DIR) {
+    for (const [name, width] of [['desktop', 1440], ['tablet', 768], ['mobile', 390]]) {
+      await reviewPage.setViewportSize({ width, height: 900 });
+      const hasOverflow = await reviewPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      assert.equal(hasOverflow, false, name+' viewport has horizontal overflow');
+      await reviewPage.screenshot({ path: process.env.REVIEW_SCREENSHOTS_DIR+'/'+name+'.png', fullPage: true });
+    }
   }
 } finally {await browser.close();}

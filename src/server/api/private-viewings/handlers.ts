@@ -70,20 +70,60 @@ export async function reviewViewings(req: Request, res: Response) {
 
 function authorizedReviewer(req: Request, res: Response) {
   const actor = identity(req, res);
-  if (!actor) return false;
-  if (actor === process.env.PRIVATE_VIEWING_REVIEWER) return true;
+  if (!actor) return null;
+  if (actor === process.env.PRIVATE_VIEWING_REVIEWER) return actor;
   res.status(403).json({error:'Reviewer access required.'});
-  return false;
+  return null;
 }
 
 export async function reviewListingIntake(req: Request, res: Response) {
   if (!authorizedReviewer(req, res)) return;
   try {
-    const [rows] = await db.execute(sql`SELECT l.id, l.manufacturer, l.model, l.status, s.seller_role
+    const [rows] = await db.execute(sql`SELECT l.id, l.manufacturer, l.model, l.status, s.seller_role,
+      r.action AS review_action, r.note AS review_note, r.created_at AS reviewed_at
       FROM exchange_listings l JOIN exchange_sellers s ON s.id = l.seller_id
+      LEFT JOIN review_listing_events r ON r.id = (SELECT MAX(e.id) FROM review_listing_events e WHERE e.listing_id = l.id)
       WHERE l.status = 'pending_review' ORDER BY l.id DESC LIMIT 100`);
     res.json({listings:rows});
   } catch {
     res.status(503).json({error:'Unable to load the listing review inbox.'});
+  }
+}
+
+const listingEventSchema = z.object({
+  action: z.enum(['evidence_requested', 'scope_reviewed']),
+  note: z.string().trim().min(1).max(1000),
+}).strict();
+
+export async function recordListingReview(req: Request, res: Response) {
+  const reviewer = authorizedReviewer(req, res);
+  if (!reviewer) return;
+  if (!req.is('application/json') || req.get('Sec-Fetch-Site') === 'cross-site') {
+    res.status(403).json({ error: 'Use the private listing review form.' });
+    return;
+  }
+  const listingId = Number(req.params.id);
+  const event = listingEventSchema.safeParse(req.body);
+  if (!/^[1-9][0-9]*$/.test(String(req.params.id)) || listingId > 2147483647 || !event.success) {
+    res.status(400).json({ error: 'Choose an action and enter a review note for a valid listing.' });
+    return;
+  }
+
+  try {
+    const recorded = await db.transaction(async (tx) => {
+      const [rows] = await tx.execute(sql`SELECT id FROM exchange_listings
+        WHERE id = ${listingId} AND status = 'pending_review' FOR UPDATE`);
+      if (!Array.isArray(rows) || rows.length === 0) return false;
+      await tx.execute(sql`INSERT INTO review_listing_events (listing_id, reviewer, action, note)
+        VALUES (${listingId}, ${reviewer}, ${event.data.action}, ${event.data.note})`);
+      return true;
+    });
+    if (!recorded) {
+      res.status(404).json({ error: 'This listing is unavailable for private review.' });
+      return;
+    }
+    res.status(201).json({ action: event.data.action });
+  } catch {
+    res.status(503).json({ error: 'Unable to confirm that the review was saved.' });
   }
 }

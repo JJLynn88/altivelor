@@ -49,6 +49,7 @@ try {
     console.log(`Applied ${name} migration.`);
   }
   await db.execute(sql.raw(await readFile(new URL('./private-viewing-table.sql', import.meta.url), 'utf8')));
+  await db.execute(sql.raw(await readFile(new URL('./private-listing-review-table.sql', import.meta.url), 'utf8')));
 } finally {
   await closeConnection();
 }
