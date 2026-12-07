@@ -141,12 +141,24 @@ describe('cabin tour resolver', () => {
 
   it('shows the CJ4 reference layout with six individual seats and a two-place forward divan', () => {
     const aircraft = byId('citation-cj4-gen2');
-    const config = resolveTour(aircraft)!.definition.configs[0]!;
+    const config = resolveTour(aircraft)!.definition.configs.find(({ id }) => id === 'forward-divan')!;
     const plan = planFor(aircraft, config);
     expect(plan.seats).toBe(8);
     expect(plan.elements.find((entry) => entry.type === 'divan')?.label).toBe('2');
     expect(plan.elements.find((entry) => entry.label === 'Refreshment cabinet')?.y).toBeGreaterThan(0);
     expect(plan.elements.filter((entry) => entry.type === 'seat').slice(-2).map((entry) => entry.facing)).toEqual(['forward', 'forward']);
+  });
+
+  it('keeps the CJ4 graphite seat detail on the same cabin layout', () => {
+    const aircraft = byId('citation-cj4-gen2');
+    const { definition } = resolveTour(aircraft)!;
+    const { config, zone, zones } = normaliseSelection(definition);
+    expect(zone.id).toBe('club');
+    expect(zones.map(({ id }) => id)).toEqual(['club', 'seat-detail']);
+    const plan = planFor(aircraft, config);
+    expect(plan.seats).toBe(7);
+    expect(plan.regions.find(region => region.zone === 'club')?.alternateZones).toEqual(['seat-detail']);
+    expect(normaliseSelection(definition, 'forward-divan').zone.technicalOnly).toBe(true);
   });
 
   it('links the XLS Gen2 floor-plan zones to its three cabin views', () => {

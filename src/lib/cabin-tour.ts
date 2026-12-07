@@ -55,6 +55,19 @@ const DIR = '/media/cabins';
 const scene = (aircraft: string, id: string, label: string, forwardMarker?: TourZone['forwardMarker']): TourZone => ({ id, label, image: `${DIR}/${aircraft}/${id}.jpg`, hotspots: [], forwardMarker });
 const CONCEPT_NOTE = 'Concept scenes in the style of this model. Not photography of a specific aircraft and not verified to its exact interior.';
 
+const CJ4_DIVAN_LAYOUT: TourConfig = {
+  id: 'forward-divan',
+  label: 'Forward divan and club',
+  sourced: false,
+  description: 'Illustrative layout based on a documented CJ4 configuration. A forward two-place side-facing divan sits opposite a refreshment cabinet, followed by four club seats, two forward-facing aft seats and a lavatory. Gen2 interiors vary by aircraft.',
+  segments: [
+    { kind: 'divan', len: .23, count: 2, oppositeCabinet: 'Refreshment cabinet' },
+    { kind: 'club', len: .39, count: 2, zone: 'cabin' },
+    { kind: 'club', len: .21, count: 1, firstRowFacing: 'forward' },
+    { kind: 'lav', len: .17 },
+  ],
+};
+
 const TOURS: Record<string, TourDefinition> = {
   g650er: {
     aircraftId: 'g650er', caption: CONCEPT_NOTE,
@@ -101,6 +114,32 @@ const TOURS: Record<string, TourDefinition> = {
         { kind: 'lav', len: 0.12 },
       ],
     }],
+  },
+  'citation-cj4-gen2': {
+    aircraftId: 'citation-cj4-gen2',
+    caption: 'Original Altivelor concepts based on the supplied CJ4 Gen2 references. The graphite seat detail is cropped from the same cabin image.',
+    defaultZone: 'club',
+    zones: [
+      scene('citation-cj4-gen2', 'club', 'Graphite passenger cabin'),
+      scene('citation-cj4-gen2', 'seat-detail', 'Graphite seat detail'),
+      { id: 'divan-plan', label: 'Forward divan floor plan', image: '', hotspots: [], technicalOnly: true },
+    ],
+    configs: [
+      {
+        id: 'graphite-seven', label: 'Forward side seat and club', sourced: false, partialSeating: true,
+        description: 'The supplied plan shows one side-facing forward seat, a four-seat club and a separate forward-facing aft pair.',
+        segments: [
+          { kind: 'single-seat', len: .21, oppositeCabinet: 'Refreshment cabinet', planLabel: 'Forward side-facing seat' },
+          { kind: 'club', len: .40, count: 2, zone: 'club', alternateZones: ['seat-detail'] },
+          { kind: 'club', len: .23, count: 1, firstRowFacing: 'forward', planLabel: 'Aft seats' },
+          { kind: 'lav', len: .16 },
+        ],
+      },
+      {
+        ...CJ4_DIVAN_LAYOUT, supplementalZones: ['divan-plan'],
+        segments: CJ4_DIVAN_LAYOUT.segments.map(segment => segment.zone === 'cabin' ? { ...segment, zone: undefined } : segment),
+      },
+    ],
   },
   'tbm-980': {
     aircraftId: 'tbm-980',
@@ -346,18 +385,7 @@ export function resolveTour(aircraft: ShowroomAircraft): ResolvedTour | null {
       aircraftId: aircraft.id,
       caption: 'Original cabin illustration for this model. Not photography and not a 360-degree panorama.',
       zones: [{ id: 'cabin', label: 'Cabin', image: fallback.url, hotspots: [] }],
-      configs: aircraft.id === 'citation-cj4-gen2' ? [{
-        id: 'forward-divan',
-        label: 'Forward divan and club',
-        sourced: false,
-        description: 'Illustrative layout based on a documented CJ4 configuration. A forward two-place side-facing divan sits opposite a refreshment cabinet, followed by four club seats, two forward-facing aft seats and a lavatory. Gen2 interiors vary by aircraft.',
-        segments: [
-          { kind: 'divan', len: .23, count: 2, oppositeCabinet: 'Refreshment cabinet' },
-          { kind: 'club', len: .39, count: 2, zone: 'cabin' },
-          { kind: 'club', len: .21, count: 1, firstRowFacing: 'forward' },
-          { kind: 'lav', len: .17 },
-        ],
-      }] : aircraft.id === 'hondajet-elite-ii' ? [{
+      configs: aircraft.id === 'citation-cj4-gen2' ? [CJ4_DIVAN_LAYOUT] : aircraft.id === 'hondajet-elite-ii' ? [{
         id: 'executive-club', label: 'Executive club', sourced: false,
         description: 'Four opposing seats in the main club area. Additional passenger positions vary by configuration.',
         segments: [{ kind: 'galley', len: .16 }, { kind: 'club', len: .67, count: 2, zone: 'cabin' }, { kind: 'lav', len: .17 }],

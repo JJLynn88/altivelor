@@ -1610,9 +1610,10 @@
   },
   "showroom/citation-cj4-gen2-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/citation-cj4-gen2/club.jpg",
     "currentUrl": "/airo-assets/uploads/citation-cj4-gen2-forward-divan.jpg",
     "searchQuery": "cessna citation cj4 luxury jet cabin interior",
-    "caption": "CJ4 Gen2 cabin concept with forward side-facing divan",
+    "caption": "CJ4 Gen2 graphite cabin concept based on supplied references",
     "alternatives": [],
     "aiGeneratedUrls": [
       "/airo-assets/uploads/citation-cj4-gen2-forward-divan.jpg"
