@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
-  advanceHandoff, attachDocument, createRoom as createDomainRoom, exportRoom, revokeDocumentAccess, RoomError, setConsent, shareDocument, visibleDocuments,
+  advanceHandoff, attachDocument, createRoom as createDomainRoom, exportRoom, HANDOFF_TARGETS, revokeDocumentAccess, RoomError, setConsent, shareDocument, visibleDocuments,
   type Actor, type HandoffStatus, type HandoffTarget, type RoomDocument, type TransactionRoom,
 } from '../../lib/transaction-room.js';
 import { decryptDocument, encryptDocument, sniffMime, type EncryptedBlob } from './document-crypto.js';
@@ -78,7 +78,9 @@ export const listRooms = (store: RoomStore, p: Principal) => store.listRoomsFor(
 export async function viewRoom(store: RoomStore, p: Principal, roomId: string) {
   const { room, actor } = await open(store, p, roomId);
   const owner = actor.role === 'owner' || actor.role === 'admin';
-  const documents = visibleDocuments(room, actor).map(publicDocument);
+  const documents = visibleDocuments(room, actor).map((doc) => publicDocument(
+    owner ? doc : { ...doc, sharedWith: [actor.role] },
+  ));
   return {
     id: room.id,
     aircraftLabel: room.aircraftLabel,
@@ -121,15 +123,14 @@ export type RoomAction =
   | { action: 'share'; docId: string; target: HandoffTarget }
   | { action: 'advance'; to: HandoffStatus };
 
-const TARGETS: HandoffTarget[] = ['insurance-intake', 'counsel', 'escrow-provider', 'title-provider'];
 const STATUSES: HandoffStatus[] = ['requested', 'acknowledged', 'in-progress', 'completed', 'declined'];
 
 export function parseAction(body: unknown): RoomAction {
   const b = (body ?? {}) as Record<string, unknown>;
-  if (b['action'] === 'consent' && TARGETS.includes(b['target'] as HandoffTarget) && typeof b['consented'] === 'boolean') {
+  if (b['action'] === 'consent' && HANDOFF_TARGETS.includes(b['target'] as HandoffTarget) && typeof b['consented'] === 'boolean') {
     return { action: 'consent', target: b['target'] as HandoffTarget, consented: b['consented'] };
   }
-  if ((b['action'] === 'share' || b['action'] === 'revoke') && typeof b['docId'] === 'string' && TARGETS.includes(b['target'] as HandoffTarget)) {
+  if ((b['action'] === 'share' || b['action'] === 'revoke') && typeof b['docId'] === 'string' && HANDOFF_TARGETS.includes(b['target'] as HandoffTarget)) {
     return { action: b['action'], docId: b['docId'], target: b['target'] as HandoffTarget };
   }
   if (b['action'] === 'advance' && STATUSES.includes(b['to'] as HandoffStatus)) return { action: 'advance', to: b['to'] as HandoffStatus };
@@ -151,7 +152,7 @@ export async function applyAction(store: RoomStore, p: Principal, roomId: string
 /** Only an administrator can attach a provider account to a room; the grant is audited. */
 export async function assignParticipant(store: RoomStore, p: Principal, roomId: string, email: unknown, role: unknown) {
   if (!p.isAdmin) throw new ServiceError(403, 'Administrator access required.');
-  if (typeof email !== 'string' || !TARGETS.includes(role as HandoffTarget)) throw new ServiceError(400, 'email and a valid role are required.');
+  if (typeof email !== 'string' || !HANDOFF_TARGETS.includes(role as HandoffTarget)) throw new ServiceError(400, 'email and a valid role are required.');
   const stored = await store.getRoom(roomId);
   if (!stored) throw new ServiceError(404, 'Room not found.');
   const userId = await store.findUserIdByEmail(email.trim().toLowerCase());

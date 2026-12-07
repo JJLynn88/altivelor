@@ -22,6 +22,7 @@ jobs:
           export RELEASE_ID="$GITHUB_SHA"
           export STAGING_DB_PASSWORD="$(openssl rand -hex 24)"
           export STAGING_DB_ROOT_PASSWORD="$(openssl rand -hex 24)"
+          export STAGING_DOCUMENT_ENCRYPTION_KEY="$(openssl rand -hex 32)"
           export STAGING_AUTH_SECRET="$(openssl rand -hex 32)"
           export STAGING_HTPASSWD_FILE="$RUNNER_TEMP/review.htpasswd"
           password="$(openssl rand -hex 24)"

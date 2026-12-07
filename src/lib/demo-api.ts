@@ -112,6 +112,7 @@ export function demoApiResponse(request: Request): Response | null {
   const path = url.pathname;
   if (import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true' && (
     path === '/api/private-viewings' ||
+    /^\/api\/transaction-rooms(?:\/|$)/.test(path) ||
     (request.method === 'POST' && ['/api/exchange/sellers', '/api/exchange/listings', '/api/exchange/listings/submit', '/api/exchange/listings/photos'].includes(path))
   )) return null;
 

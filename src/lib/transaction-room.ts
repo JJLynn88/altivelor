@@ -45,7 +45,8 @@ export interface RoomDocument {
   uploadedAt?: string;
 }
 
-export type HandoffTarget = 'insurance-intake' | 'counsel' | 'escrow-provider' | 'title-provider';
+export const HANDOFF_TARGETS = ['insurance-intake', 'counsel', 'escrow-provider', 'title-provider'] as const;
+export type HandoffTarget = (typeof HANDOFF_TARGETS)[number];
 export type HandoffStatus = 'not-started' | 'requested' | 'acknowledged' | 'in-progress' | 'completed' | 'declined';
 
 export interface Handoff {
@@ -88,7 +89,7 @@ export function createRoom(ownerId: string, aircraftLabel: string, at = now()): 
     ownerId,
     aircraftLabel,
     documents: INSURANCE_CHECKLIST.map((item, index) => ({ id: `doc-${index + 1}`, kind: item.kind, status: 'requested', sharedWith: [] })),
-    handoffs: (['insurance-intake', 'counsel', 'escrow-provider', 'title-provider'] as HandoffTarget[]).map((target) => ({ target, status: 'not-started', consented: false })),
+    handoffs: HANDOFF_TARGETS.map((target) => ({ target, status: 'not-started', consented: false })),
     events: [],
   };
   log(room, { role: 'owner', id: ownerId }, 'room created', at);

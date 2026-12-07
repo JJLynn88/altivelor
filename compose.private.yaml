@@ -38,6 +38,7 @@ services:
     environment:
       <<: *app-env
       NODE_ENV: production
+      DOCUMENT_ENCRYPTION_KEY: ${STAGING_DOCUMENT_ENCRYPTION_KEY:-}
       PRIVATE_VIEWING_STAGE: enabled
       PRIVATE_VIEWING_REVIEWER: ${STAGING_VIEWING_REVIEWER:?provide authorized reviewer login}
     depends_on:
