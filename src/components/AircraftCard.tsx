@@ -15,19 +15,22 @@ function getShowroomId(manufacturer: string, model: string): string | null {
 
 interface Props {
   aircraft: Aircraft;
+  compact: boolean;
+  saved: boolean;
+  onToggleSaved: () => void;
   compareIds: number[];
   onToggleCompare: (id: number) => void;
 }
 
-export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: Props) {
+export default function AircraftCard({ aircraft, compact, saved, onToggleSaved, compareIds, onToggleCompare }: Props) {
   const inCompare = compareIds.includes(aircraft.id);
   const compareDisabled = !inCompare && compareIds.length >= 4;
   const showroomId = aircraft.showroomId ?? getShowroomId(aircraft.manufacturer, aircraft.model);
 
   return (
-    <article className="bg-white border border-[hsl(var(--gold)/0.4)] group" style={{ borderRadius: '2px' }}>
+    <article className={`group min-w-0 border border-[hsl(var(--gold)/0.5)] bg-white ${compact ? "sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}`} style={{ borderRadius: '2px' }}>
       {/* Image */}
-      <div className="relative overflow-hidden aspect-video">
+      <div className="relative self-start overflow-hidden aspect-video">
         <ListingMedia aircraft={aircraft} />
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
@@ -47,9 +50,9 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
 
       {/* Body */}
       <div className="p-5">
-        <div className="flex items-start justify-between mb-3">
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-lg font-normal text-[hsl(var(--navy))] leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
+            <h3 className="text-2xl font-normal text-[hsl(var(--navy))] leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
               {aircraft.manufacturer} {aircraft.model}
             </h3>
             <p className="text-xs text-[hsl(var(--navy)/0.5)] mt-0.5" style={{ fontFamily: 'var(--font-sans)' }}>
@@ -109,7 +112,7 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
         )}
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/aircraft-exchange/${aircraft.id}`}
             className="flex-1 text-center py-2.5 text-[10px] tracking-[0.2em] uppercase font-medium bg-[hsl(var(--navy))] text-[hsl(var(--ivory))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
@@ -120,18 +123,25 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
           {showroomId && (
             <Link
               to={aircraftPath(showroomId)}
-              className="px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase border border-[hsl(var(--gold)/0.5)] text-[hsl(var(--gold))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
+              className="px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase border border-[hsl(var(--gold)/0.5)] text-[hsl(var(--navy))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
               style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
               title="View in Virtual Showroom"
             >
               Showroom
             </Link>
           )}
+          <button type="button" onClick={onToggleSaved} aria-pressed={saved}
+            aria-label={`Save ${aircraft.manufacturer} ${aircraft.model}`}
+            className="min-h-11 border border-[hsl(var(--navy)/0.35)] px-3 text-xs">
+            {saved ? 'Saved' : 'Save'}
+          </button>
           <button
+            aria-pressed={inCompare}
+            aria-label={`Compare ${aircraft.manufacturer} ${aircraft.model}`}
             onClick={() => onToggleCompare(aircraft.id)}
             disabled={compareDisabled}
             className={[
-              'px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase border transition-all duration-200',
+              'min-h-11 px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase border transition-all duration-200',
               inCompare
                 ? 'border-[hsl(var(--gold))] bg-[hsl(var(--gold))] text-[hsl(var(--navy))]'
                 : compareDisabled
