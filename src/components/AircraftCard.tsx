@@ -15,19 +15,22 @@ function getShowroomId(manufacturer: string, model: string): string | null {
 
 interface Props {
   aircraft: Aircraft;
+  compact: boolean;
+  saved: boolean;
+  onToggleSaved: () => void;
   compareIds: number[];
   onToggleCompare: (id: number) => void;
 }
 
-export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: Props) {
+export default function AircraftCard({ aircraft, compact, saved, onToggleSaved, compareIds, onToggleCompare }: Props) {
   const inCompare = compareIds.includes(aircraft.id);
   const compareDisabled = !inCompare && compareIds.length >= 4;
   const showroomId = aircraft.showroomId ?? getShowroomId(aircraft.manufacturer, aircraft.model);
 
   return (
-    <article className="bg-white border border-[hsl(var(--gold)/0.4)] group" style={{ borderRadius: '2px' }}>
+    <article className={`group min-w-0 border border-[hsl(var(--gold)/0.5)] bg-white ${compact ? "sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}`} style={{ borderRadius: '2px' }}>
       {/* Image */}
-      <div className="relative overflow-hidden aspect-video">
+      <div className="relative self-start overflow-hidden aspect-video">
         <ListingMedia aircraft={aircraft} />
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
@@ -47,12 +50,12 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
 
       {/* Body */}
       <div className="p-5">
-        <div className="flex items-start justify-between mb-3">
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-lg font-normal text-[hsl(var(--navy))] leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
+            <h3 className="text-2xl font-normal text-[hsl(var(--navy))] leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
               {aircraft.manufacturer} {aircraft.model}
             </h3>
-            <p className="text-xs text-[hsl(var(--navy)/0.5)] mt-0.5" style={{ fontFamily: 'var(--font-sans)' }}>
+            <p className="text-xs text-[#51545b] mt-0.5" style={{ fontFamily: 'var(--font-sans)' }}>
               {aircraft.year}
             </p>
           </div>
@@ -64,19 +67,19 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
         {/* Quick specs */}
         <div className="grid grid-cols-3 gap-2 mb-4 pt-3 border-t border-[hsl(var(--gold)/0.25)]">
           <div>
-            <p className="text-[8px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.4)] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>Range</p>
+            <p className="text-[8px] tracking-[0.15em] uppercase text-[#51545b] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>Range</p>
             <p className="text-xs font-medium text-[hsl(var(--navy))] tabular-nums" style={{ fontFamily: 'var(--font-sans)' }}>
               {aircraft.maxRangeNm ? `${aircraft.maxRangeNm.toLocaleString()} nm` : '—'}
             </p>
           </div>
           <div>
-            <p className="text-[8px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.4)] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>Pax</p>
+            <p className="text-[8px] tracking-[0.15em] uppercase text-[#51545b] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>Pax</p>
             <p className="text-xs font-medium text-[hsl(var(--navy))] tabular-nums" style={{ fontFamily: 'var(--font-sans)' }}>
               {aircraft.passengerCapacity ?? '—'}
             </p>
           </div>
           <div>
-            <p className="text-[8px] tracking-[0.15em] uppercase text-[hsl(var(--navy)/0.4)] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>Cruise</p>
+            <p className="text-[8px] tracking-[0.15em] uppercase text-[#51545b] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>Cruise</p>
             <p className="text-xs font-medium text-[hsl(var(--navy))] tabular-nums" style={{ fontFamily: 'var(--font-sans)' }}>
               {aircraft.maxCruiseSpeedKtas ? `${aircraft.maxCruiseSpeedKtas} KTAS` : '—'}
             </p>
@@ -86,7 +89,7 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
         {/* Location */}
         <div className="flex items-center gap-1.5 mb-4">
           <MapPin className="w-3 h-3 text-[hsl(var(--gold))]" />
-          <p className="text-xs text-[hsl(var(--navy)/0.6)]" style={{ fontFamily: 'var(--font-sans)' }}>
+          <p className="text-xs text-[#51545b]" style={{ fontFamily: 'var(--font-sans)' }}>
             {[aircraft.locationCity, aircraft.locationCountry].filter(Boolean).join(', ')}
           </p>
         </div>
@@ -96,8 +99,8 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
           <div className="bg-[hsl(var(--ivory))] px-3 py-2.5 mb-4" style={{ borderRadius: '1px' }}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3 h-3 text-[hsl(var(--navy)/0.4)]" />
-                <p className="text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--navy)/0.5)]" style={{ fontFamily: 'var(--font-sans)' }}>
+                <Clock className="w-3 h-3 text-[#51545b]" />
+                <p className="text-[9px] tracking-[0.1em] uppercase text-[#51545b]" style={{ fontFamily: 'var(--font-sans)' }}>
                   Est. Net Annual Cost
                 </p>
               </div>
@@ -109,7 +112,7 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
         )}
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/aircraft-exchange/${aircraft.id}`}
             className="flex-1 text-center py-2.5 text-[10px] tracking-[0.2em] uppercase font-medium bg-[hsl(var(--navy))] text-[hsl(var(--ivory))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
@@ -120,23 +123,30 @@ export default function AircraftCard({ aircraft, compareIds, onToggleCompare }: 
           {showroomId && (
             <Link
               to={aircraftPath(showroomId)}
-              className="px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase border border-[hsl(var(--gold)/0.5)] text-[hsl(var(--gold))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
+              className="px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase border border-[hsl(var(--gold)/0.5)] text-[hsl(var(--navy))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
               style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
               title="View in Virtual Showroom"
             >
               Showroom
             </Link>
           )}
+          <button type="button" onClick={onToggleSaved} aria-pressed={saved}
+            aria-label={`Save ${aircraft.manufacturer} ${aircraft.model}`}
+            className="min-h-11 border border-[hsl(var(--navy)/0.35)] px-3 text-xs">
+            {saved ? 'Saved' : 'Save'}
+          </button>
           <button
+            aria-pressed={inCompare}
+            aria-label={`Compare ${aircraft.manufacturer} ${aircraft.model}`}
             onClick={() => onToggleCompare(aircraft.id)}
             disabled={compareDisabled}
             className={[
-              'px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase border transition-all duration-200',
+              'min-h-11 px-3 py-2.5 text-[10px] tracking-[0.15em] uppercase border transition-all duration-200',
               inCompare
                 ? 'border-[hsl(var(--gold))] bg-[hsl(var(--gold))] text-[hsl(var(--navy))]'
                 : compareDisabled
                   ? 'border-[hsl(var(--navy)/0.2)] text-[hsl(var(--navy)/0.3)] cursor-not-allowed'
-                  : 'border-[hsl(var(--navy)/0.3)] text-[hsl(var(--navy)/0.6)] hover:border-[hsl(var(--navy))] hover:text-[hsl(var(--navy))]',
+                  : 'border-[hsl(var(--navy)/0.3)] text-[#51545b] hover:border-[hsl(var(--navy))] hover:text-[hsl(var(--navy))]',
             ].join(' ')}
             style={{ fontFamily: 'var(--font-sans)' }}
             title={compareDisabled ? 'Maximum 4 aircraft in comparison' : inCompare ? 'Remove from comparison' : 'Add to comparison'}

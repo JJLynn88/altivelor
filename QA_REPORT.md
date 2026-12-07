@@ -268,3 +268,9 @@ visually similar images require registry review.
 - Real-browser sweep (Chromium, 26 routes × desktop 1440 and mobile 390): no crash screens, broken images, horizontal overflow or page errors. Auth routes return 503/429 because the auth service secret is not provisioned (expected).
 - Homepage click-through: 17 internal links, 3 hero CTAs and a featured-card link verified; seller form filled and submitted with confirmation (demonstration mode, local API).
 - Screenshots viewed and inspected: `qa/screenshots/directive-046/`.
+
+## Directive 062 review
+
+The local integrated build passed 602 unit tests, type-check, lint and production build. At viewport widths 390, 834 and 1440, browser checks followed each homepage destination through a customer action: open a listing dossier, get a Chicago–Miami recommendation, enter seller details, change the ownership model, open a charter proposal form and enter member signup. These are scripted checks. A first-time buyer study remains open. Full-page captures are in qa/evidence/directive-062.
+
+The private staging smoke workflow provisions an isolated MySQL database, submits a synthetic request twice, checks the reviewer receipt and checks role enforcement. scripts/verify-private-viewing.mjs additionally tests the buyer path in Chrome against that stack. Workflow results are attached to PR #36.

@@ -2,6 +2,70 @@ import { z } from 'zod';
 export const schemas = {
   pages: {
     home: z.object({
+      editorial: z.object({
+        hero: z.object({
+          eyebrow: z.string(),
+          firstLine: z.string(),
+          secondLine: z.string(),
+          intro: z.string(),
+          primary: z.string(),
+          secondary: z.string()
+        }),
+        collection: z.object({
+          eyebrow: z.string(),
+          firstLine: z.string(),
+          secondLine: z.string(),
+          all: z.string(),
+          details: z.string(),
+          ownership: z.string(),
+          note: z.string()
+        }),
+        showroom: z.object({
+          eyebrow: z.string(),
+          title: z.string(),
+          body: z.string(),
+          tour: z.string(),
+          plan: z.string(),
+          passenger: z.string()
+        }),
+        mission: z.object({
+          eyebrow: z.string(),
+          title: z.string(),
+          body: z.string(),
+          action: z.string()
+        }),
+        ownership: z.object({
+          eyebrow: z.string(),
+          title: z.string(),
+          body: z.string(),
+          action: z.string()
+        }),
+        standard: z.object({
+          eyebrow: z.string(),
+          title: z.string(),
+          body: z.string(),
+          action: z.string()
+        }),
+        seller: z.object({
+          eyebrow: z.string(),
+          title: z.string(),
+          body: z.string(),
+          action: z.string()
+        }),
+        one: z.object({
+          eyebrow: z.string(),
+          title: z.string(),
+          body: z.string(),
+          action: z.string(),
+          alliance: z.string()
+        }),
+        privateClient: z.object({
+          eyebrow: z.string(),
+          title: z.string(),
+          advice: z.string(),
+          access: z.string()
+        })
+      }),
       "hero": z.object({
         "headline": z.string(),
         "subheadline": z.string(),
@@ -18,14 +82,7 @@ export const schemas = {
         "aircraft": z.array(z.object({
           "id": z.string(),
           "make": z.string(),
-          "model": z.string(),
-          "year": z.number(),
-          "price": z.string(),
-          "range": z.string(),
-          "cabinClass": z.string(),
-          "cabinLength": z.string(),
-          "cabinWidth": z.string(),
-          "passengers": z.number()
+          "model": z.string()
         }))
       }),
       "globalNetwork": z.object({
