@@ -245,3 +245,14 @@ media resolution, listing storage and verification behave exactly as before.
   never forwarded; `/api/auth/*` is untouched.
 - **Verification:** `scripts/audit-visual-slots.mjs` (imagery and placeholder audit) and `scripts/verify-demo-journeys.mjs`
   (journeys, asserting no write reaches the server) run against a dev server started with the flag.
+
+### Commercial readiness snapshot
+
+The administrator dashboard at `/admin/commercial-readiness` uses the existing
+Better Auth session through the transaction-room HTTP authorization boundary.
+It reads aggregate counts from one MySQL transaction and serves them with
+`Cache-Control: no-store`. Inventory uses the existing listing approval
+policy and deduplicates airframes. Broker and buyer records reflect Exchange
+verification states. These database counts can include synthetic records and do
+not establish market traction. Commercial metrics with no approved data source
+remain unmeasured. The dashboard has no write, export, billing, or tenant role.
