@@ -309,7 +309,7 @@
     "graphicalStyles": "photography",
     "minimumSize": "large",
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-executive-cabi-7JOS4A.png",
+    "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-club.jpg",
     "searchQuery": "pilatus pc-12 ngx executive cabin interior",
     "alternatives": [
       "/airo-assets/uploads/photorealistic-interior-photograph-of-a--obhGf6.png",
@@ -336,8 +336,9 @@
       "659635564",
       "861012698"
     ],
-    "caption": "pilatus pc-12 ngx executive cabin interior",
+    "caption": "Charcoal executive club cabin concept based on supplied PC-12 NGX references",
     "aiGeneratedUrls": [
+      "/airo-assets/uploads/pc-12-ngx-reference-club.jpg",
       "/airo-assets/uploads/crop-and-isolate-only-the-executive-cabi-7JOS4A.png",
       "/airo-assets/uploads/photorealistic-interior-photograph-of-a--obhGf6.png",
       "/airo-assets/uploads/photorealistic-interior-photograph-of-a--izG32-.png",
@@ -374,7 +375,7 @@
     "graphicalStyles": "photography",
     "minimumSize": "large",
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-flight-deck-co-_VqTXU.png",
+    "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-flight-deck.jpg",
     "searchQuery": "pilatus pc-12 ngx cockpit interior",
     "alternatives": [
       "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-11xF6l.png",
@@ -397,8 +398,9 @@
       "473437920",
       "1496863813"
     ],
-    "caption": "pilatus pc-12 ngx cockpit interior",
+    "caption": "PC-12 NGX flight deck concept based on supplied references",
     "aiGeneratedUrls": [
+      "/airo-assets/uploads/pc-12-ngx-reference-flight-deck.jpg",
       "/airo-assets/uploads/crop-and-isolate-only-the-flight-deck-co-_VqTXU.png",
       "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-11xF6l.png",
       "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-Hq-Pfi.png",
@@ -1268,12 +1270,13 @@
   },
   "showroom/pc-12-ngx-cabin-env": {
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-a-pilatus-pc--GSs6PF.png",
+    "showroomUrl": "/media/cabins/pc-12-ngx/club.jpg",
+    "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-club.jpg",
     "searchQuery": "pilatus pc-12 executive cabin interior forward",
-    "caption": "pilatus pc-12 executive cabin interior forward",
+    "caption": "PC-12 NGX cabin concept based on supplied references",
     "alternatives": [],
     "aiGeneratedUrls": [
-      "/airo-assets/uploads/photorealistic-interior-of-a-pilatus-pc--GSs6PF.png"
+      "/airo-assets/uploads/pc-12-ngx-reference-club.jpg"
     ],
     "userModified": true,
     "createdAt": "2026-12-04T04:06:50.237Z",
@@ -1297,6 +1300,7 @@
   },
   "showroom/phenom-300e-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/phenom-300e/club.jpg",
     "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-an-embraer-ph-LCO-k8.png",
     "searchQuery": "embraer phenom 300e luxury jet cabin",
     "caption": "embraer phenom 300e luxury jet cabin",
@@ -1598,12 +1602,12 @@
   },
   "showroom/citation-cj4-gen2-cabin-env": {
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--8WmVa-.png",
+    "currentUrl": "/airo-assets/uploads/citation-cj4-gen2-forward-divan.jpg",
     "searchQuery": "cessna citation cj4 luxury jet cabin interior",
-    "caption": "cessna citation cj4 luxury jet cabin interior",
+    "caption": "CJ4 Gen2 cabin concept with forward side-facing divan",
     "alternatives": [],
     "aiGeneratedUrls": [
-      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--8WmVa-.png"
+      "/airo-assets/uploads/citation-cj4-gen2-forward-divan.jpg"
     ],
     "userModified": true,
     "createdAt": "2026-12-04T04:20:40.236Z",
@@ -1637,12 +1641,12 @@
   },
   "showroom/citation-xls-gen2-cabin-env": {
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--TGcYe8.png",
+    "currentUrl": "/airo-assets/uploads/citation-xls-gen2-reference-cabin.jpg",
     "searchQuery": "cessna citation xls jet cabin interior",
-    "caption": "cessna citation xls jet cabin interior",
+    "caption": "XLS Gen2 club cabin concept based on user-supplied references",
     "alternatives": [],
     "aiGeneratedUrls": [
-      "/airo-assets/uploads/photorealistic-interior-photograph-of-a--TGcYe8.png"
+      "/airo-assets/uploads/citation-xls-gen2-reference-cabin.jpg"
     ],
     "userModified": true,
     "createdAt": "2026-12-04T04:20:42.775Z",
@@ -1684,9 +1688,10 @@
   },
   "showroom/king-air-260-cabin-env": {
     "mediaType": "generated",
+    "showroomUrl": "/media/cabins/king-air-260/club.jpg",
     "currentUrl": "/airo-assets/uploads/photorealistic-interior-photograph-of-a--9kJX6T.png",
     "searchQuery": "beechcraft king air executive cabin interior",
-    "caption": "beechcraft king air executive cabin interior",
+    "caption": "King Air 260 executive cabin concept based on supplied references",
     "alternatives": [],
     "aiGeneratedUrls": [
       "/airo-assets/uploads/photorealistic-interior-photograph-of-a--9kJX6T.png"

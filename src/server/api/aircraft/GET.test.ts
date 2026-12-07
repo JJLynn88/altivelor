@@ -29,7 +29,8 @@ function responseMock() {
 function createListQuery(rows: typeof publicRow[]) {
   const query = {
     from: vi.fn(() => query),
-    where: vi.fn(() => query),
+    where: vi.fn((_condition: import('drizzle-orm').SQL) => query),
+    orderBy: vi.fn(() => query),
     limit: vi.fn(() => query),
     offset: vi.fn().mockResolvedValue(rows),
   };
@@ -51,9 +52,13 @@ describe('public aircraft endpoints', () => {
     const response = responseMock();
 
     await listHandler({
-      query: { status: 'draft', off_market: 'true', damage_history: 'true' },
+      query: { status: 'draft', off_market: 'true', damage_history: 'true', ids: '12,13', search: 'Gulfstream G700%', min_cabin_height: '70' },
     } as unknown as Request, response);
 
+    const dialect = new MySqlDialect();
+    const where = dialect.sqlToQuery(rowsQuery.where.mock.calls[0][0]);
+    expect(where.params).toEqual(expect.arrayContaining(['active', false, 12, 13, '70', '%Gulfstream G700!%%']));
+    expect(dialect.sqlToQuery(publicAircraftFields.askingPrice).sql).toContain('then null');
     expect(mocks.select).toHaveBeenNthCalledWith(2, publicAircraftFields);
     expect(response.json).toHaveBeenCalledWith(expect.objectContaining({
       data: [publicRow],
