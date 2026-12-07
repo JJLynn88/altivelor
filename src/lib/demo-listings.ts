@@ -121,31 +121,49 @@ export function queryDemoListings(filters: AircraftFilters): AircraftListRespons
   const minPassengers = num(filters.min_passengers);
   const search = filters.search?.trim().toLowerCase();
 
+  const ids = filters.ids?.split(',').map(Number);
+  const minCabinHeight = num(filters.min_cabin_height);
+  const minCabinWidth = num(filters.min_cabin_width);
   const matches = DEMO_LISTINGS.filter((listing) => {
-    const price = listing.askingPrice ? Number(listing.askingPrice) : null;
+    const price = listing.askingPrice && !listing.priceOnRequest ? Number(listing.askingPrice) : null;
+    if (ids && !ids.includes(listing.id)) return false;
+    if (minCabinHeight != null && (listing.cabinHeightIn == null || Number(listing.cabinHeightIn) < minCabinHeight)) return false;
+    if (minCabinWidth != null && (listing.cabinWidthIn == null || Number(listing.cabinWidthIn) < minCabinWidth)) return false;
     if (filters.manufacturer && !same(listing.manufacturer, filters.manufacturer) && !(filters.manufacturer === 'HondaJet' && listing.manufacturer === 'Honda Aircraft')) return false;
-    if (filters.model && !same(listing.model, filters.model)) return false;
+    if (filters.model && !listing.model.toLowerCase().includes(filters.model.toLowerCase())) return false;
     if (filters.cabin_class && !same(listing.cabinClass, filters.cabin_class)) return false;
     if (filters.location_region && !same(listing.locationRegion, filters.location_region)) return false;
     if (filters.location_country && !same(listing.locationCountry, filters.location_country)) return false;
-    if (filters.altivelor_verified === 'true' && !listing.altivelorVerified) return false;
+    if (filters.altivelor_verified !== undefined && listing.altivelorVerified !== (filters.altivelor_verified === 'true')) return false;
     if (minPrice != null && (price == null || price < minPrice)) return false;
     if (maxPrice != null && (price == null || price > maxPrice)) return false;
     if (minYear != null && listing.year < minYear) return false;
     if (maxYear != null && listing.year > maxYear) return false;
-    if (minRange != null && (listing.maxRangeNm ?? 0) < minRange) return false;
-    if (maxRange != null && (listing.maxRangeNm ?? 0) > maxRange) return false;
-    if (minPassengers != null && (listing.passengerCapacity ?? 0) < minPassengers) return false;
+    if (minRange != null && (listing.maxRangeNm == null || listing.maxRangeNm < minRange)) return false;
+    if (maxRange != null && (listing.maxRangeNm == null || listing.maxRangeNm > maxRange)) return false;
+    if (minPassengers != null && (listing.passengerCapacity == null || listing.passengerCapacity < minPassengers)) return false;
     if (search) {
       const haystack = `${listing.manufacturer} ${listing.model} ${listing.cabinClass} ${listing.locationCity} ${listing.locationCountry}`.toLowerCase();
       if (!haystack.includes(search)) return false;
     }
     return true;
-  }).sort((a, b) => Number(b.featuredListing) - Number(a.featuredListing) || b.year - a.year || a.id - b.id);
+  }).sort((a, b) => {
+    const price = (listing: Aircraft) => listing.priceOnRequest || listing.askingPrice == null
+      ? Number.MAX_SAFE_INTEGER : Number(listing.askingPrice);
+    const primary = filters.sort === 'price' ? price(a) - price(b)
+      : filters.sort === 'range' ? (b.maxRangeNm ?? -1) - (a.maxRangeNm ?? -1)
+        : filters.sort === 'newest' ? 0 : Number(b.featuredListing) - Number(a.featuredListing);
+    return primary || b.year - a.year || a.id - b.id;
+  });
 
+  const regions = new Map<string | null, number>();
+  for (const listing of matches) {
+    regions.set(listing.locationRegion, (regions.get(listing.locationRegion) ?? 0) + 1);
+  }
   const limit = Math.max(1, Number(filters.limit) || 12);
   const page = Math.max(1, Number(filters.page) || 1);
   return {
+    regions: Array.from(regions, ([name, count]) => ({ name, count })),
     data: matches.slice((page - 1) * limit, page * limit),
     pagination: { total: matches.length, page, limit, pages: Math.max(1, Math.ceil(matches.length / limit)) },
   };

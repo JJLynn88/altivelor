@@ -208,22 +208,22 @@ export default function AuthPage({ mode, providers }: AuthPageProps) {
 
   if (isPending) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
-      </div>
+      <main aria-label="Account access" aria-busy="true" className="min-h-screen flex items-center justify-center bg-[hsl(var(--ivory))]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--navy))]" />
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
-      <div className="w-full max-w-md p-8 bg-white rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold text-center mb-2">
+    <main aria-labelledby="account-title" className="min-h-screen flex items-center justify-center bg-[hsl(var(--ivory))] px-4 pb-12 pt-24">
+      <div className="w-full max-w-md border border-[hsl(var(--gold)/0.45)] bg-white p-6 sm:p-10">
+        <h1 id="account-title" className="mb-5 text-3xl text-[hsl(var(--navy))]" style={{ fontFamily: 'var(--font-heading)' }}>
           {showEmail ? (isLogin ? 'Sign In' : 'Create Account') : 'Welcome'}
-        </h2>
+        </h1>
         {!showEmail && <p className="text-gray-600 text-center mb-6">Sign in to continue</p>}
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm">
+          <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm">
             {error}
           </div>
         )}
@@ -281,32 +281,32 @@ export default function AuthPage({ mode, providers }: AuthPageProps) {
               {!isLogin && (
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                  <input id="name" type="text" value={name} onChange={(e) => setName(e.target.value)} disabled={loading}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100" placeholder="Your name" />
+                  <input id="name" autoComplete="name" type="text" value={name} onChange={(e) => setName(e.target.value)} disabled={loading}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[hsl(var(--navy))] disabled:bg-gray-100" placeholder="Your name" />
                 </div>
               )}
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100" placeholder="you@example.com" />
+                <input id="email" autoComplete="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[hsl(var(--navy))] disabled:bg-gray-100" placeholder="you@example.com" />
               </div>
               <div>
                 <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={isLogin ? undefined : 8} disabled={loading}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100" placeholder={isLogin ? '••••••••' : 'Min 8 chars, A-Z, 0-9, special'} />
+                <input id="password" autoComplete={isLogin ? "current-password" : "new-password"} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={isLogin ? undefined : 8} disabled={loading}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[hsl(var(--navy))] disabled:bg-gray-100" placeholder={isLogin ? '••••••••' : 'Min 8 chars, A-Z, 0-9, special'} />
                 {!isLogin && (
                   <p className="mt-1 text-xs text-gray-500">Must include uppercase, number, and special character</p>
                 )}
               </div>
               <button type="submit" disabled={loading || socialLoading !== null}
-                className="w-full py-2 px-4 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 disabled:opacity-50">
+                className="w-full py-2 px-4 bg-[hsl(var(--navy))] text-white font-medium rounded-sm hover:bg-[hsl(var(--navy-deep))] disabled:opacity-50">
                 {loading ? 'Loading...' : (isLogin ? 'Sign In' : 'Create Account')}
               </button>
             </form>
 
             <p className="mt-4 text-center text-sm text-gray-600">
               {isLogin ? "Don't have an account? " : 'Already have an account? '}
-              <a href={isLogin ? '/signup' : '/login'} className="text-blue-600 hover:underline font-medium">
+              <a href={isLogin ? '/signup' : '/login'} className="text-[hsl(var(--navy))] underline underline-offset-4 font-medium">
                 {isLogin ? 'Sign up' : 'Sign in'}
               </a>
             </p>
@@ -319,6 +319,6 @@ export default function AuthPage({ mode, providers }: AuthPageProps) {
           </p>
         )}
       </div>
-    </div>
+    </main>
   );
 }

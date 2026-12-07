@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import "./brand.css";
 
 @tailwind base;
 @tailwind components;
@@ -7,19 +7,19 @@
 @layer base {
   :root {
     /* Core Colors */
-    --background: 42 38.462% 94.902%;
+    --background: 41.5385 39.3939% 93.5294%;
     --foreground: 0 0% 3.922%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 3.922%;
-    --popover: 42 38.462% 94.902%;
+    --popover: 41.5385 39.3939% 93.5294%;
     --popover-foreground: 0 0% 3.922%;
-    --primary: 203.226 49.206% 12.353%;
+    --primary: 215 52.1739% 9.0196%;
     --primary-foreground: 0 0% 100%;
     --secondary: 233.217 50.218% 44.902%;
     --secondary-foreground: 0 0% 100%;
     --muted: 40 20.69% 88.627%;
     --muted-foreground: 218 16.854% 34.902%;
-    --accent: 38.507 36.612% 64.118%;
+    --accent: 36.3636 30.5556% 57.6471%;
     --accent-foreground: 0 0% 23.529%;
     --destructive: 0 84.236% 60.196%;
     --destructive-foreground: 0 0% 8.235%;
@@ -29,30 +29,30 @@
     --warning-foreground: 0 0% 23.529%;
     --info: 217.219 91.22% 59.804%;
     --info-foreground: 0 0% 8.235%;
-    --border: 38.507 36.612% 64.118%;
-    --input: 38.507 36.612% 64.118%;
-    --ring: 203.226 49.206% 12.353%;
+    --border: 36.3636 30.5556% 57.6471%;
+    --input: 36.3636 30.5556% 57.6471%;
+    --ring: 215 52.1739% 9.0196%;
 
     /* Extended Colors */
     --chart-1: 203.208 49.074% 42.353%;
     --chart-2: 203.478 49.64% 27.255%;
-    --chart-3: 203.226 49.206% 12.353%;
+    --chart-3: 215 52.1739% 9.0196%;
     --chart-4: 0 0% 0%;
     --chart-5: 0 0% 0%;
 
     /* Sidebar Colors */
     --sidebar: 40 20.69% 88.627%;
     --sidebar-foreground: 0 0% 3.922%;
-    --sidebar-primary: 203.226 49.206% 12.353%;
+    --sidebar-primary: 215 52.1739% 9.0196%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 38.507 36.612% 64.118%;
+    --sidebar-accent: 36.3636 30.5556% 57.6471%;
     --sidebar-accent-foreground: 0 0% 23.529%;
-    --sidebar-border: 38.507 36.612% 64.118%;
-    --sidebar-ring: 203.226 49.206% 12.353%;
+    --sidebar-border: 36.3636 30.5556% 57.6471%;
+    --sidebar-ring: 215 52.1739% 9.0196%;
 
     /* Typography */
-    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-heading: "Playfair Display", Georgia, serif;
+    --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-heading: "Cormorant Garamond", Georgia, serif;
     --font-serif: ui-serif, Georgia, "Times New Roman", serif;
     --font-mono: ui-monospace, "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, "Courier New", monospace;
 
@@ -78,12 +78,13 @@
     --width-content: 72rem;
 
     /* Altivelor Brand Variables */
-    --navy: 203.226 49.206% 12.353%;
+    --brand-graphite: #303337;
+    --navy: 215 52.1739% 9.0196%;
     --navy-deep: 203 60% 8%;
-    --gold: 38.507 36.612% 64.118%;
-    --ivory: 42 38.462% 94.902%;
+    --gold: 36.3636 30.5556% 57.6471%;
+    --ivory: 41.5385 39.3939% 93.5294%;
     --ivory-dim: 42 20% 88%;
-    --navy-border: 203.226 49.206% 12.353%;
+    --navy-border: 215 52.1739% 9.0196%;
   --fit-ok-bg: 160 84% 10%;
   --fit-ok-border: 160 84% 39%;
   --fit-ok-text: 160 84% 55%;

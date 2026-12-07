@@ -1,7 +1,8 @@
 import AircraftPhoto from '@/components/AircraftPhoto';
 import { useState, useEffect, useCallback } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { Link, useParams, useNavigate } from 'react-router';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
+import { resolveTour, normaliseSelection } from '@/lib/cabin-tour';
 import CabinTour from '@/components/CabinTour';
 import { getShortlist, toggleShortlist } from '@/lib/shortlist';
 import { aircraftPath, charterPath, comparePath, ownershipPath } from '@/lib/aircraft-assets';
@@ -127,6 +128,7 @@ function ManufacturerResourceBlock({ aircraft }: { aircraft: { fullName: string;
 export default function ShowroomDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const personHeightIn = DEFAULT_HEIGHT_IN;
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [shortlisted, setShortlisted] = useState(false);
@@ -175,6 +177,13 @@ export default function ShowroomDetailPage() {
       </main>
     );
   }
+  const tour = resolveTour(aircraft);
+  const selection = tour && normaliseSelection(tour.definition, params.get('config'), params.get('zone'));
+  const planParams = new URLSearchParams(params);
+  planParams.set('panel', 'plan');
+  if (selection) planParams.set('config', selection.config.id);
+  const selectedPlan = selection ? {label: selection.config.label, href: '?' + planParams + '#cabin-interior-gallery'} : undefined;
+
 
   const idx = SHOWROOM_AIRCRAFT.findIndex((a) => a.id === id);
   const prev = idx > 0 ? SHOWROOM_AIRCRAFT[idx - 1] : null;
@@ -269,7 +278,7 @@ export default function ShowroomDetailPage() {
                 </div>
 
                 <div className="bg-[hsl(var(--ivory)/0.04)] border border-[hsl(var(--gold)/0.15)] p-5" style={{ borderRadius: '2px' }}>
-                  <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} />
+                  <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} showGalleryLink={false} />
                 </div>
               </div>
             </div>
@@ -524,7 +533,7 @@ export default function ShowroomDetailPage() {
           </div>
 
           {/* Altivelor Cabin Experience — Directive 012B */}
-          <div className="border-t border-[hsl(var(--gold)/0.1)] bg-[hsl(var(--navy))]">
+          <div id="passenger-scale" className="scroll-mt-24 border-t border-[hsl(var(--gold)/0.1)] bg-[hsl(var(--navy))]">
             <div className="max-w-[1440px] mx-auto px-6 lg:px-12 py-8">
               <div className="flex items-baseline gap-3 mb-6">
                 <h2 className="text-lg font-normal text-[hsl(var(--ivory))]" style={{ fontFamily: 'var(--font-heading)' }}>
@@ -534,7 +543,7 @@ export default function ShowroomDetailPage() {
                   {aircraft.fullName}
                 </span>
               </div>
-              <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} />
+              <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} selectedPlan={selectedPlan} />
             </div>
           </div>
         </section>
@@ -698,7 +707,7 @@ export default function ShowroomDetailPage() {
                       <p className="text-[10px] tracking-[0.2em] uppercase text-[hsl(var(--gold))] mb-4" style={{ fontFamily: 'var(--font-sans)' }}>
                         Cabin Cross-Section — Dimensional Reference
                       </p>
-                      <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} />
+                      <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} selectedPlan={selectedPlan} />
                     </div>
 
                     {/* Seating data */}
@@ -753,7 +762,7 @@ export default function ShowroomDetailPage() {
                     <div>
                       <h2 className="text-xl font-normal text-[hsl(var(--navy))] mb-6" style={{ fontFamily: 'var(--font-heading)' }}>Cross-Section View</h2>
                       <div className="bg-[hsl(var(--navy))] p-6" style={{ borderRadius: '2px' }}>
-                        <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} />
+                        <AltivelorCabinExperience aircraft={aircraft} initialHeightIn={personHeightIn} selectedPlan={selectedPlan} />
                       </div>
                       <p className="mt-3 text-[9px] italic text-[hsl(var(--navy)/0.4)]" style={{ fontFamily: 'var(--font-sans)' }}>
                         {aircraft.floorPlanNote}
