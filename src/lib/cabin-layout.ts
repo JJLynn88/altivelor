@@ -6,7 +6,7 @@
  * These are Altivelor concept layouts: they respect the audited dimensions but are not manufacturer floor plans.
  * Interior arrangements vary by customer; the UI says so wherever a layout is shown.
  */
-export type SegmentKind = 'club' | 'dining' | 'divan' | 'suite' | 'galley' | 'lav' | 'shower' | 'crew' | 'closet' | 'entry' | 'baggage' | 'single-seat';
+export type SegmentKind = 'club' | 'dining' | 'divan' | 'suite' | 'galley' | 'lav' | 'shower' | 'crew' | 'closet' | 'entry' | 'refreshment' | 'baggage' | 'single-seat';
 
 export interface Segment {
   kind: SegmentKind;
@@ -48,7 +48,7 @@ export interface Plan {
 }
 
 const KIND_LABEL: Record<SegmentKind | 'cockpit', string> = {
-  club: 'Club seating', dining: 'Dining', divan: 'Lounge', suite: 'Stateroom', galley: 'Galley', lav: 'Lavatory', shower: 'Shower', crew: 'Crew rest', closet: 'Closet', cockpit: 'Flight deck', entry: 'Entry', baggage: 'Baggage', 'single-seat': 'Individual seat',
+  club: 'Club seating', dining: 'Dining', divan: 'Lounge', suite: 'Stateroom', galley: 'Galley', lav: 'Lavatory', shower: 'Shower', crew: 'Crew rest', closet: 'Closet', cockpit: 'Flight deck', entry: 'Entry', refreshment: 'Forward refreshment center', baggage: 'Baggage', 'single-seat': 'Individual seat',
 };
 
 export function segmentSeats(segment: Segment): number {
@@ -141,8 +141,9 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
       if (s.kind === 'galley') {
         elements.push({ type: 'unit', x: x0 + 2, y: -widthIn / 2 + 3, w: span - 4, h: widthIn * 0.2, label });
         elements.push({ type: 'unit', x: x0 + 2, y: widthIn / 2 - widthIn * 0.2 - 3, w: span - 4, h: widthIn * 0.2 });
-      } else if (s.kind === 'entry') {
-        elements.push({ type: 'unit', x: x0 + 2, y: widthIn * 0.12, w: span - 4, h: widthIn * 0.32, label: 'Entry cabinet' });
+      } else if (s.kind === 'entry' || s.kind === 'refreshment') {
+        elements.push({ type: 'unit', x: x0 + 2, y: widthIn * 0.12, w: span - 4, h: widthIn * 0.32,
+          label: s.kind === 'entry' ? 'Entry cabinet' : 'Refreshment cabinet' });
       } else {
         elements.push({ type: 'unit', x: x0 + 2, y: -widthIn / 2 + 3, w: span - 4, h: widthIn - 6, label });
       }

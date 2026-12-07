@@ -34,6 +34,8 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
   const { state } = useLocation();
   const mission = state?.missionAircraftId === aircraft.id ? state : undefined;
   const [failed, setFailed] = useState<string[]>([]);
+  const [failedThumbnails, setFailedThumbnails] = useState<string[]>([]);
+  const [imageAttempts, setImageAttempts] = useState<Record<string, number>>({});
   const [fullscreen, setFullscreen] = useState(false);
   const [saved, setSaved] = useState(false);
   const viewingReference = useRef('');
@@ -81,6 +83,8 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
   const zoneLabels = Object.fromEntries(definition.zones.map((z) => [z.id, z.label]));
   const go = (id: string) => select({ zone: id });
   const imageBroken = failed.includes(zone.image);
+  const attempt = imageAttempts[zone.image];
+  const imageSource = attempt ? `${zone.image}?retry=${attempt}` : zone.image;
   const index = zones.findIndex((z) => z.id === zone.id);
   const prevZone = adjacentZone(zones, index, -1, definition.guided);
   const nextZone = adjacentZone(zones, index, 1, definition.guided);
@@ -178,10 +182,11 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
                 <button type="button" onClick={() => {
                   viewer.current?.focus({ preventScroll: true });
                   setFailed((current) => current.filter((image) => image !== zone.image));
+                  setImageAttempts((current) => ({ ...current, [zone.image]: (current[zone.image] ?? 0) + 1 }));
                 }} className="min-h-11 border border-[hsl(var(--gold))] px-4 text-[hsl(var(--gold))]">Retry image</button>
               </div>
             ) : (
-              <img key={zone.image} src={zone.image} alt={`${aircraft.fullName} ${zone.label.toLowerCase()} concept scene`} className="h-full w-full object-cover" onError={() => setFailed((f) => [...f, zone.image])} data-tour-image={zone.id} />
+              <img key={imageSource} src={imageSource} alt={`${aircraft.fullName} ${zone.label.toLowerCase()} concept scene`} className={`h-full w-full ${fullscreen ? 'object-contain' : 'object-cover'}`} onError={() => setFailed((f) => [...f, zone.image])} data-tour-image={zone.id} />
             )}
             {!imageBroken && nextZone && forwardMarker && (
               <button type="button" onClick={() => go(nextZone.id)} aria-label={`Continue to ${nextZone.label}`} title={`Continue to ${nextZone.label}`} style={{ left: `${forwardMarker.x}%`, top: `${forwardMarker.y}%` }} data-hotspot={nextZone.id}
@@ -216,7 +221,11 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
                     <span className="block aspect-[2/1] bg-black/45">
                       {z.technicalOnly ? (
                         <span className="grid h-full place-items-center bg-[hsl(var(--navy))]" aria-hidden="true"><Map size={26} /></span>
-                      ) : !failed.includes(z.image) && <img src={z.image} alt="" decoding="async" className="h-full w-full object-cover" onError={() => setFailed((current) => current.includes(z.image) ? current : [...current, z.image])} />}
+                      ) : failedThumbnails.includes(z.image) ? (
+                        <span className="grid h-full place-items-center bg-[hsl(var(--navy))] text-xs text-white/70" aria-hidden="true">Open cabin view</span>
+                      ) : (
+                        <img src={z.image} alt="" decoding="async" className="h-full w-full object-cover" onError={() => setFailedThumbnails((current) => current.includes(z.image) ? current : [...current, z.image])} />
+                      )}
                     </span>
                     <span className="block px-2 py-2 text-[11px] leading-tight sm:px-3 sm:text-xs">{z.label}</span>
                   </button>

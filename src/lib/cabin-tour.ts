@@ -244,7 +244,7 @@ const TOURS: Record<string, TourDefinition> = {
     zones: [scene('king-air-360', 'flight-deck', 'Forward refreshment center and flight deck'), scene('king-air-360', 'club-cabin', 'Club cabin'), scene('king-air-360', 'aft-cabin', 'Aft belted lavatory')],
     configs: [
       { id: 'double-club', label: 'Double club', description: 'A forward refreshment center sits at the cockpit entrance. Writing tables stow in the club sidewalls. Two four-seat clubs lead to a private aft compartment with a single side-facing belted lavatory seat. The plan counts the eight club seats.', sourced: false, cockpitZone: 'flight-deck', segments: [
-        { kind: 'entry', len: 0.12, planLabel: 'Forward refreshment center', zone: 'flight-deck' },
+        { kind: 'refreshment', len: 0.12 },
         { kind: 'club', len: 0.36, zone: 'club-cabin', count: 2, sidewallTables: 'port' },
         { kind: 'club', len: 0.36, count: 2 },
         { kind: 'lav', len: 0.16, zone: 'aft-cabin' },

@@ -43,11 +43,12 @@ describe('cabin tour resolver', () => {
     const aircraft = byId('king-air-360');
     const definition = resolveTour(aircraft)!.definition;
     const config = definition.configs[0]!;
-    expect(config.segments.map(segment => segment.kind)).toEqual(['entry', 'club', 'club', 'lav']);
+    expect(config.segments.map(segment => segment.kind)).toEqual(['refreshment', 'club', 'club', 'lav']);
     expect(config.segments.at(-1)?.zone).toBe('aft-cabin');
     expect(zonesForConfig(definition, config.id).map(zone => zone.id)).toEqual(['flight-deck', 'club-cabin', 'aft-cabin']);
     const plan = planFor(aircraft, config);
-    expect(plan.regions[1]?.label).toBe('Forward refreshment center');
+    expect(plan.regions[1]).toMatchObject({ kind: 'refreshment', label: 'Forward refreshment center' });
+    expect(plan.elements.find(element => element.label === 'Refreshment cabinet')?.y).toBeGreaterThan(0);
     expect(plan.elements.find(element => element.label === 'Foldout table')?.y).toBeGreaterThan(0);
     expect(plan.seats).toBe(8);
   });
