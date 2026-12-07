@@ -1064,11 +1064,12 @@ export default function MissionStudioPage() {
                           {rec.showroomId && (
                             <>
                               <Link to={aircraftPath(rec.showroomId)}
+                                state={{ missionAircraftId: rec.showroomId, missionAnnualHours: rec.annualFlightHours, missionOrigin: profile.homeCity ? formatCity(profile.homeCity) : undefined }}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-[hsl(var(--navy))] text-[hsl(var(--navy))] hover:bg-[hsl(var(--navy))] hover:text-white transition-colors">
                                 <Star className="w-3 h-3" />Explore Aircraft
                               </Link>
                               <Link to={ownershipPath(rec.showroomId)}
-                                state={{ missionAnnualHours: rec.annualFlightHours, missionOrigin: profile.homeCity ? formatCity(profile.homeCity) : undefined }}
+                                state={{ missionAircraftId: rec.showroomId, missionAnnualHours: rec.annualFlightHours, missionOrigin: profile.homeCity ? formatCity(profile.homeCity) : undefined }}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--navy))] transition-colors">
                                 <BarChart2 className="w-3 h-3" />Ownership Costs
                               </Link>

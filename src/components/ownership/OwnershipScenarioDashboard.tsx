@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
+import { aircraftPath } from '@/lib/aircraft-assets';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import { calculateScenario, OWNERSHIP_FIELDS, type OwnershipScenario, type Confidence } from '@/lib/ownership-scenario';
 
@@ -15,8 +16,9 @@ export default function OwnershipScenarioDashboard() {
   const [params] = useSearchParams();
   const { state } = useLocation();
   const requested = SHOWROOM_AIRCRAFT.find(a => a.id === params.get('aircraft') || a.fullName === params.get('aircraft'));
-  const hours: unknown = state?.missionAnnualHours;
-  const origin: unknown = state?.missionOrigin;
+  const mission = state?.missionAircraftId === requested?.id ? state : undefined;
+  const hours: unknown = mission?.missionAnnualHours;
+  const origin: unknown = mission?.missionOrigin;
   const [scenario, setScenario] = useState<OwnershipScenario>(() => ({
     aircraftId: requested?.id ?? 'g800', airport: typeof origin === 'string' ? origin : '',
     inputs: typeof hours === 'number' && Number.isFinite(hours) && hours >= 0 && hours <= 8760
@@ -85,7 +87,11 @@ export default function OwnershipScenarioDashboard() {
           <p className="house-kicker">Altivelor Intelligence</p>
           <h1 className="text-5xl md:text-7xl">Ownership Intelligence</h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed">Build an acquisition and operating scenario from dated assumptions. See cash requirements and economic cost side by side.</p>
-          <Link className="house-link mt-3" to={`/ownership-intelligence?${legacy}`}>Open the illustrative calculator</Link>
+          <div className="mt-3 flex flex-wrap gap-4">
+            <Link className="house-link" to={`/ownership-intelligence?${legacy}`}>Open the illustrative calculator</Link>
+            <Link className="house-link" to={aircraftPath(scenario.aircraftId)}
+              state={scenario.aircraftId === requested?.id ? mission : undefined}>Return to aircraft showroom</Link>
+          </div>
         </div>
       </section>
       <section className="house-wrap py-8">

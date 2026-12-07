@@ -1,7 +1,7 @@
 import AircraftPhoto from '@/components/AircraftPhoto';
 import { useState, useEffect, useCallback } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
+import { Link, useParams, useNavigate, useLocation, useSearchParams } from 'react-router';
 import { resolveTour, normaliseSelection } from '@/lib/cabin-tour';
 import CabinTour from '@/components/CabinTour';
 import { getShortlist, toggleShortlist } from '@/lib/shortlist';
@@ -128,6 +128,8 @@ function ManufacturerResourceBlock({ aircraft }: { aircraft: { fullName: string;
 export default function ShowroomDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const mission = state?.missionAircraftId === id ? state : undefined;
   const [params] = useSearchParams();
   const personHeightIn = DEFAULT_HEIGHT_IN;
   const [activeTab, setActiveTab] = useState<TabId>('overview');
@@ -454,6 +456,7 @@ export default function ShowroomDetailPage() {
               <div className="flex items-center gap-3 flex-wrap">
                 <Link
                   to={ownershipPath(aircraft.id)}
+                  state={mission}
                   className="flex items-center gap-2 px-5 py-3 text-[10px] tracking-[0.15em] uppercase border border-[hsl(var(--ivory)/0.25)] text-[hsl(var(--ivory)/0.7)] hover:border-[hsl(var(--gold))] hover:text-[hsl(var(--gold))] transition-all duration-200"
                   style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                 >
@@ -844,6 +847,7 @@ export default function ShowroomDetailPage() {
                       <div className="flex gap-2 flex-wrap">
                         <Link
                           to={ownershipPath(aircraft.id)}
+                          state={mission}
                           className="flex items-center gap-2 px-4 py-2 text-[9px] tracking-[0.15em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--ivory))] hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200"
                           style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                         >

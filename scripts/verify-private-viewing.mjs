@@ -12,6 +12,15 @@ try {
   await page.getByPlaceholder(/Add a destination/).fill('Miami');
   await page.getByRole('button',{name:/Miami/}).first().click();
   await page.getByRole('button',{name:'Find my aircraft'}).click();
+  const compare = page.getByRole('button',{name:'Compare aircraft',exact:true});
+  await compare.nth(0).click();
+  await compare.nth(1).click();
+  const comparisonLink = await page.getByRole('link',{name:'Compare 2 selected aircraft'}).getAttribute('href');
+  assert.ok(comparisonLink);
+  const comparison = await page.context().newPage();
+  await comparison.goto(base+comparisonLink);
+  await comparison.getByText('Comparing 2 aircraft side by side.').waitFor();
+  await comparison.close();
   await page.getByRole('link',{name:'Explore Aircraft',exact:true}).first().click();
   await page.waitForURL('**/virtual-showroom/*');
   const aircraftId = new URL(page.url()).pathname.split('/').pop();
@@ -20,7 +29,24 @@ try {
   await tour.getByRole('button',{name:'Ownership Intelligence',exact:true}).click();
   await tour.getByRole('link',{name:'Open ownership model'}).click();
   await page.waitForURL('**/ownership-intelligence**');
-  await page.goBack();
+  const model = page.getByLabel('Aircraft', { exact: true });
+  await model.waitFor();
+  assert.equal(await model.inputValue(), aircraftId);
+  assert.match(await page.getByLabel('Home airport or market').inputValue(), /Chicago/i);
+  await page.getByText('Mission Studio preliminary screening', { exact: false }).waitFor();
+  const inputs = page.locator('details input[type=number]');
+  for (const input of await inputs.all()) {
+    const label = await input.evaluate(element => element.labels?.[0]?.textContent ?? '');
+    if (!/^Personal flight hours/i.test(label)) await input.fill('0');
+  }
+  await page.getByLabel(/Aircraft purchase price/).fill('1000000');
+  await page.getByLabel('Source or document').fill('Synthetic smoke assumptions');
+  await page.getByLabel('Observation date').fill('2026-12-07');
+  await page.getByLabel('Geographic applicability').fill('Chicago');
+  await page.getByRole('button',{name:'Record amounts'}).click();
+  await page.getByRole('heading',{name:'Cash and economic cost'}).waitFor();
+  await page.getByRole('link',{name:'Return to aircraft showroom'}).click();
+  await page.waitForURL('**/virtual-showroom/'+aircraftId);
   await tour.locator('[data-shortlist]').click();
   assert.equal(await tour.locator('[data-shortlist]').getAttribute('aria-pressed'),'true');
   const viewingTrigger = tour.locator('[data-private-viewing]');

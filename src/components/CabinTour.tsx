@@ -1,6 +1,6 @@
 import HondaJetGroundDisplay from './HondaJetGroundDisplay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { Bookmark, BookmarkCheck, CalendarCheck, ChevronLeft, ChevronRight, Map, Maximize2, Minimize2, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import type { ShowroomAircraft } from '@/lib/showroom-data';
@@ -31,6 +31,8 @@ const usd = (v: number | null | undefined) => (v == null ? 'Not available' : `$$
 export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) {
   const tour = resolveTour(aircraft);
   const [params, setParams] = useSearchParams();
+  const { state } = useLocation();
+  const mission = state?.missionAircraftId === aircraft.id ? state : undefined;
   const [failed, setFailed] = useState<string[]>([]);
   const [fullscreen, setFullscreen] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -49,8 +51,8 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
       if (patch.zone) next.set('zone', patch.zone);
       if (patch.panel) next.set('panel', patch.panel);
       return next;
-    }, { replace: true, preventScrollReset: true });
-  }, [setParams]);
+    }, { replace: true, preventScrollReset: true, state: mission });
+  }, [setParams, mission]);
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === viewer.current);
@@ -281,7 +283,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
                 </dl>
                 <p className="mt-3 text-xs text-[hsl(var(--ivory)/0.55)]">Industry estimates, not an appraisal, offer or operator quotation.</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <Link to={ownershipPath(aircraft.id)} className="border border-[hsl(var(--gold))] px-4 py-2 text-xs uppercase tracking-widest text-[hsl(var(--gold))]">Open ownership model</Link>
+                  <Link to={ownershipPath(aircraft.id)} state={mission} className="border border-[hsl(var(--gold))] px-4 py-2 text-xs uppercase tracking-widest text-[hsl(var(--gold))]">Open ownership model</Link>
                   <Link to={charterPath(aircraft.id)} className="border border-[hsl(var(--ivory)/0.4)] px-4 py-2 text-xs uppercase tracking-widest">Charter economics</Link>
                 </div>
               </div>
