@@ -202,6 +202,17 @@ describe('cabin tour resolver', () => {
     expect(plan.regions.find(region => region.zone === 'club')?.alternateZones).toEqual(['tables']);
   });
 
+  it('opens the TBM 960 cabin and links the aft detail to the same four-seat club', () => {
+    const aircraft = byId('tbm-960');
+    const { definition } = resolveTour(aircraft)!;
+    const { config, zone, zones } = normaliseSelection(definition);
+    expect(zone.image).toBe('/media/cabins/tbm-960/club.jpg');
+    expect(zones.map(({ id }) => id)).toEqual(['flight-deck', 'club', 'aft-seats']);
+    const plan = planFor(aircraft, config);
+    expect(plan.seats).toBe(4);
+    expect(plan.regions.find(region => region.zone === 'club')?.alternateZones).toEqual(['aft-seats']);
+  });
+
   it('shows the Phenom 300E reference with a forward single, four-place club and aft pair', () => {
     const aircraft = byId('phenom-300e');
     const { definition } = resolveTour(aircraft)!;

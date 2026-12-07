@@ -102,6 +102,26 @@ const TOURS: Record<string, TourDefinition> = {
       ],
     }],
   },
+  'tbm-960': {
+    aircraftId: 'tbm-960',
+    caption: 'Original Altivelor concept views based on the supplied TBM 960 references. The cabin arrangement is illustrative.',
+    guided: true,
+    defaultZone: 'club',
+    zones: [
+      scene('tbm-960', 'flight-deck', 'Flight deck'),
+      scene('tbm-960', 'club', 'Passenger cabin', { x: 50, y: 44 }),
+      scene('tbm-960', 'aft-seats', 'Aft seat detail'),
+    ],
+    configs: [{
+      id: 'club',
+      label: 'Four-seat club',
+      sourced: false,
+      partialSeating: true,
+      description: 'Behind the cockpit, two aft-facing passenger seats face the two forward-facing rear seats. The aft detail shows the same rear pair.',
+      cockpitZone: 'flight-deck',
+      segments: [{ kind: 'club', len: 1, zone: 'club', alternateZones: ['aft-seats'], count: 2 }],
+    }],
+  },
   'vision-jet-sf50': {
     aircraftId: 'vision-jet-sf50',
     caption: 'Altivelor concept views based on supplied Vision Jet G2+ references. Seating and equipment vary by aircraft.',
