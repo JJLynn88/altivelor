@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 const base = 'http://127.0.0.1:8480';
 const browser = await chromium.launch({channel:'chrome'});
 try {
@@ -51,11 +51,11 @@ try {
   await tour.locator('[data-shortlist]').click();
   assert.equal(await tour.locator('[data-shortlist]').getAttribute('aria-pressed'),'true');
   const viewingTrigger = tour.locator('[data-private-viewing]');
-  await viewingTrigger.click();
+  await viewingTrigger.press('Enter');
   await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({state:'hidden'});
-  assert.equal(await viewingTrigger.evaluate(el => el === document.activeElement), true);
+  await expect(viewingTrigger).toBeFocused();
   await page.keyboard.press('Enter');
   const form=page.getByRole('dialog');
   await form.waitFor();
