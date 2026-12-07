@@ -46,7 +46,7 @@
 .house-figure img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .house-split h2 + p { margin-bottom: .85rem; }
 .house-mission, .house-service-nav { border-top: 1px solid #f5f1e830; }
-.house-map-placeholder { min-height: 16rem; aspect-ratio: 2 / 1; }
+.house-map-placeholder { width: 100%; aspect-ratio: 960 / 500; }
 .house-ledger > div, .house-criteria li { border-top: 1px solid currentColor; padding-block: .9rem; }
 .house-ledger > div { display: grid; grid-template-columns: 1fr 1.4fr; gap: .5rem; border-color: #30333735; font-size: .9rem; }
 .house-ledger dt { font-weight: 700; }

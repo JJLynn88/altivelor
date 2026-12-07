@@ -120,13 +120,13 @@ export default function VirtualShowroomPage() {
         <section className="bg-[hsl(var(--navy))] pt-24 pb-12 relative overflow-hidden">
           <div className="absolute inset-0 pointer-events-none">
             <img
-              src="/airo-assets/images/showroom/hero"
+              src="/media/hero/runway-sunset.jpg"
               alt=""
               className="w-full h-full object-cover opacity-20"
               loading="eager"
               fetchPriority="high"
-              width={1440}
-              height={500}
+              width={1920}
+              height={1280}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--navy)/0.6)] to-[hsl(var(--navy))]" />
           </div>
@@ -160,6 +160,7 @@ export default function VirtualShowroomPage() {
               ))}
             </div>
           </div>
+          <p className="absolute bottom-2 right-4 text-[10px] text-white/75">Altivelor concept image</p>
         </section>
 
         {/* Height tool + filters bar */}

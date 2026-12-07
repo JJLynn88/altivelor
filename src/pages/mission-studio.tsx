@@ -554,13 +554,13 @@ export default function MissionStudioPage() {
         {/* ── Cinematic Header ─────────────────────────────────────────── */}
         <section className="relative overflow-hidden" style={{ height: 'clamp(220px, 30vw, 340px)' }}>
           <img
-            src="/airo-assets/images/pages/mission-studio/hero"
-            alt="Private jet aircraft in hangar at sunset"
+            src="/media/hero/runway-sunset.jpg"
+            alt=""
             className="absolute inset-0 w-full h-full object-cover"
             loading="eager"
             fetchPriority="high"
             width={1920}
-            height={680}
+            height={1280}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[hsl(var(--navy-deep)/0.92)] via-[hsl(var(--navy)/0.75)] to-[hsl(var(--navy)/0.35)] pointer-events-none" />
           <div className="absolute inset-0 flex flex-col justify-end pb-8 px-6 lg:px-12 max-w-[1440px] mx-auto w-full">
@@ -574,6 +574,7 @@ export default function MissionStudioPage() {
               Discover the aircraft that fits your lifestyle, destinations and investment objectives.
             </p>
           </div>
+          <p className="absolute bottom-2 right-4 text-[10px] text-white/75">Altivelor concept image</p>
         </section>
 
 
