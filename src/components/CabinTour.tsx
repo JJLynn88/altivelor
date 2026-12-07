@@ -164,7 +164,13 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
           <div id="cabin-scene" ref={viewer} tabIndex={0} onKeyDown={onKey} aria-roledescription="cabin viewer" aria-label={`${zone.label}, view ${index + 1} of ${zones.length}. Use left and right arrow keys to change area.`}
             className="relative aspect-[3/2] w-full scroll-mt-24 overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] lg:aspect-[16/9]">
             {imageBroken ? (
-              <div className="flex h-full items-center justify-center px-6 text-center text-sm text-[hsl(var(--ivory)/0.7)]" role="img" aria-label={`${zone.label} image unavailable`}>The {zone.label.toLowerCase()} image could not be loaded. Choose another area or try again.</div>
+              <div className="flex h-full flex-col items-center justify-center gap-3 px-6 pb-16 pt-12 text-center text-sm text-[hsl(var(--ivory)/0.8)]">
+                <p role="status">The {zone.label.toLowerCase()} image could not be loaded.</p>
+                <button type="button" onClick={() => {
+                  viewer.current?.focus({ preventScroll: true });
+                  setFailed((current) => current.filter((image) => image !== zone.image));
+                }} className="min-h-11 border border-[hsl(var(--gold))] px-4 text-[hsl(var(--gold))]">Retry image</button>
+              </div>
             ) : (
               <img key={zone.image} src={zone.image} alt={`${aircraft.fullName} ${zone.label.toLowerCase()} concept scene`} className="h-full w-full object-cover" onError={() => setFailed((f) => [...f, zone.image])} data-tour-image={zone.id} />
             )}
