@@ -82,7 +82,10 @@ export async function reviewListingIntake(req: Request, res: Response) {
     const [rows] = await db.execute(sql`SELECT l.id, l.manufacturer, l.model, l.status, s.seller_role,
       r.action AS review_action, r.note AS review_note, r.created_at AS reviewed_at
       FROM exchange_listings l JOIN exchange_sellers s ON s.id = l.seller_id
-      LEFT JOIN review_listing_events r ON r.id = (SELECT MAX(e.id) FROM review_listing_events e WHERE e.listing_id = l.id)
+      LEFT JOIN (
+        SELECT listing_id, MAX(id) AS event_id FROM review_listing_events GROUP BY listing_id
+      ) latest ON latest.listing_id = l.id
+      LEFT JOIN review_listing_events r ON r.id = latest.event_id
       WHERE l.status = 'pending_review' ORDER BY l.id DESC LIMIT 100`);
     res.json({listings:rows});
   } catch {
