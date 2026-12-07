@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { assetReport, classifyMedia, isCustomerFacing, aircraftPath, comparePath } from '../aircraft-assets';
 import { adjacentZone, hasFullTour, normaliseSelection, planFor, resolveTour, stepZone, zonesForConfig } from '../cabin-tour';
 import { SHOWROOM_AIRCRAFT } from '../showroom-data';
@@ -131,6 +131,24 @@ describe('cabin tour resolver', () => {
     expect(plan.elements.find((entry) => entry.type === 'divan')?.label).toBe('2');
     expect(plan.elements.find((entry) => entry.label === 'Refreshment cabinet')?.y).toBeGreaterThan(0);
     expect(plan.elements.filter((entry) => entry.type === 'seat').slice(-2).map((entry) => entry.facing)).toEqual(['forward', 'forward']);
+  });
+
+  it('links the XLS Gen2 floor-plan zones to its three cabin views', () => {
+    const aircraft = byId('citation-xls-gen2');
+    const tour = resolveTour(aircraft)!.definition;
+    const { config, zones } = normaliseSelection(tour);
+    expect(zones.map((zone) => zone.id)).toEqual(['entry', 'club', 'lavatory']);
+    expect(planFor(aircraft, config).seats).toBe(8);
+  });
+
+  it('requires publication approval before displaying registered concept scenes', () => {
+    vi.stubEnv('VITE_REQUIRE_PUBLICATION_APPROVAL', 'true');
+    try {
+      expect(resolveTour(byId('citation-xls-gen2'))).toBeNull();
+      expect(resolveTour(byId('g700'))).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

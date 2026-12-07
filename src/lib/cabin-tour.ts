@@ -9,6 +9,7 @@
 import type { ShowroomAircraft } from './showroom-data';
 import { cabinAsset, type ClassifiedAsset } from './aircraft-assets';
 import { autoLayout, buildPlan, type Plan, type Segment } from './cabin-layout';
+import { requirePublicationApproval } from './demo-mode';
 
 export interface TourHotspot { to: string; label: string; x: number; y: number }
 
@@ -94,6 +95,28 @@ const TOURS: Record<string, TourDefinition> = {
       ],
     }],
   },
+  'citation-xls-gen2': {
+    aircraftId: 'citation-xls-gen2',
+    caption: CONCEPT_NOTE,
+    guided: true,
+    zones: [
+      scene('citation-xls-gen2', 'entry', 'Entry and forward divan'),
+      scene('citation-xls-gen2', 'club', 'Main passenger cabin'),
+      scene('citation-xls-gen2', 'lavatory', 'Aft lavatory'),
+    ],
+    configs: [{
+      id: 'forward-divan',
+      label: 'Forward divan and club',
+      description: 'A forward side-facing divan leads to four club seats, two forward-facing aft seats and the private lavatory. Illustrative arrangement.',
+      sourced: false,
+      segments: [
+        { kind: 'divan', len: .23, count: 2, zone: 'entry' },
+        { kind: 'club', len: .39, count: 2, zone: 'club' },
+        { kind: 'club', len: .21, count: 1, firstRowFacing: 'forward' },
+        { kind: 'lav', len: .17, zone: 'lavatory' },
+      ],
+    }],
+  },
   'global-7500': {
     aircraftId: 'global-7500', caption: CONCEPT_NOTE,
     zones: [scene('global-7500', 'club-lounge', 'Club lounge'), scene('global-7500', 'dining', 'Dining & conference'), scene('global-7500', 'master-suite', 'Master suite')],
@@ -138,7 +161,7 @@ export interface ResolvedTour {
 /** The tour for an aircraft: its registered scenes, or a single zone from its own cabin illustration. Never another model's. */
 export function resolveTour(aircraft: ShowroomAircraft): ResolvedTour | null {
   const registered = TOURS[aircraft.id];
-  if (registered) {
+  if (registered && !requirePublicationApproval()) {
     // Adjacent-area hotspots are generated from the order of each configuration, so navigation is consistent everywhere.
     return { definition: withHotspots(registered), single: false, fallback: null };
   }
