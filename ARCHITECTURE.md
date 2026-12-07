@@ -247,3 +247,13 @@ media resolution, listing storage and verification behave exactly as before.
   (journeys, asserting no write reaches the server) run against a dev server started with the flag.
 
 In the private-review Compose stack, nginx authenticates each login and overwrites the upstream X-Review-Identity header. The application port is internal to that stack. Only the private build enables showroom submissions to the MySQL review_viewing_requests inbox. The authenticated submitter, unique request reference and database receipt time form the submission record. The designated reviewer login can retrieve the latest 100 records through GET /api/private-viewings. No commercial message is triggered.
+### Commercial readiness snapshot
+
+The administrator dashboard at `/admin/commercial-readiness` uses the existing
+Better Auth session through the transaction-room HTTP authorization boundary.
+It reads aggregate counts from one MySQL transaction and serves them with
+`Cache-Control: no-store`. Inventory uses the existing listing approval
+policy and deduplicates airframes. Broker and buyer records reflect Exchange
+verification states. These database counts can include synthetic records and do
+not establish market traction. Commercial metrics with no approved data source
+remain unmeasured. The dashboard has no write, export, billing, or tenant role.
