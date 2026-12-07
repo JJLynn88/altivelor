@@ -117,7 +117,7 @@ export function resolveIllustrativeCabinMedia(
 /** Every catalog aircraft has an original Altivelor concept rendering in public/media/renders/<id>.jpg. */
 export const CONCEPT_RENDER_IDS = [
   'pc-12-ngx', 'phenom-300e', 'citation-latitude', 'challenger-3500', 'g280', 'g500', 'g600', 'g650er', 'g700', 'g800',
-  'global-7500', 'global-8000', 'falcon-8x', 'falcon-10x', 'king-air-360', 'king-air-260', 'king-air-360er', 'tbm-960',
+  'global-7500', 'global-8000', 'falcon-8x', 'falcon-10x', 'king-air-360', 'king-air-260', 'king-air-360er', 'tbm-960', 'tbm-980',
   'vision-jet-sf50', 'piper-m600', 'hondajet-elite-ii', 'citation-cj4-gen2', 'citation-xls-gen2', 'learjet-75-liberty', 'hawker-900xp',
 ] as const;
 

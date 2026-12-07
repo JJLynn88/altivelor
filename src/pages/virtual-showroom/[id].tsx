@@ -744,11 +744,11 @@ export default function ShowroomDetailPage() {
                           { label: 'Cabin Width', value: formatDimension(aircraft.cabinWidthIn) },
                           { label: 'Cabin Length', value: formatDimension(aircraft.cabinLengthIn) },
                           ...(aircraft.aisleHeightIn != null ? [{ label: 'Aisle Height', value: formatDimension(aircraft.aisleHeightIn) }] : []),
-                          { label: 'Aisle Width', value: formatDimension(aircraft.aisleWidthIn) },
+                          { label: 'Aisle Width', value: aircraft.aisleWidthIn === null ? 'Not published' : formatDimension(aircraft.aisleWidthIn) },
                           { label: 'Typical Seating', value: `${aircraft.typicalSeats} passengers` },
                           { label: 'Maximum Seating', value: `${aircraft.maxSeats} passengers` },
                           { label: 'Sleeping Berths', value: aircraft.sleepingBerths ? `${aircraft.sleepingBerths} berths` : 'Not available' },
-                          { label: 'Baggage Volume', value: `${aircraft.baggageVolumeCuFt} cu ft` },
+                          { label: 'Baggage Volume', value: aircraft.baggageVolumeCuFt === null ? 'Not published' : `${aircraft.baggageVolumeCuFt} cu ft` },
                           { label: 'In-Flight Baggage', value: aircraft.baggageAccessInFlight ? 'Accessible in flight' : 'Not accessible in flight' },
                           { label: 'Cabin Altitude', value: aircraft.cabinAltitudeFt ? `${aircraft.cabinAltitudeFt.toLocaleString()} ft at max cruise` : 'Not documented' },
                         ].map((row, i) => (

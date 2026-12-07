@@ -287,7 +287,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
                 { label: 'Cabin height', value: `${fmt(aircraft.cabinHeightIn, unit)}` },
                 { label: 'Cabin width', value: `${fmt(aircraft.cabinWidthIn, unit)}` },
                 { label: 'Cabin length', value: `${fmt(aircraft.cabinLengthIn, unit)}` },
-                { label: 'Baggage volume', value: unit === 'metric' ? `${(aircraft.baggageVolumeCuFt * 0.028316846592).toFixed(2)} m³` : `${aircraft.baggageVolumeCuFt} cu ft` },
+                { label: 'Baggage volume', value: aircraft.baggageVolumeCuFt === null ? 'Not published' : unit === 'metric' ? `${(aircraft.baggageVolumeCuFt * 0.028316846592).toFixed(2)} m³` : `${aircraft.baggageVolumeCuFt} cu ft` },
               ].map((row) => (
                 <div key={row.label} className="flex flex-col gap-0.5">
                   <span className="text-[11px] text-[hsl(var(--ivory)/0.65)]" style={{ fontFamily: 'var(--font-sans)' }}>{row.label}</span>

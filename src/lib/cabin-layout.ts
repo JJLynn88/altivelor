@@ -29,7 +29,7 @@ export interface Segment {
   chairs?: number;
   /** Direction of the first pair in a club segment. */
   firstRowFacing?: 'forward' | 'aft';
-  /** Cabinet opposite the side-facing divan. */
+  /** Cabinet opposite a divan or single seat. */
   oppositeCabinet?: string;
 }
 
@@ -95,7 +95,11 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
         }
       }
     } else if (s.kind === 'single-seat') {
-      elements.push({ type: 'seat', x: mid - seat / 2, y: -widthIn / 2 + 3, w: seat, h: seat, label: s.firstRowFacing ? 'Forward cabin seat' : 'Side-facing seat', facing: s.firstRowFacing });
+      const seatY = s.oppositeCabinet ? sideY - seat / 2 : -widthIn / 2 + 3;
+      elements.push({ type: 'seat', x: mid - seat / 2, y: seatY, w: seat, h: seat, label: s.firstRowFacing ? 'Forward cabin seat' : 'Side-facing seat', facing: s.firstRowFacing });
+      if (s.oppositeCabinet) {
+        elements.push({ type: 'unit', x: x0 + 3, y: -widthIn / 2 + 3, w: span - 6, h: widthIn * 0.28, label: s.oppositeCabinet });
+      }
     } else if (s.kind === 'dining' && s.sideConference) {
       const chair = Math.min(seat, widthIn * 0.17);
       const edge = -widthIn / 2 + 3;

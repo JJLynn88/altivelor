@@ -125,11 +125,11 @@ export interface ShowroomAircraft {
   cabinWidthIn: number;
   cabinLengthIn: number;
   aisleHeightIn: number | null;
-  aisleWidthIn: number;
+  aisleWidthIn: number | null;
   typicalSeats: number;
   maxSeats: number;
   sleepingBerths: number | null;
-  baggageVolumeCuFt: number;
+  baggageVolumeCuFt: number | null;
   baggageAccessInFlight: boolean;
   maxRangeNm: number;
   maxCruiseSpeedKtas: number;
@@ -2749,6 +2749,78 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     ],
   },
 
+
+  {
+    id: 'tbm-980',
+    manufacturer: 'Daher',
+    model: 'TBM 980',
+    fullName: 'Daher TBM 980',
+    cabinClass: 'Turboprop',
+    introduced: 2026,
+    cabinHeightIn: 48,
+    cabinWidthIn: 47.64,
+    cabinLengthIn: 159.45,
+    aisleHeightIn: null,
+    aisleWidthIn: null,
+    typicalSeats: 4,
+    maxSeats: 6,
+    sleepingBerths: null,
+    baggageVolumeCuFt: null,
+    baggageAccessInFlight: false,
+    maxRangeNm: 1730,
+    maxCruiseSpeedKtas: 330,
+    maxAltitudeFt: 31000,
+    cabinAltitudeFt: null,
+    takeoffFieldLengthFt: 2535,
+    features: {
+      fullStandingHeight: 'not-available',
+      flatBedSleeping: 'not-available',
+      standaloneGalley: 'not-available',
+      privateLavatory: 'available',
+      showerOnboard: 'not-available',
+      satcomWifi: 'available',
+      entertainmentSystem: 'available',
+      separateCrew: 'not-available',
+      dualZone: 'not-available',
+      baggageInFlight: 'not-available',
+    },
+    tagline: 'Garmin G3000 PRIME and five cabin arrangements.',
+    description: 'Daher’s TBM 980 is a pressurized single-engine turboprop with Garmin G3000 PRIME avionics. Its cabin can be configured for club seating, commuter seating, additional storage or the Elite Privacy compartment.',
+    cabinHighlights: [
+      'Four-passenger club configuration behind the cockpit',
+      'Optional Elite Privacy aft compartment',
+      'Forward storage cabinet option',
+    ],
+    dimensionNote: 'Daher publishes maximum internal dimensions. Aisle width and baggage-only volume are not documented in the linked specifications.',
+    rangeNote: 'Daher publishes 1,730 NM at 252 KTAS, with maximum fuel, one pilot, a 45-minute reserve, ISA and no wind. At 326 KTAS, Daher publishes 1,440 NM under the same assumptions.',
+    cabinEnvSlot: 'showroom/tbm-980-cabin-env',
+    heroSlot: 'showroom/tbm-980-exterior',
+    interiorSlot: 'showroom/tbm-980-interior',
+    gallerySlots: [],
+    mediaZones: [],
+    floorPlanConfigs: [],
+    floorPlanNote: FLOOR_PLAN_NOTE,
+    has360Tour: false,
+    tourNote: null,
+    manufacturerDocs: [
+      { label: 'Daher TBM 980', url: 'https://www.tbm.aero/page/tbm980', type: 'brochure' },
+      { label: 'TBM 980 Specifications', url: 'https://www.tbm.aero/medias_front/pages/tbm_980/keeping/TBM980_Specifications.pdf', type: 'spec-sheet' },
+      { label: 'TBM 980 Interior Guide', url: 'https://www.tbm.aero/medias_front/pages/tbm_980/keeping/TBM980_INTERIOR_GUIDE.pdf', type: 'cabin-guide' },
+    ],
+    indicativeCosts: {
+      newListPriceUsdM: null,
+      preOwnedRangeUsdM: null,
+      preOwnedYear: null,
+      annualFixedCostUsd: null,
+      variableCostPerHourUsd: null,
+      totalCostPerHourAt400Usd: null,
+      charterGrossRatePerHourUsd: null,
+      costNote: 'TBM 980 cost estimates are not yet available.',
+    },
+    sourceRefs: [
+      { field: 'cabinHeightIn, cabinWidthIn, cabinLengthIn, maxRangeNm, maxCruiseSpeedKtas, maxAltitudeFt, takeoffFieldLengthFt', source: 'Daher TBM 980 maximum cabin dimensions and performance', url: 'https://www.tbm.aero/page/tbm980', verified: true, note: 'Takeoff over 50 ft at MTOW in ISA and no wind.' },
+    ],
+  },
 ];
 
 /** Base records overlaid with manufacturer-verified figures (see aircraft-spec-reference.ts). */

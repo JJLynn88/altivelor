@@ -1576,6 +1576,11 @@
     "createdAt": "2026-12-04T04:20:21.838Z",
     "lastUpdated": "2026-12-04T04:20:21.838Z"
   },
+  "showroom/tbm-980-cabin-env": {
+    "mediaType": "generated",
+    "showroomUrl": "/media/cabins/tbm-980/club.jpg",
+    "currentUrl": "/media/cabins/tbm-980/club.jpg"
+  },
   "showroom/tbm-960-cabin-env": {
     "mediaType": "generated",
     "showroomUrl": "/media/cabins/tbm-960/club.jpg",

@@ -102,6 +102,54 @@ const TOURS: Record<string, TourDefinition> = {
       ],
     }],
   },
+  'tbm-980': {
+    aircraftId: 'tbm-980',
+    caption: 'Original Altivelor artwork based on the supplied TBM 980 references. Layouts are illustrative interpretations of Daher’s configurations.',
+    defaultZone: 'club',
+    zones: [
+      scene('tbm-980', 'club', 'Passenger cabin'),
+      { id: 'layout', label: 'Configuration floor plan', image: '', hotspots: [], technicalOnly: true },
+    ],
+    configs: [
+      {
+        id: 'club', label: 'Club seating', sourced: false,
+        description: 'Four facing passenger seats with a sidewall table and aft storage.',
+        segments: [{ kind: 'club', len: .73, zone: 'club', count: 2, sidewallTables: 'port' }, { kind: 'baggage', len: .27 }],
+      },
+      {
+        id: 'commuter', label: 'Commuter', sourced: false, supplementalZones: ['layout'],
+        description: 'Two forward-facing passenger pairs with aft storage.',
+        segments: [
+          { kind: 'club', len: .36, count: 1, firstRowFacing: 'forward' },
+          { kind: 'club', len: .37, count: 1, firstRowFacing: 'forward' },
+          { kind: 'baggage', len: .27 },
+        ],
+      },
+      {
+        id: 'extended-storage', label: 'Extended large storage', sourced: false, supplementalZones: ['layout'],
+        description: 'A forward cabinet replaces the left intermediate seat. One intermediate seat and two rear seats remain.',
+        segments: [
+          { kind: 'single-seat', len: .36, firstRowFacing: 'aft', oppositeCabinet: 'Storage cabinet' },
+          { kind: 'club', len: .37, count: 1, firstRowFacing: 'forward' },
+          { kind: 'baggage', len: .27 },
+        ],
+      },
+      {
+        id: 'large-storage', label: 'Four seats with large storage', sourced: false, supplementalZones: ['layout'],
+        description: 'Two cockpit seats and two forward-facing passenger seats, with the rear cabin reserved for storage.',
+        segments: [{ kind: 'club', len: .36, count: 1, firstRowFacing: 'forward' }, { kind: 'baggage', len: .64 }],
+      },
+      {
+        id: 'elite-privacy', label: 'Elite Privacy compartment', sourced: false, supplementalZones: ['layout'],
+        description: 'Two forward-facing passenger seats and an optional quick-change aft lavatory compartment.',
+        segments: [
+          { kind: 'club', len: .36, count: 1, firstRowFacing: 'forward' },
+          { kind: 'lav', len: .37, planLabel: 'Elite Privacy compartment' },
+          { kind: 'baggage', len: .27 },
+        ],
+      },
+    ],
+  },
   'tbm-960': {
     aircraftId: 'tbm-960',
     caption: 'Original Altivelor concept views based on the supplied TBM 960 references. The cabin arrangement is illustrative.',

@@ -19,7 +19,7 @@ describe('cabin tour resolver', () => {
   it('keeps registered scenes inside their model directory and excludes the disputed dining view', () => {
     for (const aircraft of SHOWROOM_AIRCRAFT.filter(a => hasFullTour(a.id))) {
       for (const zone of resolveTour(aircraft)!.definition.zones) {
-        expect(zone.image).toBe(`/media/cabins/${aircraft.id}/${zone.id}.jpg`);
+        if (!zone.technicalOnly) expect(zone.image).toBe(`/media/cabins/${aircraft.id}/${zone.id}.jpg`);
       }
     }
     expect(resolveTour(byId('g650er'))!.definition.zones.map(zone => zone.id)).not.toContain('dining');
@@ -202,6 +202,17 @@ describe('cabin tour resolver', () => {
     expect(plan.regions.find(region => region.zone === 'club')?.alternateZones).toEqual(['tables']);
   });
 
+  it('keeps alternate TBM 980 plans distinct from the club cabin image', () => {
+    const aircraft = byId('tbm-980');
+    const { definition } = resolveTour(aircraft)!;
+    expect(definition.configs.map(config => planFor(aircraft, config).seats)).toEqual([4, 4, 3, 2, 2]);
+    expect(normaliseSelection(definition).zone.image).toBe('/media/cabins/tbm-980/club.jpg');
+    for (const config of definition.configs.slice(1)) {
+      const { zone } = normaliseSelection(definition, config.id, 'club');
+      expect(zone.technicalOnly).toBe(true);
+    }
+  });
+
   it('opens the TBM 960 cabin and links the aft detail to the same four-seat club', () => {
     const aircraft = byId('tbm-960');
     const { definition } = resolveTour(aircraft)!;
@@ -255,7 +266,7 @@ describe('asset classification and links', () => {
     expect(classifyMedia({ url: '/x', label: 'generic-stock', provenanceNote: '' })).toBe('legacy');
   });
 
-  it('reports a non-legacy exterior and cabin asset for all 25 aircraft', () => {
+  it('reports a non-legacy exterior and cabin asset for all aircraft', () => {
     for (const row of assetReport(SHOWROOM_AIRCRAFT)) {
       expect(row.exterior, row.id).not.toBe('missing');
       expect(row.exterior, row.id).not.toBe('legacy');

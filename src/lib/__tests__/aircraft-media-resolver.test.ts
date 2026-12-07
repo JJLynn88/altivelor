@@ -52,8 +52,8 @@ describe('public aircraft media', () => {
     }
   });
 
-  it('resolves exact-model local cabin illustrations for all 25 showroom records', () => {
-    expect(SHOWROOM_AIRCRAFT).toHaveLength(25);
+  it('resolves exact-model local cabin illustrations for all 26 showroom records', () => {
+    expect(SHOWROOM_AIRCRAFT).toHaveLength(26);
     for (const aircraft of SHOWROOM_AIRCRAFT) {
       const illustration = resolveIllustrativeCabinMedia(aircraft);
       expect(illustration?.url).toMatch(/^\/(airo-assets\/uploads|media\/cabins)\//);

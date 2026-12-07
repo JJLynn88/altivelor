@@ -108,7 +108,7 @@ export default function VirtualShowroomPage() {
         <title>Virtual Showroom — Altivelor Private Aviation</title>
         <meta
           name="description"
-          content="Explore 24 private aircraft cabins side by side. Compare dimensions, features, and see how you fit inside each aircraft with our interactive height tool. Gulfstream, Bombardier, Dassault, Embraer, Cessna, Pilatus, Daher, Piper, and HondaJet."
+          content="Explore private aircraft cabins side by side. Compare dimensions, features, and see how you fit inside each aircraft with our interactive height tool. Gulfstream, Bombardier, Dassault, Embraer, Cessna, Pilatus, Daher, Piper, and HondaJet."
         />
         <meta property="og:title" content="Virtual Showroom — Altivelor" />
         <meta property="og:description" content="Walk through the world's finest private aircraft cabins from anywhere in the world." />

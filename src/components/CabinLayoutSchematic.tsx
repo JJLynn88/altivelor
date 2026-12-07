@@ -56,7 +56,7 @@ export default function CabinLayoutSchematic({ aircraft, config }: Props) {
   const seatingWeight = seatingSegments.reduce((sum, segment) => sum + segment.width, 0);
   const seatW = Math.min(26 * scale, 34);
   const seatH = Math.min(22 * scale, cabinH * 0.28);
-  const aisle = Math.max(aircraft.aisleWidthIn * scale, 8);
+  const aisle = Math.max((aircraft.aisleWidthIn ?? 0) * scale, 8);
 
   const seatGlyphs: { x: number; y: number; key: string }[] = [];
   let remaining = seats;
@@ -121,7 +121,7 @@ export default function CabinLayoutSchematic({ aircraft, config }: Props) {
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-[hsl(var(--ivory)/0.8)]" style={{ fontFamily: 'var(--font-sans)' }}>
           <span>{seats} seats shown</span>
           {berths ? <span>{berths} sleeping berths</span> : null}
-          <span>{aircraft.aisleWidthIn} in aisle width</span>
+          {aircraft.aisleWidthIn !== null && <span>{aircraft.aisleWidthIn} in aisle width</span>}
           <span>Maximum {aircraft.maxSeats} seats</span>
         </div>
       </div>
