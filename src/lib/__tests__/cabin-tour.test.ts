@@ -147,6 +147,7 @@ describe('cabin tour resolver', () => {
     const { config, zones, zone } = normaliseSelection(tour);
     expect(zone.id).toBe('club');
     expect(zones.map(item => item.id)).toEqual(['flight-deck', 'entry', 'club', 'tables', 'aft']);
+    expect(zones.find(item => item.id === 'entry')?.forwardMarker).toBeUndefined();
     const plan = planFor(aircraft, config);
     expect(plan.seats).toBe(6);
     expect(plan.windowPositions).toHaveLength(4);

@@ -105,7 +105,7 @@ const TOURS: Record<string, TourDefinition> = {
     guided: true,
     zones: [
       scene('pc-12-ngx', 'flight-deck', 'Flight deck'),
-      scene('pc-12-ngx', 'entry', 'Forward airstair entry', { x: 81, y: 50 }),
+      scene('pc-12-ngx', 'entry', 'Forward airstair entry'),
       scene('pc-12-ngx', 'club', 'Executive club cabin', { x: 47, y: 47 }),
       scene('pc-12-ngx', 'tables', 'Club tables extended', { x: 52, y: 44 }),
       scene('pc-12-ngx', 'aft', 'Aft seats looking forward'),

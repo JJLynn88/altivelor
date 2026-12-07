@@ -10,3 +10,14 @@ The before screenshots use the validated Directive 064 commit `06db05a5523f4f501
 The entry, extended tables, aft cabin and flight-deck views are also captured at both widths. Chromium verified all five images, URL-based area selection, the shared club highlight, keyboard navigation from the floor plan and no horizontal page overflow. Local lint, type checking, 612 tests and the client and SSR build passed.
 
 The imagery and plan are Altivelor concepts derived from the supplied references. The plan depicts the six-seat executive arrangement, with approximate locations for the airstair, windows and baggage area. Individual aircraft configurations and avionics may differ. Independent visual acceptance and persistent private CTO staging remain open.
+
+## Entry correction
+
+The founder identified a seat added to the right of the airstair cabinet. The revised image replaces that seat and the opening behind it with the dark panel shown in the reference. The six-seat plan remains accurate to the illustrated arrangement. The entry's Next area control still opens the club.
+
+| Previous entry | Corrected entry |
+| --- | --- |
+| [390 px](https://github.com/JJLynn88/altivelor/blob/d821876f774bd510df6299fb92711899fe22c475/qa/evidence/pc-12-ngx/entry-390.jpg) | [390 px](entry-390.jpg) |
+| [1440 px](https://github.com/JJLynn88/altivelor/blob/d821876f774bd510df6299fb92711899fe22c475/qa/evidence/pc-12-ngx/entry-1440.jpg) | [1440 px](entry-1440.jpg) |
+
+Chromium confirmed the corrected entry and onward tour navigation at both widths. All 21 cabin-tour tests passed locally after the correction.
