@@ -97,7 +97,7 @@ export default function OwnershipScenarioDashboard() {
       <section className="house-wrap py-8">
         <div className="grid gap-4 sm:grid-cols-2">
           <label>Aircraft
-            <select className={field} value={scenario.aircraftId} onChange={event => {
+            <select aria-label="Aircraft" className={field} value={scenario.aircraftId} onChange={event => {
               setScenario({ ...scenario, aircraftId: event.target.value, inputs: {} });
               setBatch({});
             }}>

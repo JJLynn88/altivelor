@@ -140,16 +140,27 @@ function mapPoint(svg: SVGSVGElement | null, x: number, y: number) {
 export default function GlobalMap() {
   const svgRef = useRef<SVGSVGElement>(null);
   const [topoData, setTopoData] = useState<Topology | null>(null);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [view, setView] = useState<ViewState>({ scale: 1, tx: 0, ty: 0 });
   const [selected, setSelected] = useState<Hub | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragStart = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
 
   useEffect(() => {
-    fetch('/data/world-110m.json')
-      .then((r) => r.json())
-      .then((data: Topology) => setTopoData(data))
-      .catch(() => { /* silently degrade */ });
+    const controller = new AbortController();
+    fetch('/data/world-110m.json', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Base map unavailable');
+        return response.json();
+      })
+      .then((data: Topology) => {
+        if (!data.objects?.countries) throw new Error('Base map unavailable');
+        if (!controller.signal.aborted) setTopoData(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setMapUnavailable(true);
+      });
+    return () => controller.abort();
   }, []);
 
   const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
@@ -249,18 +260,17 @@ export default function GlobalMap() {
         </label>
         {selected && <Link to={`/mission-studio?from=${encodeURIComponent(selected.name)}`} className="house-link">Continue to Mission Studio</Link>}
       </div>
+      <div className="relative">
       <div
-        className="relative w-full overflow-hidden"
+        className="relative aspect-[960/500] w-full overflow-hidden md:aspect-[16/7]"
         style={{
-          aspectRatio: '16/7',
-          minHeight: '280px',
           background: 'hsl(var(--map-ocean))',
           border: '1px solid hsl(var(--gold) / 0.2)',
           borderRadius: '2px',
         }}
       >
         {/* Zoom controls */}
-        <div className="absolute top-3 right-3 z-10 flex flex-col gap-1">
+        <div className="absolute right-2 top-2 z-10 flex gap-1 md:right-3 md:top-3 md:flex-col">
           {(
             [
               { icon: ZoomIn,    label: 'Zoom in',    action: () => zoomBy(1.5) },
@@ -401,6 +411,16 @@ export default function GlobalMap() {
           </g>
         </svg>
 
+        {!topoData && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <p className="text-[10px] tracking-[0.2em] uppercase"
+              style={{ fontFamily: 'var(--font-sans)', color: 'hsl(var(--gold) / 0.4)' }}>
+              {mapUnavailable ? 'Map outlines unavailable. Choose a city above to start a mission.' : 'Loading map…'}
+            </p>
+          </div>
+        )}
+      </div>
+
         {/* City info panel */}
         <AnimatePresence>
           {selected && (
@@ -410,7 +430,7 @@ export default function GlobalMap() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.18 }}
-              className="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-72 pointer-events-auto"
+              className="relative mt-3 md:absolute md:bottom-4 md:right-4 md:mt-0 md:w-72"
               style={{
                 background: 'hsl(var(--navy-deep) / 0.97)',
                 border: '1px solid hsl(var(--gold) / 0.35)',
@@ -435,7 +455,7 @@ export default function GlobalMap() {
                     </p>
                   </div>
                   <button onClick={() => setSelected(null)} className="mt-1"
-                    style={{ color: 'hsl(var(--ivory) / 0.4)' }} aria-label="Close">
+                    style={{ color: 'hsl(var(--ivory) / 0.4)' }} aria-label="Close city details">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -469,14 +489,6 @@ export default function GlobalMap() {
           )}
         </AnimatePresence>
 
-        {!topoData && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <p className="text-[10px] tracking-[0.2em] uppercase"
-              style={{ fontFamily: 'var(--font-sans)', color: 'hsl(var(--gold) / 0.4)' }}>
-              Loading map…
-            </p>
-          </div>
-        )}
       </div>
 
       {/* CTA row */}
