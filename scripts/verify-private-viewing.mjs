@@ -3,7 +3,8 @@ import { chromium } from '@playwright/test';
 const base = 'http://127.0.0.1:8480';
 const browser = await chromium.launch({channel:'chrome'});
 try {
-  const page = await browser.newPage({baseURL:base, httpCredentials:{username:'buyer',password:process.env.TEST_BUYER_PASSWORD}});
+  const buyer = await browser.newContext({baseURL:base, httpCredentials:{username:'buyer',password:process.env.TEST_BUYER_PASSWORD}});
+  const page = await buyer.newPage();
   await page.goto('/');
   await page.getByRole('button',{name:'Decline',exact:true}).click({timeout:2500}).catch(()=>{});
   await page.getByRole('navigation',{name:'Explore Altivelor services'}).getByRole('link',{name:/Find your aircraft fit/}).click();
@@ -95,8 +96,29 @@ try {
     await form.getByPlaceholder('32000000').fill('1000000');
     await form.getByPlaceholder('United States',{exact:true}).last().fill('United States');
     await form.locator('#attest-authority').check();
+    const syntheticPhoto = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 96;
+      canvas.height = 48;
+      const drawing = canvas.getContext('2d');
+      drawing.fillStyle = '#102039';
+      drawing.fillRect(0, 0, 96, 48);
+      drawing.fillStyle = '#f2e1ba';
+      drawing.fillText('Synthetic', 10, 25);
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    await form.getByLabel('Select aircraft photos').setInputFiles({
+      name: 'synthetic-review.png', mimeType: 'image/png', buffer: Buffer.from(syntheticPhoto, 'base64'),
+    });
+    await form.getByLabel('I have permission to share these aircraft photos for review.').check();
+    const mediaReceipt=page.waitForResponse(r=>r.url()===base+'/api/exchange/listings/photos');
     const receipt=page.waitForResponse(r=>r.url()===base+'/api/exchange/listings/submit');
     await form.locator('button[type=submit]').click();
+    const media = await mediaReceipt;
+    assert.equal(media.status(),201);
+    const mediaReport = await media.json();
+    assert.equal(mediaReport.photoCount,1);
+    assert.equal(mediaReport.urls,undefined);
     assert.equal((await receipt).status(),200);
     const reference=await page.getByText(/ALT-L-[0-9]+/).first().textContent();
     const id=Number(reference.match(/ALT-L-(\d+)/)[1]);

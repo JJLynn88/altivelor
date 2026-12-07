@@ -32,7 +32,7 @@ import escrow__consultation__post from "./api/escrow/consultation/POST";
 import escrow__demo_transaction__get from "./api/escrow/demo-transaction/GET";
 import exchange__buyers__post from "./api/exchange/buyers/POST";
 import exchange__listings__post from "./api/exchange/listings/POST";
-import exchange__listings__photos__post from "./api/exchange/listings/photos/POST";
+import exchange__listings__photos__post, { requirePrivateListingMedia } from "./api/exchange/listings/photos/POST";
 import exchange__listings__submit__post from "./api/exchange/listings/submit/POST";
 import exchange__listings__status__post from "./api/exchange/listings/status/POST";
 import verification__reviewer__grants__post from "./api/verification/reviewer/grants/POST";
@@ -319,6 +319,8 @@ const app = express();
 // A hop count prevents IP spoofing via X-Forwarded-For header injection.
 app.set("trust proxy", 1);
 
+app.post("/api/exchange/listings/photos", uploadRateLimit, requirePrivateListingMedia, express.json({ limit: "15mb" }), exchange__listings__photos__post);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -354,7 +356,6 @@ app.post("/api/exchange/listings/submit", submissionRateLimit, exchange__listing
 app.post("/api/exchange/listings/status", submissionRateLimit, exchange__listings__status__post);
 app.post("/api/verification/reviewer/grants", submissionRateLimit, verification__reviewer__grants__post);
 app.post("/api/verification/reviewer/grants/revoke", submissionRateLimit, verification__reviewer__grants__revoke__post);
-app.post("/api/exchange/listings/photos", uploadRateLimit, exchange__listings__photos__post);
 app.get("/api/exchange/mandates", exchange__mandates__get);
 app.post("/api/exchange/mandates", exchange__mandates__post);
 app.post("/api/exchange/mandates/respond", exchange__mandates__respond__post);

@@ -6,8 +6,18 @@ import { exchange_seller } from 'virtual:content';
 import ExchangeFormField from '@/components/exchange/ExchangeFormField';
 import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
+import { checkListingReadiness } from '@/server/lib/listing-readiness';
 
 const HERO_AIRCRAFT = SHOWROOM_AIRCRAFT.find((aircraft) => aircraft.id === 'g500');
+
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+
+interface DraftListing {
+  sellerId: number;
+  sessionToken: string;
+  listingId: number;
+  photosSaved: boolean;
+}
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -17,7 +27,7 @@ interface PhotoFile {
   mimeType: string;
   data: string; // base64
   previewUrl: string;
-  sizeKb: number;
+  sizeBytes: number;
 }
 
 const SELLER_ROLES = [
@@ -77,140 +87,182 @@ export default function ExchangeSellerPage() {
   const [submittedRef, setSubmittedRef] = useState('');
   const [photos, setPhotos] = useState<PhotoFile[]>([]);
   const [photoError, setPhotoError] = useState('');
+  const [attestMediaRights, setAttestMediaRights] = useState(false);
+  const [readingPhotos, setReadingPhotos] = useState(false);
+  const draftListing = useRef<DraftListing | null>(null);
   const [draftFeedback, setDraftFeedback] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
 
-  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setPhotoError('');
     const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (files.length === 0) return;
     if (photos.length + files.length > 10) {
       setPhotoError('Maximum 10 photos allowed.');
       return;
     }
     const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
-    for (const file of files) {
-      if (!allowed.has(file.type)) {
-        setPhotoError(`${file.name}: only JPEG, PNG, or WebP images are accepted.`);
-        return;
-      }
-      if (file.size > 10 * 1024 * 1024) {
-        setPhotoError(`${file.name} exceeds the 10 MB limit.`);
-        return;
-      }
+    if (files.some((file) => !allowed.has(file.type))) {
+      setPhotoError('Only JPEG, PNG, or WebP images are accepted.');
+      return;
     }
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const dataUrl = ev.target?.result as string;
-        const base64 = dataUrl.split(',')[1];
-        setPhotos((prev) => [
-          ...prev,
-          {
-            id: `${Date.now()}-${Math.random()}`,
+    const totalBytes = photos.reduce((total, photo) => total + photo.sizeBytes, 0)
+      + files.reduce((total, file) => total + file.size, 0);
+    if (totalBytes > MAX_PHOTO_BYTES) {
+      setPhotoError('The selected photos exceed the 10 MB combined limit.');
+      return;
+    }
+
+    setReadingPhotos(true);
+    try {
+      const selected = await Promise.all(files.map((file) => new Promise<PhotoFile>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const previewUrl = String(reader.result);
+          resolve({
+            id: crypto.randomUUID(),
             filename: file.name,
             mimeType: file.type,
-            data: base64,
-            previewUrl: dataUrl,
-            sizeKb: Math.round(file.size / 1024),
-          },
-        ]);
-      };
-      reader.readAsDataURL(file);
-    });
-    // Reset input so the same file can be re-added after removal
-    if (fileInputRef.current) fileInputRef.current.value = '';
+            data: previewUrl.split(',')[1] ?? '',
+            previewUrl,
+            sizeBytes: file.size,
+          });
+        };
+        reader.onerror = () => reject(new Error('Photo could not be read.'));
+        reader.readAsDataURL(file);
+      })));
+      setPhotos((previous) => [...previous, ...selected]);
+      setAttestMediaRights(false);
+    } catch {
+      setPhotoError('A selected photo could not be read. Choose the file again.');
+    } finally {
+      setReadingPhotos(false);
+    }
   };
 
   const removePhoto = (id: string) => {
     setPhotos((prev) => prev.filter((p) => p.id !== id));
     setPhotoError('');
+    setAttestMediaRights(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'submitting' || readingPhotos) return;
     setStatus('submitting');
     setErrorMsg('');
     try {
-      // First register seller
-      const sellerRes = await fetch('/api/exchange/sellers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firstName: form.firstName, lastName: form.lastName,
-          email: form.email, phone: form.phone || undefined,
-          company: form.company || undefined, country: form.country || undefined,
-          sellerRole: form.sellerRole,
-          authorityDocumentDescription: form.authorityDocumentDescription || undefined,
-          representedByBroker: form.representedByBroker,
-          brokerName: form.brokerName || undefined, brokerFirm: form.brokerFirm || undefined,
-          brokerEmail: form.brokerEmail || undefined,
-          brokerCompensationDisclosed: form.brokerCompensationDisclosed,
-          brokerCompensationTerms: form.brokerCompensationTerms || undefined,
-        }),
+      const readiness = checkListingReadiness({
+        attested: form.attestAuthority,
+        sellerRole: form.sellerRole,
+        authorityDocumentDescription: form.authorityDocumentDescription,
+        listing: {
+          ...form,
+          year: Number(form.year),
+          status: 'draft',
+        },
       });
-      const sellerData = await sellerRes.json() as { ok?: boolean; id?: number; sessionToken?: string; error?: string };
-      if (!sellerRes.ok) throw new Error(sellerData.error ?? 'Seller registration failed');
-      if (!sellerData.id || !sellerData.sessionToken) throw new Error('Seller registration did not return credentials.');
+      if (!readiness.ready) throw new Error(readiness.missing.join(' '));
+      if (photos.length && !attestMediaRights) {
+        throw new Error('Confirm you have permission to share the selected photos for review.');
+      }
 
-      // Then submit listing
-      const listingRes = await fetch('/api/exchange/listings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      if (!draftListing.current) {
+        // First register seller
+        const sellerRes = await fetch('/api/exchange/sellers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName: form.firstName, lastName: form.lastName,
+            email: form.email, phone: form.phone || undefined,
+            company: form.company || undefined, country: form.country || undefined,
+            sellerRole: form.sellerRole,
+            authorityDocumentDescription: form.authorityDocumentDescription || undefined,
+            representedByBroker: form.representedByBroker,
+            brokerName: form.brokerName || undefined, brokerFirm: form.brokerFirm || undefined,
+            brokerEmail: form.brokerEmail || undefined,
+            brokerCompensationDisclosed: form.brokerCompensationDisclosed,
+            brokerCompensationTerms: form.brokerCompensationTerms || undefined,
+          }),
+        });
+        const sellerData = await sellerRes.json() as { ok?: boolean; id?: number; sessionToken?: string; error?: string };
+        if (!sellerRes.ok) throw new Error(sellerData.error ?? 'Seller registration failed');
+        if (!sellerData.id || !sellerData.sessionToken) throw new Error('Seller registration did not return credentials.');
+
+        // Then submit listing
+        const listingRes = await fetch('/api/exchange/listings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sellerId: sellerData.id,
+            sessionToken: sellerData.sessionToken,
+            manufacturer: form.manufacturer, model: form.model,
+            year: Number(form.year), serialNumber: form.serialNumber,
+            registrationNumber: form.registrationNumber || undefined,
+            registrationCountry: form.registrationCountry || undefined,
+            askingPrice: form.priceOnRequest ? undefined : (form.askingPrice || undefined),
+            priceOnRequest: form.priceOnRequest,
+            currency: form.currency,
+            totalAirframeHours: form.totalAirframeHours || undefined,
+            totalLandings: form.totalLandings ? Number(form.totalLandings) : undefined,
+            engineProgram: form.engineProgram || undefined,
+            apuProgram: form.apuProgram || undefined,
+            locationCity: form.locationCity || undefined,
+            locationCountry: form.locationCountry || undefined,
+            preferredDeliveryLocation: form.preferredDeliveryLocation || undefined,
+            damageHistory: form.damageHistory,
+            damageHistoryNotes: form.damageHistoryNotes || undefined,
+            previousOwners: form.previousOwners ? Number(form.previousOwners) : undefined,
+            maintenanceRecordsDescription: form.maintenanceRecordsDescription || undefined,
+            logbooksAvailable: form.logbooksAvailable,
+            titleClearDescription: form.titleClearDescription || undefined,
+            sellerNotes: form.sellerNotes || undefined,
+          }),
+        });
+        const listingData = await listingRes.json() as { ok?: boolean; id?: number; error?: string; message?: string };
+        if (!listingRes.ok || !listingData.id) throw new Error(listingData.error ?? 'Listing submission failed');
+        draftListing.current = {
           sellerId: sellerData.id,
           sessionToken: sellerData.sessionToken,
-          manufacturer: form.manufacturer, model: form.model,
-          year: Number(form.year), serialNumber: form.serialNumber,
-          registrationNumber: form.registrationNumber || undefined,
-          registrationCountry: form.registrationCountry || undefined,
-          askingPrice: form.priceOnRequest ? undefined : (form.askingPrice || undefined),
-          priceOnRequest: form.priceOnRequest,
-          currency: form.currency,
-          totalAirframeHours: form.totalAirframeHours || undefined,
-          totalLandings: form.totalLandings ? Number(form.totalLandings) : undefined,
-          engineProgram: form.engineProgram || undefined,
-          apuProgram: form.apuProgram || undefined,
-          locationCity: form.locationCity || undefined,
-          locationCountry: form.locationCountry || undefined,
-          preferredDeliveryLocation: form.preferredDeliveryLocation || undefined,
-          damageHistory: form.damageHistory,
-          damageHistoryNotes: form.damageHistoryNotes || undefined,
-          previousOwners: form.previousOwners ? Number(form.previousOwners) : undefined,
-          maintenanceRecordsDescription: form.maintenanceRecordsDescription || undefined,
-          logbooksAvailable: form.logbooksAvailable,
-          titleClearDescription: form.titleClearDescription || undefined,
-          sellerNotes: form.sellerNotes || undefined,
-        }),
-      });
-      const listingData = await listingRes.json() as { ok?: boolean; id?: number; error?: string; message?: string };
-      if (!listingRes.ok) throw new Error(listingData.error ?? 'Listing submission failed');
+          listingId: listingData.id,
+          photosSaved: false,
+        };
 
-      // Upload photos if any were selected
-      if (photos.length > 0 && listingData.id && sellerData.id) {
+      }
+
+      const draft = draftListing.current;
+      if (photos.length && !draft.photosSaved) {
         const photoRes = await fetch('/api/exchange/listings/photos', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            listingId: listingData.id,
-            sessionToken: sellerData.sessionToken ?? '',
+            listingId: draft.listingId,
+            sessionToken: draft.sessionToken,
+            attestMediaRights,
             photos: photos.map((p) => ({ filename: p.filename, data: p.data, mimeType: p.mimeType })),
           }),
         });
-        // Photo upload failure is non-fatal — listing is already saved
         if (!photoRes.ok) {
-          console.warn('Photo upload failed but listing was saved:', await photoRes.text());
+          const failure = await photoRes.json().catch(() => null) as { error?: string } | null;
+          throw new Error(failure?.error ?? 'The photo upload could not be confirmed. Retry this saved draft.');
         }
+        const receipt = await photoRes.json() as { photoCount?: number; demo?: boolean };
+        if (!receipt.demo && receipt.photoCount !== photos.length) {
+          throw new Error('The photo receipt was incomplete. Retry this saved draft.');
+        }
+        draft.photosSaved = true;
       }
 
       const reviewRes = await fetch('/api/exchange/listings/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sellerId: sellerData.id,
-          listingId: listingData.id,
-          sessionToken: sellerData.sessionToken,
+          sellerId: draft.sellerId,
+          listingId: draft.listingId,
+          sessionToken: draft.sessionToken,
           attestAuthority: form.attestAuthority,
         }),
       });
@@ -219,7 +271,7 @@ export default function ExchangeSellerPage() {
         throw new Error(review.missing?.join(' ') ?? review.error ?? 'Listing could not be submitted for review.');
       }
 
-      setSubmittedRef(`ALT-L-${String(listingData.id ?? 0).padStart(4, '0')}`);
+      setSubmittedRef(`ALT-L-${String(draft.listingId).padStart(4, '0')}`);
       setStatus('success');
     } catch (err) {
       setStatus('error');
@@ -284,6 +336,10 @@ export default function ExchangeSellerPage() {
                 ) : (
                   <form onSubmit={handleSubmit} className="bg-white border border-[hsl(var(--gold)/0.3)] p-6 md:p-8" style={{ borderRadius: '2px' }}>
 
+                    {draftListing.current && <p className="mb-4 text-sm" role="status">
+                      Draft {draftListing.current.listingId} is saved. Continue submission in this tab. Saved aircraft details are locked.
+                    </p>}
+                    <fieldset disabled={status === 'submitting' || Boolean(draftListing.current)}>
                     <section className="mb-8 border-b border-[hsl(var(--gold)/0.4)] pb-5" aria-labelledby="seller-model-start">
                       <h2 id="seller-model-start" className="text-lg font-semibold">Identify the aircraft</h2>
                       <label className="mt-3 block text-sm">Fill in manufacturer and model from the showroom
@@ -448,8 +504,10 @@ export default function ExchangeSellerPage() {
                       <ExchangeFormField label="Additional seller notes" type="textarea" value={form.sellerNotes} onChange={(v) => set({ sellerNotes: v })} placeholder="Any additional information about the aircraft or the transaction" rows={4} />
                     </div>
 
+                    </fieldset>
+
                     {/* ── Photo Upload ── */}
-                    <div className="mb-8">
+                    <fieldset disabled={status === 'submitting' || readingPhotos || Boolean(draftListing.current?.photosSaved)} className="mb-8">
                       <h3
                         className="text-[10px] tracking-[0.2em] uppercase text-[hsl(var(--gold))] mb-1"
                         style={{ fontFamily: 'var(--font-sans)' }}
@@ -457,7 +515,7 @@ export default function ExchangeSellerPage() {
                         Aircraft Photos
                       </h3>
                       <p className="text-[11px] text-[hsl(var(--navy)/0.55)] mb-4" style={{ fontFamily: 'var(--font-sans)' }}>
-                        Upload up to 10 photos (JPEG, PNG, or WebP · max 10 MB each). Exterior, interior, and avionics shots are recommended.
+                        Add up to 10 JPEG, PNG, or WebP aircraft photos, with a 10 MB combined limit. Use images you have permission to share and keep private records in the transaction room.
                       </p>
 
                       <button
@@ -482,7 +540,7 @@ export default function ExchangeSellerPage() {
                         multiple
                         aria-label="Select aircraft photos"
                         className="hidden"
-                        onChange={handlePhotoSelect}
+                        onChange={(event) => { void handlePhotoSelect(event); }}
                       />
 
                       {photoError && (
@@ -512,7 +570,7 @@ export default function ExchangeSellerPage() {
                               </button>
                               <div className="absolute bottom-0 left-0 right-0 px-1.5 py-1 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                                 <p className="text-[9px] text-white truncate" style={{ fontFamily: 'var(--font-sans)' }}>
-                                  {photo.sizeKb} KB
+                                  {Math.max(1, Math.round(photo.sizeBytes / 1024))} KB
                                 </p>
                               </div>
                             </div>
@@ -530,7 +588,14 @@ export default function ExchangeSellerPage() {
                           )}
                         </div>
                       )}
-                    </div>
+                      {photos.length > 0 && (
+                        <label className="mt-4 flex items-start gap-2 text-sm">
+                          <input type="checkbox" required checked={attestMediaRights}
+                            onChange={(event) => setAttestMediaRights(event.target.checked)} />
+                          I have permission to share these aircraft photos for review.
+                        </label>
+                      )}
+                    </fieldset>
 
                     <section className="mb-4 border-t border-[hsl(var(--gold)/0.4)] pt-4" aria-label="Review listing">
                       <h2 className="text-lg font-semibold">Review and submit</h2>
@@ -562,14 +627,14 @@ export default function ExchangeSellerPage() {
                     </div>
 
                     {status === 'error' && (
-                      <div className="mb-4 p-3 bg-[hsl(var(--destructive)/0.08)] border border-[hsl(var(--destructive)/0.3)]" style={{ borderRadius: '1px' }}>
+                      <div role="alert" className="mb-4 p-3 bg-[hsl(var(--destructive)/0.08)] border border-[hsl(var(--destructive)/0.3)]" style={{ borderRadius: '1px' }}>
                         <p className="text-xs text-[hsl(var(--destructive))]" style={{ fontFamily: 'var(--font-sans)' }}>{errorMsg}</p>
                       </div>
                     )}
 
                     <button
                       type="submit"
-                      disabled={status === 'submitting'}
+                      disabled={status === 'submitting' || readingPhotos}
                       className="w-full py-3.5 bg-[hsl(var(--navy))] text-[hsl(var(--ivory))] text-[10px] tracking-[0.2em] uppercase hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-all duration-200 disabled:opacity-50"
                       style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                     >
