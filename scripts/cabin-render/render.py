@@ -20,6 +20,7 @@ PALETTES = {
     "citation-latitude": ("#EFE4D6", "#E3D0B6", "#503931", 7),
     "g700": ("#F2EBE1", "#DFD0BA", "#3E302A", 8),
     "g800": ("#F1E9DD", "#E2D5C3", "#30231C", 8),
+    "tbm-980": ("#EEEAE2", "#252629", "#222326", 7),
 }
 model, output = sys.argv[sys.argv.index("--") + 1:]
 spec_path = Path(__file__).resolve().parents[2] / "src/lib/flagship-cabin-specs.json"

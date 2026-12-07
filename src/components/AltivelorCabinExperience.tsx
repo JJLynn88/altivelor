@@ -18,7 +18,7 @@ type UnitSystem = 'imperial' | 'metric';
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function inToFtIn(inches: number): string {
   const ft = Math.floor(inches / 12);
-  const inn = Math.round(inches % 12);
+  const inn = Number((inches % 12).toFixed(2));
   if (ft === 0) return `${inn} in`;
   return inn === 0 ? `${ft} ft` : `${ft} ft ${inn} in`;
 }
