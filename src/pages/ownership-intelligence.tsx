@@ -9,6 +9,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { ownership_intelligence } from 'virtual:content';
+import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import {
   AIRCRAFT_PROFILES,
   defaultInputsForProfile,
@@ -40,7 +41,9 @@ export default function OwnershipIntelligencePage() {
   // Pre-select aircraft from ?aircraft= query param (passed from Virtual Showroom)
   const [searchParams] = useSearchParams();
   const aircraftParam = searchParams.get('aircraft');
-  const initialProfileId = AIRCRAFT_PROFILES.find((p) => p.id === aircraftParam)?.id ?? AIRCRAFT_PROFILES[3].id;
+  const requestedAircraft = SHOWROOM_AIRCRAFT.find((aircraft) => aircraft.id === aircraftParam || aircraft.fullName === aircraftParam);
+  const requestedProfile = AIRCRAFT_PROFILES.find((profile) => profile.id === (requestedAircraft?.id ?? aircraftParam));
+  const initialProfileId = requestedProfile?.id ?? AIRCRAFT_PROFILES[3].id;
 
   // Aircraft selection
   const [selectedProfileId, setSelectedProfileId] = useState(initialProfileId);
@@ -159,6 +162,12 @@ export default function OwnershipIntelligencePage() {
               <div>
                 {/* Aircraft selector */}
                 <div className="bg-[hsl(var(--navy))] p-4 mb-4" style={{ borderRadius: '2px' }}>
+                  {aircraftParam && !requestedProfile && (
+                    <p role="status" className="mb-4 border-l-2 border-[hsl(var(--gold))] pl-3 text-sm leading-relaxed text-[hsl(var(--ivory)/0.85)]">
+                      A dedicated ownership profile for {requestedAircraft?.fullName ?? 'the requested aircraft'} is unavailable.
+                      {' '}The calculator currently uses {profile.name}.
+                    </p>
+                  )}
                   <p className="text-[9px] tracking-[0.2em] uppercase text-[hsl(var(--gold))] mb-2" style={{ fontFamily: 'var(--font-sans)' }}>
                     Aircraft
                   </p>
