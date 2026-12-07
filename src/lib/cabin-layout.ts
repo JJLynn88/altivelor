@@ -6,7 +6,7 @@
  * These are Altivelor concept layouts: they respect the audited dimensions but are not manufacturer floor plans.
  * Interior arrangements vary by customer; the UI says so wherever a layout is shown.
  */
-export type SegmentKind = 'club' | 'dining' | 'divan' | 'suite' | 'galley' | 'lav' | 'shower' | 'crew' | 'closet';
+export type SegmentKind = 'club' | 'dining' | 'divan' | 'suite' | 'galley' | 'lav' | 'shower' | 'crew' | 'closet' | 'entry' | 'baggage';
 
 export interface Segment {
   kind: SegmentKind;
@@ -14,6 +14,11 @@ export interface Segment {
   len: number;
   /** Tour scene this area opens, when a scene for it exists. */
   zone?: string;
+  /** Other camera views of this same area. */
+  alternateZones?: string[];
+  /** Club only. Draw one table on each side of the aisle. */
+  sidewallTables?: boolean;
+  planLabel?: string;
   /** club: rows of two seats. dining: seats around the table. divan: divan places. */
   count?: number;
   /** divan only: club chairs facing the divan. */
@@ -25,12 +30,13 @@ export interface Segment {
 }
 
 export interface PlanElement { type: 'seat' | 'divan' | 'table' | 'bed' | 'unit'; x: number; y: number; w: number; h: number; label?: string; facing?: 'forward' | 'aft' }
-export interface PlanRegion { kind: SegmentKind | 'cockpit'; zone?: string; x0: number; x1: number; label: string }
+export interface PlanRegion { kind: SegmentKind | 'cockpit'; zone?: string; alternateZones?: string[]; x0: number; x1: number; label: string }
 
 export interface Plan {
   length: number;
   width: number;
   cockpit: number;
+  windowPositions?: number[];
   elements: PlanElement[];
   regions: PlanRegion[];
   seats: number;
@@ -38,14 +44,14 @@ export interface Plan {
 }
 
 const KIND_LABEL: Record<SegmentKind | 'cockpit', string> = {
-  club: 'Club seating', dining: 'Dining', divan: 'Lounge', suite: 'Stateroom', galley: 'Galley', lav: 'Lavatory', shower: 'Shower', crew: 'Crew rest', closet: 'Closet', cockpit: 'Flight deck',
+  club: 'Club seating', dining: 'Dining', divan: 'Lounge', suite: 'Stateroom', galley: 'Galley', lav: 'Lavatory', shower: 'Shower', crew: 'Crew rest', closet: 'Closet', cockpit: 'Flight deck', entry: 'Entry', baggage: 'Baggage',
 };
 
 export const segmentSeats = (s: Segment): number => (s.kind === 'club' ? (s.count ?? 0) * 2 : s.kind === 'dining' ? (s.count ?? 0) : s.kind === 'divan' ? (s.count ?? 0) + (s.chairs ?? 0) : 0);
 export const layoutSeats = (segments: Segment[]): number => segments.reduce((sum, s) => sum + segmentSeats(s), 0);
 export const layoutBerths = (segments: Segment[]): number => segments.filter((s) => s.kind === 'suite').length * 2;
 
-export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[], cockpitZone?: string): Plan {
+export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[], cockpitZone?: string, windowPositions?: number[]): Plan {
   const total = segments.reduce((sum, s) => sum + s.len, 0);
   const cockpit = Math.min(90, lengthIn * 0.28);
   const elements: PlanElement[] = [];
@@ -60,13 +66,19 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
     const span = (s.len / total) * lengthIn;
     const x1 = (cursor += span);
     const mid = (x0 + x1) / 2;
-    regions.push({ kind: s.kind, ...(s.zone ? { zone: s.zone } : {}), x0, x1, label: KIND_LABEL[s.kind] });
+    regions.push({ kind: s.kind, ...(s.zone ? { zone: s.zone } : {}), ...(s.alternateZones ? { alternateZones: s.alternateZones } : {}), x0, x1, label: s.planLabel ?? KIND_LABEL[s.kind] });
     if (s.kind === 'club') {
       const rows = s.count ?? 0;
       for (let r = 0; r < rows; r++) {
         const cx = x0 + ((r + 0.5) / rows) * span;
         const facing = (r % 2 === 0) === (s.firstRowFacing === 'forward') ? 'forward' : 'aft';
         for (const side of [-1, 1]) elements.push({ type: 'seat', x: cx - seat / 2, y: side * sideY - seat / 2, w: seat, h: seat, facing });
+      }
+      if (s.sidewallTables) {
+        const depth = widthIn * 0.28;
+        for (const y of [-widthIn / 2, widthIn / 2 - depth]) {
+          elements.push({ type: 'table', x: mid - span * 0.12, y, w: span * 0.24, h: depth, label: 'Foldout table' });
+        }
       }
     } else if (s.kind === 'dining') {
       const seats = s.count ?? 0;
@@ -99,13 +111,14 @@ export function buildPlan(lengthIn: number, widthIn: number, segments: Segment[]
       if (s.kind === 'galley') {
         elements.push({ type: 'unit', x: x0 + 2, y: -widthIn / 2 + 3, w: span - 4, h: widthIn * 0.2, label });
         elements.push({ type: 'unit', x: x0 + 2, y: widthIn / 2 - widthIn * 0.2 - 3, w: span - 4, h: widthIn * 0.2 });
+      } else if (s.kind === 'entry') {
+        elements.push({ type: 'unit', x: x0 + 2, y: widthIn * 0.12, w: span - 4, h: widthIn * 0.32, label: 'Entry cabinet' });
       } else {
         elements.push({ type: 'unit', x: x0 + 2, y: -widthIn / 2 + 3, w: span - 4, h: widthIn - 6, label });
       }
     }
-    void mid;
   }
-  return { length: lengthIn, width: widthIn, cockpit, elements, regions, seats: layoutSeats(segments), berths: layoutBerths(segments) };
+  return { length: lengthIn, width: widthIn, cockpit, windowPositions, elements, regions, seats: layoutSeats(segments), berths: layoutBerths(segments) };
 }
 
 /** Plain typical-seating plan for models without a bespoke layout: flight deck, club rows, lavatory. Labelled concept. */

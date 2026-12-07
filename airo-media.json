@@ -309,7 +309,7 @@
     "graphicalStyles": "photography",
     "minimumSize": "large",
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-executive-cabi-7JOS4A.png",
+    "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-club.jpg",
     "searchQuery": "pilatus pc-12 ngx executive cabin interior",
     "alternatives": [
       "/airo-assets/uploads/photorealistic-interior-photograph-of-a--obhGf6.png",
@@ -336,8 +336,9 @@
       "659635564",
       "861012698"
     ],
-    "caption": "pilatus pc-12 ngx executive cabin interior",
+    "caption": "Charcoal executive club cabin concept based on supplied PC-12 NGX references",
     "aiGeneratedUrls": [
+      "/airo-assets/uploads/pc-12-ngx-reference-club.jpg",
       "/airo-assets/uploads/crop-and-isolate-only-the-executive-cabi-7JOS4A.png",
       "/airo-assets/uploads/photorealistic-interior-photograph-of-a--obhGf6.png",
       "/airo-assets/uploads/photorealistic-interior-photograph-of-a--izG32-.png",
@@ -374,7 +375,7 @@
     "graphicalStyles": "photography",
     "minimumSize": "large",
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/crop-and-isolate-only-the-flight-deck-co-_VqTXU.png",
+    "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-flight-deck.jpg",
     "searchQuery": "pilatus pc-12 ngx cockpit interior",
     "alternatives": [
       "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-11xF6l.png",
@@ -397,8 +398,9 @@
       "473437920",
       "1496863813"
     ],
-    "caption": "pilatus pc-12 ngx cockpit interior",
+    "caption": "PC-12 NGX flight deck concept based on supplied references",
     "aiGeneratedUrls": [
+      "/airo-assets/uploads/pc-12-ngx-reference-flight-deck.jpg",
       "/airo-assets/uploads/crop-and-isolate-only-the-flight-deck-co-_VqTXU.png",
       "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-11xF6l.png",
       "/airo-assets/uploads/photorealistic-cockpit-photograph-of-a-p-Hq-Pfi.png",
@@ -1268,12 +1270,12 @@
   },
   "showroom/pc-12-ngx-cabin-env": {
     "mediaType": "generated",
-    "currentUrl": "/airo-assets/uploads/photorealistic-interior-of-a-pilatus-pc--GSs6PF.png",
+    "currentUrl": "/airo-assets/uploads/pc-12-ngx-reference-club.jpg",
     "searchQuery": "pilatus pc-12 executive cabin interior forward",
-    "caption": "pilatus pc-12 executive cabin interior forward",
+    "caption": "PC-12 NGX cabin concept based on supplied references",
     "alternatives": [],
     "aiGeneratedUrls": [
-      "/airo-assets/uploads/photorealistic-interior-of-a-pilatus-pc--GSs6PF.png"
+      "/airo-assets/uploads/pc-12-ngx-reference-club.jpg"
     ],
     "userModified": true,
     "createdAt": "2026-12-04T04:06:50.237Z",

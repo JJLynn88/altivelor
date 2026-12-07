@@ -353,8 +353,8 @@ const BASE_SHOWROOM_AIRCRAFT: ShowroomAircraft[] = [
     gallerySlots: ['showroom/pc-12-ngx-cabin', 'showroom/pc-12-ngx-cockpit'],
     mediaZones: [
       { zone: 'Exterior', description: 'PC-12 NGX exterior — three-quarter front view', slot: 'showroom/pc-12-ngx-exterior', available: true, sourceNote: 'Licensed stock aviation photography — not manufacturer-authorized imagery. Suitable for general marketing use. Replace with manufacturer-authorized photography before publication.' },
-      { zone: 'Cabin', description: 'Executive cabin — standard 6-seat configuration', slot: 'showroom/pc-12-ngx-interior', available: true, sourceNote: 'Licensed stock aviation photography — not manufacturer-authorized imagery. Suitable for general marketing use. Replace with manufacturer-authorized photography before publication.' },
-      { zone: 'Flight Deck', description: 'Honeywell Apex avionics suite', slot: 'showroom/pc-12-ngx-cockpit', available: true, sourceNote: 'Licensed stock aviation photography — not manufacturer-authorized imagery. Suitable for general marketing use. Replace with manufacturer-authorized photography before publication.' },
+      { zone: 'Cabin', description: 'Six-seat executive cabin concept with charcoal club seats', slot: 'showroom/pc-12-ngx-interior', available: true, sourceNote: 'Original Altivelor concept based on supplied references.' },
+      { zone: 'Flight Deck', description: 'Flight deck concept based on supplied references', slot: 'showroom/pc-12-ngx-cockpit', available: true, sourceNote: 'Original Altivelor concept based on supplied references.' },
       { zone: 'Cargo Door', description: 'Large cargo door — freight and medevac access', slot: 'showroom/pc-12-ngx-cargo-door', available: false, sourceNote: SOURCE_NOTE_PENDING },
     ],
     floorPlanConfigs: [

@@ -30,6 +30,8 @@ export interface TourConfig {
   segments: Segment[];
   /** Flight-deck scene id, drawn forward of the cabin when present. */
   cockpitZone?: string;
+  /** Illustrative window stations, measured as fractions of cabin length. */
+  windowPositions?: number[];
   /** True only when capacity is taken from a manufacturer source; every bespoke layout here is a concept. */
   sourced: boolean;
 }
@@ -42,6 +44,7 @@ export interface TourDefinition {
   panoramaUrl?: string;
   caption: string;
   guided?: boolean;
+  defaultZone?: string;
 }
 
 const DIR = '/media/cabins';
@@ -92,6 +95,33 @@ const TOURS: Record<string, TourDefinition> = {
         { kind: 'dining', len: 0.23, zone: 'dining', count: 4 },
         { kind: 'divan', len: 0.27, zone: 'aft-lounge', count: 4, chairs: 2 },
         { kind: 'lav', len: 0.12 },
+      ],
+    }],
+  },
+  'pc-12-ngx': {
+    aircraftId: 'pc-12-ngx',
+    defaultZone: 'club',
+    caption: 'Altivelor concept imagery based on supplied PC-12 NGX references. Cabin fit and equipment vary by aircraft.',
+    guided: true,
+    zones: [
+      scene('pc-12-ngx', 'flight-deck', 'Flight deck'),
+      scene('pc-12-ngx', 'entry', 'Forward airstair entry', { x: 81, y: 50 }),
+      scene('pc-12-ngx', 'club', 'Executive club cabin', { x: 47, y: 47 }),
+      scene('pc-12-ngx', 'tables', 'Club tables extended', { x: 52, y: 44 }),
+      scene('pc-12-ngx', 'aft', 'Aft seats looking forward'),
+    ],
+    configs: [{
+      id: 'executive-six',
+      windowPositions: [.25, .42, .60, .78],
+      label: 'Six-seat executive cabin',
+      description: 'A forward airstair entry opens into a four-seat club with two sidewall foldout tables. Two forward-facing seats sit behind the club, ahead of the aft baggage area. This is an illustrative layout based on the supplied references.',
+      sourced: false,
+      cockpitZone: 'flight-deck',
+      segments: [
+        { kind: 'entry', len: .18, zone: 'entry' },
+        { kind: 'club', len: .45, count: 2, zone: 'club', alternateZones: ['tables'], sidewallTables: true },
+        { kind: 'club', len: .22, count: 1, firstRowFacing: 'forward', zone: 'aft', planLabel: 'Aft seats' },
+        { kind: 'baggage', len: .15 },
       ],
     }],
   },
@@ -222,7 +252,7 @@ function withHotspots(def: TourDefinition): TourDefinition {
 
 /** Ordered scene ids a configuration can show, forward to aft. */
 export function configZoneIds(config: TourConfig): string[] {
-  const ids = [...(config.cockpitZone ? [config.cockpitZone] : []), ...config.segments.map((s) => s.zone).filter((z): z is string => Boolean(z))];
+  const ids = [...(config.cockpitZone ? [config.cockpitZone] : []), ...config.segments.flatMap((s) => [...(s.zone ? [s.zone] : []), ...(s.alternateZones ?? [])])];
   return [...new Set(ids)];
 }
 
@@ -232,13 +262,13 @@ export function zonesForConfig(def: TourDefinition, configId: string): TourZone[
 }
 
 /** Computed plan for a configuration at the aircraft's sourced cabin dimensions. */
-export const planFor = (aircraft: ShowroomAircraft, config: TourConfig): Plan => buildPlan(aircraft.cabinLengthIn, aircraft.cabinWidthIn, config.segments, config.cockpitZone);
+export const planFor = (aircraft: ShowroomAircraft, config: TourConfig): Plan => buildPlan(aircraft.cabinLengthIn, aircraft.cabinWidthIn, config.segments, config.cockpitZone, config.windowPositions);
 
 /** Clamp a requested zone/config (from a deep link) to something that exists, so reloads never land on a blank view. */
 export function normaliseSelection(def: TourDefinition, configId?: string | null, zoneId?: string | null) {
   const config = def.configs.find((c) => c.id === configId) ?? def.configs[0]!;
   const zones = zonesForConfig(def, config.id);
-  const zone = zones.find((z) => z.id === zoneId) ?? zones[0]!;
+  const zone = zones.find((z) => z.id === zoneId) ?? zones.find((z) => z.id === def.defaultZone) ?? zones[0]!;
   return { config, zones, zone };
 }
 

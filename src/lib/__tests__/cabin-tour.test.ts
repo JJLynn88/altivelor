@@ -141,6 +141,22 @@ describe('cabin tour resolver', () => {
     expect(planFor(aircraft, config).seats).toBe(8);
   });
 
+  it('maps both PC-12 club views to one seating area and preserves the clear center aisle', () => {
+    const aircraft = byId('pc-12-ngx');
+    const tour = resolveTour(aircraft)!.definition;
+    const { config, zones, zone } = normaliseSelection(tour);
+    expect(zone.id).toBe('club');
+    expect(zones.map(item => item.id)).toEqual(['flight-deck', 'entry', 'club', 'tables', 'aft']);
+    const plan = planFor(aircraft, config);
+    expect(plan.seats).toBe(6);
+    expect(plan.windowPositions).toHaveLength(4);
+    expect(plan.regions.find(region => region.zone === 'club')?.alternateZones).toEqual(['tables']);
+    const tables = plan.elements.filter(item => item.type === 'table');
+    expect(tables).toHaveLength(2);
+    expect(tables.every(item => item.y >= 0 || item.y + item.h < 0)).toBe(true);
+    expect(plan.elements.filter(item => item.type === 'seat').slice(-2).map(item => item.facing)).toEqual(['forward', 'forward']);
+  });
+
   it('requires publication approval before displaying registered concept scenes', () => {
     vi.stubEnv('VITE_REQUIRE_PUBLICATION_APPROVAL', 'true');
     try {
