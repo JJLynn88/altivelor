@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
-  advanceHandoff, attachDocument, createRoom as createDomainRoom, exportRoom, RoomError, setConsent, shareDocument, visibleDocuments,
+  advanceHandoff, attachDocument, createRoom as createDomainRoom, exportRoom, HANDOFF_TARGETS, revokeDocumentAccess, RoomError, setConsent, shareDocument, visibleDocuments,
   type Actor, type HandoffStatus, type HandoffTarget, type RoomDocument, type TransactionRoom,
 } from '../../lib/transaction-room.js';
 import { decryptDocument, encryptDocument, sniffMime, type EncryptedBlob } from './document-crypto.js';
@@ -21,15 +21,17 @@ export class ServiceError extends Error {
 export interface Principal { userId: string; isAdmin: boolean }
 export interface StoredRoom { room: TransactionRoom; ownerUserId: string; participants: { userId: string; role: HandoffTarget }[] }
 
+export type RoomMutation =
+  | { kind: 'document'; docId: string; blob: EncryptedBlob; mimeType: string }
+  | { kind: 'participant'; userId: string; role: HandoffTarget; assignedBy: string };
+
 export interface RoomStore {
   insertRoom(room: TransactionRoom, ownerUserId: string): Promise<void>;
   getRoom(id: string): Promise<StoredRoom | null>;
   listRoomsFor(userId: string): Promise<{ id: string; aircraftLabel: string; role: string }[]>;
   /** Persist document metadata, handoffs and any events not yet stored. Must run atomically. */
-  saveRoom(room: TransactionRoom): Promise<void>;
-  putBlob(roomId: string, docId: string, blob: EncryptedBlob, mimeType: string): Promise<void>;
+  saveRoom(room: TransactionRoom, mutation?: RoomMutation): Promise<void>;
   getBlob(roomId: string, docId: string): Promise<{ blob: Pick<EncryptedBlob, 'ciphertext' | 'iv' | 'authTag'>; mimeType: string; fileName: string } | null>;
-  addParticipant(roomId: string, userId: string, role: HandoffTarget, assignedBy: string): Promise<void>;
   findUserIdByEmail(email: string): Promise<string | null>;
   deleteRoom(id: string): Promise<void>;
 }
@@ -76,7 +78,9 @@ export const listRooms = (store: RoomStore, p: Principal) => store.listRoomsFor(
 export async function viewRoom(store: RoomStore, p: Principal, roomId: string) {
   const { room, actor } = await open(store, p, roomId);
   const owner = actor.role === 'owner' || actor.role === 'admin';
-  const documents = visibleDocuments(room, actor).map(publicDocument);
+  const documents = visibleDocuments(room, actor).map((doc) => publicDocument(
+    owner ? doc : { ...doc, sharedWith: [actor.role] },
+  ));
   return {
     id: room.id,
     aircraftLabel: room.aircraftLabel,
@@ -96,8 +100,7 @@ export async function uploadDocument(store: RoomStore, p: Principal, roomId: str
   const mime = sniffMime(bytes);
   if (!mime) throw new ServiceError(400, 'Only PDF, PNG or JPEG content is accepted.');
   const doc = guard(() => attachDocument(room, actor, docId, { name: fileName, type: mime, size: bytes.length }));
-  await store.putBlob(roomId, docId, encryptDocument(bytes, roomId, docId), mime);
-  await store.saveRoom(room);
+  await store.saveRoom(room, { kind: 'document', docId, blob: encryptDocument(bytes, roomId, docId), mimeType: mime });
   return publicDocument(doc);
 }
 
@@ -116,19 +119,19 @@ export async function downloadDocument(store: RoomStore, p: Principal, roomId: s
 
 export type RoomAction =
   | { action: 'consent'; target: HandoffTarget; consented: boolean }
+  | { action: 'revoke'; docId: string; target: HandoffTarget }
   | { action: 'share'; docId: string; target: HandoffTarget }
   | { action: 'advance'; to: HandoffStatus };
 
-const TARGETS: HandoffTarget[] = ['insurance-intake', 'counsel', 'escrow-provider', 'title-provider'];
 const STATUSES: HandoffStatus[] = ['requested', 'acknowledged', 'in-progress', 'completed', 'declined'];
 
 export function parseAction(body: unknown): RoomAction {
   const b = (body ?? {}) as Record<string, unknown>;
-  if (b['action'] === 'consent' && TARGETS.includes(b['target'] as HandoffTarget) && typeof b['consented'] === 'boolean') {
+  if (b['action'] === 'consent' && HANDOFF_TARGETS.includes(b['target'] as HandoffTarget) && typeof b['consented'] === 'boolean') {
     return { action: 'consent', target: b['target'] as HandoffTarget, consented: b['consented'] };
   }
-  if (b['action'] === 'share' && typeof b['docId'] === 'string' && TARGETS.includes(b['target'] as HandoffTarget)) {
-    return { action: 'share', docId: b['docId'], target: b['target'] as HandoffTarget };
+  if ((b['action'] === 'share' || b['action'] === 'revoke') && typeof b['docId'] === 'string' && HANDOFF_TARGETS.includes(b['target'] as HandoffTarget)) {
+    return { action: b['action'], docId: b['docId'], target: b['target'] as HandoffTarget };
   }
   if (b['action'] === 'advance' && STATUSES.includes(b['to'] as HandoffStatus)) return { action: 'advance', to: b['to'] as HandoffStatus };
   throw new ServiceError(400, 'Unrecognised action.');
@@ -139,6 +142,7 @@ export async function applyAction(store: RoomStore, p: Principal, roomId: string
   guard(() => {
     if (input.action === 'consent') setConsent(room, actor, input.target, input.consented);
     else if (input.action === 'share') shareDocument(room, actor, input.docId, input.target);
+    else if (input.action === 'revoke') revokeDocumentAccess(room, actor, input.docId, input.target);
     else advanceHandoff(room, actor, input.to);
   });
   await store.saveRoom(room);
@@ -148,15 +152,14 @@ export async function applyAction(store: RoomStore, p: Principal, roomId: string
 /** Only an administrator can attach a provider account to a room; the grant is audited. */
 export async function assignParticipant(store: RoomStore, p: Principal, roomId: string, email: unknown, role: unknown) {
   if (!p.isAdmin) throw new ServiceError(403, 'Administrator access required.');
-  if (typeof email !== 'string' || !TARGETS.includes(role as HandoffTarget)) throw new ServiceError(400, 'email and a valid role are required.');
+  if (typeof email !== 'string' || !HANDOFF_TARGETS.includes(role as HandoffTarget)) throw new ServiceError(400, 'email and a valid role are required.');
   const stored = await store.getRoom(roomId);
   if (!stored) throw new ServiceError(404, 'Room not found.');
   const userId = await store.findUserIdByEmail(email.trim().toLowerCase());
   if (!userId) throw new ServiceError(404, 'No account with that email.');
   if (userId === stored.ownerUserId) throw new ServiceError(409, 'The owner cannot also be a provider.');
-  await store.addParticipant(roomId, userId, role as HandoffTarget, p.userId);
   stored.room.events.push({ at: new Date().toISOString(), actor: `admin:${p.userId}`, action: `assigned ${role} participant` });
-  await store.saveRoom(stored.room);
+  await store.saveRoom(stored.room, { kind: 'participant', userId, role: role as HandoffTarget, assignedBy: p.userId });
 }
 
 export async function exportOwnerRoom(store: RoomStore, p: Principal, roomId: string) {

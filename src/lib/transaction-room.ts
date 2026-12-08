@@ -45,7 +45,8 @@ export interface RoomDocument {
   uploadedAt?: string;
 }
 
-export type HandoffTarget = 'insurance-intake' | 'counsel' | 'escrow-provider' | 'title-provider';
+export const HANDOFF_TARGETS = ['insurance-intake', 'counsel', 'escrow-provider', 'title-provider'] as const;
+export type HandoffTarget = (typeof HANDOFF_TARGETS)[number];
 export type HandoffStatus = 'not-started' | 'requested' | 'acknowledged' | 'in-progress' | 'completed' | 'declined';
 
 export interface Handoff {
@@ -88,7 +89,7 @@ export function createRoom(ownerId: string, aircraftLabel: string, at = now()): 
     ownerId,
     aircraftLabel,
     documents: INSURANCE_CHECKLIST.map((item, index) => ({ id: `doc-${index + 1}`, kind: item.kind, status: 'requested', sharedWith: [] })),
-    handoffs: (['insurance-intake', 'counsel', 'escrow-provider', 'title-provider'] as HandoffTarget[]).map((target) => ({ target, status: 'not-started', consented: false })),
+    handoffs: HANDOFF_TARGETS.map((target) => ({ target, status: 'not-started', consented: false })),
     events: [],
   };
   log(room, { role: 'owner', id: ownerId }, 'room created', at);
@@ -136,6 +137,16 @@ export function shareDocument(room: TransactionRoom, actor: Actor, docId: string
   if (doc.status === 'requested') throw new RoomError('invalid', 'Upload the document before sharing it.');
   if (!doc.sharedWith.includes(role)) doc.sharedWith.push(role);
   log(room, actor, `shared ${doc.kind} with ${role}`, at);
+}
+
+/** Revoke a single grant while preserving consent and access to other documents. */
+export function revokeDocumentAccess(room: TransactionRoom, actor: Actor, docId: string, role: HandoffTarget, at = now()): void {
+  if (!isOwner(room, actor)) throw new RoomError('forbidden', 'Only the owner can revoke document access.');
+  const doc = room.documents.find((document) => document.id === docId);
+  if (!doc) throw new RoomError('not-found', 'Unknown document.');
+  if (!doc.sharedWith.includes(role)) return;
+  doc.sharedWith = doc.sharedWith.filter((recipient) => recipient !== role);
+  log(room, actor, `revoked ${role} access to ${doc.kind} (${doc.id})`, at);
 }
 
 /** Owner consents to a handoff and requests it. Revoking consent clears all sharing with that target. */

@@ -1,15 +1,16 @@
+import HondaJetGroundDisplay from './HondaJetGroundDisplay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { Bookmark, BookmarkCheck, CalendarCheck, ChevronLeft, ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router';
+import { Bookmark, BookmarkCheck, CalendarCheck, ChevronLeft, ChevronRight, Map, Maximize2, Minimize2, X } from 'lucide-react';
+import * as Dialog from '@radix-ui/react-dialog';
 import type { ShowroomAircraft } from '@/lib/showroom-data';
 import { inchesToFtIn } from '@/lib/showroom-data';
-import { normaliseSelection, planFor, resolveTour, stepZone } from '@/lib/cabin-tour';
+import { adjacentZone, normaliseSelection, planFor, resolveTour } from '@/lib/cabin-tour';
 import { aircraftPath, charterPath, comparePath, ownershipPath } from '@/lib/aircraft-assets';
 import { getShortlist, toggleShortlist } from '@/lib/shortlist';
-import { RENDER_LABEL } from '@/lib/model-catalog';
 import CabinFloorPlan from '@/components/CabinFloorPlan';
-import HeadClearance from '@/components/HeadClearance';
 
+const privateStage = import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true';
 const sans = { fontFamily: 'var(--font-sans)' } as const;
 const PANELS = [
   { id: 'tour', label: 'Virtual Tour' },
@@ -30,10 +31,17 @@ const usd = (v: number | null | undefined) => (v == null ? 'Not available' : `$$
 export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) {
   const tour = resolveTour(aircraft);
   const [params, setParams] = useSearchParams();
+  const { state } = useLocation();
+  const mission = state?.missionAircraftId === aircraft.id ? state : undefined;
   const [failed, setFailed] = useState<string[]>([]);
+  const [failedThumbnails, setFailedThumbnails] = useState<string[]>([]);
+  const [imageAttempts, setImageAttempts] = useState<Record<string, number>>({});
   const [fullscreen, setFullscreen] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [viewing, setViewing] = useState<null | 'form' | 'sent'>(null);
+  const viewingReference = useRef('');
+  const viewingName = useRef<HTMLInputElement>(null);
+  const [sending, setSending] = useState(false);
+  const [viewing, setViewing] = useState<null | 'form' | 'failed' | 'sent'>(null);
   const viewer = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setSaved(getShortlist().includes(aircraft.id)); }, [aircraft.id]);
@@ -45,8 +53,8 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
       if (patch.zone) next.set('zone', patch.zone);
       if (patch.panel) next.set('panel', patch.panel);
       return next;
-    }, { replace: true });
-  }, [setParams]);
+    }, { replace: true, preventScrollReset: true, state: mission });
+  }, [setParams, mission]);
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === viewer.current);
@@ -62,7 +70,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
 
   if (!tour || !resolved) {
     return (
-      <section aria-label="Cabin tour" className="bg-[hsl(var(--navy-deep))] px-6 py-12 text-center text-sm text-[hsl(var(--ivory)/0.7)]" style={sans}>
+      <section id="cabin-interior-gallery" aria-label="Cabin tour" className="bg-[hsl(var(--navy-deep))] px-6 py-12 text-center text-sm text-[hsl(var(--ivory)/0.7)]" style={sans}>
         No cabin imagery is available for the {aircraft.fullName} yet. Specifications and dimensions are shown below.
       </section>
     );
@@ -75,9 +83,12 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
   const zoneLabels = Object.fromEntries(definition.zones.map((z) => [z.id, z.label]));
   const go = (id: string) => select({ zone: id });
   const imageBroken = failed.includes(zone.image);
+  const attempt = imageAttempts[zone.image];
+  const imageSource = attempt ? `${zone.image}?retry=${attempt}` : zone.image;
   const index = zones.findIndex((z) => z.id === zone.id);
-  const prevZone = zones.length > 1 ? stepZone(zones, zone.id, -1) : null;
-  const nextZone = zones.length > 1 ? stepZone(zones, zone.id, 1) : null;
+  const prevZone = adjacentZone(zones, index, -1, definition.guided);
+  const nextZone = adjacentZone(zones, index, 1, definition.guided);
+  const forwardMarker = definition.guided ? zone.forwardMarker : { x: 50, y: 44 };
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
@@ -88,7 +99,9 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
     if (event.key === 'ArrowLeft' && prevZone) { event.preventDefault(); go(prevZone.id); }
   };
 
-  const seatsLine = `${plan.seats} seats in this concept layout${plan.berths ? `, ${plan.berths} sleeping berths` : ''}`;
+  const seatsLine = config.partialSeating
+    ? `${plan.seats} reference seats shown · ${aircraft.typicalSeats} typical seats published`
+    : `${plan.seats} seats in this concept layout${plan.berths ? `, ${plan.berths} sleeping berths` : ''}`;
   const specs: [string, string][] = [
     ['Cabin length', inchesToFtIn(aircraft.cabinLengthIn)],
     ['Cabin width', inchesToFtIn(aircraft.cabinWidthIn)],
@@ -102,15 +115,32 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
   const costs = aircraft.indicativeCosts;
 
   const onShortlist = () => setSaved(toggleShortlist(aircraft.id));
-  const submitViewing = (e: React.FormEvent<HTMLFormElement>) => {
+  const submitViewing = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
-    try { localStorage.setItem(`altivelor_viewing_request_${aircraft.id}`, JSON.stringify({ ...data, at: new Date().toISOString() })); } catch { /* storage unavailable */ }
-    setViewing('sent');
+    try {
+      if (privateStage) {
+        setSending(true);
+        viewingReference.current ||= crypto.randomUUID();
+        const response = await fetch('/api/private-viewings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...data, aircraftId: aircraft.id, requestId: viewingReference.current})});
+        if (!response.ok || (await response.json()).requestId !== viewingReference.current) throw new Error('Receipt unavailable');
+      } else localStorage.setItem(`altivelor_viewing_request_${aircraft.id}`, JSON.stringify({ ...data, at: new Date().toISOString() }));
+      setViewing('sent');
+    } catch {
+      setViewing('failed');
+    } finally { setSending(false); }
   };
 
   return (
-    <section aria-label="Virtual cabin tour" data-cabin-tour={aircraft.id} className="bg-[hsl(var(--navy-deep))] text-[hsl(var(--ivory))]" style={sans}>
+    <Dialog.Root open={viewing !== null} onOpenChange={(open) => {
+      if (open) {
+        viewingReference.current = '';
+        setViewing('form');
+      } else if (!sending) {
+        setViewing(null);
+      }
+    }}>
+    <section id="cabin-interior-gallery" aria-label="Virtual cabin tour" data-cabin-tour={aircraft.id} className="scroll-mt-24 bg-[hsl(var(--navy-deep))] text-[hsl(var(--ivory))]" style={sans}>
       <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="min-w-0 border-b border-[hsl(var(--gold)/0.25)] p-5 lg:border-b-0 lg:border-r lg:p-8">
           <p className="text-[10px] uppercase tracking-[0.3em] text-[hsl(var(--gold))]">{aircraft.manufacturer}</p>
@@ -125,48 +155,79 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
           </nav>
 
           <div className="mt-6 flex flex-col gap-2">
-            <button type="button" onClick={() => setViewing('form')} className="inline-flex items-center justify-center gap-2 bg-[hsl(var(--gold))] px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--navy))]" data-private-viewing><CalendarCheck size={16} aria-hidden="true" /> Request private viewing</button>
+            <Dialog.Trigger asChild>
+              <button type="button" className="inline-flex items-center justify-center gap-2 bg-[hsl(var(--gold))] px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--navy))]" data-private-viewing><CalendarCheck size={16} aria-hidden="true" /> Request private viewing</button>
+            </Dialog.Trigger>
             <button type="button" aria-pressed={saved} onClick={onShortlist} className="inline-flex items-center justify-center gap-2 border border-[hsl(var(--gold))] px-4 py-3 text-xs uppercase tracking-widest text-[hsl(var(--gold))]" data-shortlist>
               {saved ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}{saved ? 'Shortlisted' : 'Add to shortlist'}
             </button>
           </div>
-          <p className="mt-3 text-[10px] leading-relaxed text-[hsl(var(--ivory)/0.45)]">Sandbox: shortlist and viewing requests stay in this browser. Nothing is booked or sent.</p>
+          <p className="mt-3 text-[10px] leading-relaxed text-[hsl(var(--ivory)/0.45)]">{privateStage ? 'Private review environment. Viewing requests go to the staging reviewer.' : 'Sandbox: shortlist and viewing requests stay in this browser. Nothing is booked or sent.'}</p>
         </aside>
 
         <div className="min-w-0">
-          <div ref={viewer} tabIndex={0} onKeyDown={onKey} aria-roledescription="cabin viewer" aria-label={`${zone.label}, view ${index + 1} of ${zones.length}. Use left and right arrow keys to change area.`}
-            className="relative aspect-[3/2] w-full overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] lg:aspect-[16/9]">
-            {imageBroken ? (
-              <div className="flex h-full items-center justify-center px-6 text-center text-sm text-[hsl(var(--ivory)/0.7)]" role="img" aria-label={`${zone.label} image unavailable`}>The {zone.label.toLowerCase()} image could not be loaded. Choose another area or try again.</div>
+          {aircraft.id === 'hondajet-elite-ii' ? (
+            <HondaJetGroundDisplay />
+          ) : (
+          <div id="cabin-scene" ref={viewer} tabIndex={0} onKeyDown={onKey} aria-roledescription="cabin viewer" aria-label={`${zone.label}, view ${index + 1} of ${zones.length}. Use left and right arrow keys to change area.`}
+            className="relative aspect-[3/2] w-full scroll-mt-24 overflow-hidden bg-black outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))] lg:aspect-[16/9]">
+            {zone.technicalOnly ? (
+              <div className="flex h-full flex-col justify-center bg-[hsl(var(--navy))] px-4 pb-16 pt-12 sm:px-10">
+                <p className="mb-2 text-sm text-[hsl(var(--ivory)/0.8)]">Concept floor plan</p>
+                <CabinFloorPlan plan={plan} activeZone={zone.id} label={`Overhead plan of ${aircraft.fullName}, ${config.label}`} zoneLabels={zoneLabels} />
+              </div>
+            ) : imageBroken ? (
+              <div className="flex h-full flex-col items-center justify-center gap-3 px-6 pb-16 pt-12 text-center text-sm text-[hsl(var(--ivory)/0.8)]">
+                <p role="status">The {zone.label.toLowerCase()} image could not be loaded.</p>
+                <button type="button" onClick={() => {
+                  viewer.current?.focus({ preventScroll: true });
+                  setFailed((current) => current.filter((image) => image !== zone.image));
+                  setImageAttempts((current) => ({ ...current, [zone.image]: (current[zone.image] ?? 0) + 1 }));
+                }} className="min-h-11 border border-[hsl(var(--gold))] px-4 text-[hsl(var(--gold))]">Retry image</button>
+              </div>
             ) : (
-              <img key={zone.image} src={zone.image} alt={`${aircraft.fullName} ${zone.label.toLowerCase()} concept scene`} className="h-full w-full object-cover" onError={() => setFailed((f) => [...f, zone.image])} data-tour-image={zone.id} />
+              <img key={imageSource} src={imageSource} alt={`${aircraft.fullName} ${zone.label.toLowerCase()} concept scene`} className={`h-full w-full ${fullscreen ? 'object-contain' : 'object-cover'}`} onError={() => setFailed((f) => [...f, zone.image])} data-tour-image={zone.id} />
             )}
-            {!imageBroken && nextZone && (
-              <button type="button" onClick={() => go(nextZone.id)} aria-label={`Continue to ${nextZone.label}`} title={`Continue to ${nextZone.label}`} style={{ left: '50%', top: '44%' }} data-hotspot={nextZone.id}
+            {!imageBroken && nextZone && forwardMarker && (
+              <button type="button" onClick={() => go(nextZone.id)} aria-label={`Continue to ${nextZone.label}`} title={`Continue to ${nextZone.label}`} style={{ left: `${forwardMarker.x}%`, top: `${forwardMarker.y}%` }} data-hotspot={nextZone.id}
                 className="absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[hsl(var(--gold))] bg-black/45 text-[hsl(var(--gold))] backdrop-blur-sm hover:bg-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[hsl(var(--ivory))]"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-current" /></button>
             )}
-            {!imageBroken && prevZone && zones.length > 2 && (
+            {!definition.guided && !imageBroken && prevZone && zones.length > 2 && (
               <button type="button" onClick={() => go(prevZone.id)} aria-label={`Back to ${prevZone.label}`} title={`Back to ${prevZone.label}`} style={{ left: '90%', top: '78%' }} data-hotspot={prevZone.id}
                 className="absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[hsl(var(--ivory)/0.7)] bg-black/45 text-[hsl(var(--ivory))] backdrop-blur-sm hover:bg-[hsl(var(--ivory))] hover:text-[hsl(var(--navy))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[hsl(var(--gold))]"><ChevronLeft size={16} aria-hidden="true" /></button>
             )}
-            <span className="absolute bottom-3 left-3 max-w-[70%] bg-black/65 px-2 py-1 text-[10px] leading-tight">{single ? 'Original cabin illustration · not photography' : RENDER_LABEL} · not a 360° panorama</span>
+            <span className="absolute bottom-3 left-3 max-w-[85%] bg-black/75 px-2 py-1 text-[11px] leading-tight">{aircraft.fullName} · {zone.technicalOnly ? 'Illustrative layout' : single ? 'Cabin illustration' : 'Interior design concept'} · Exact interior unverified</span>
             <div className="absolute right-3 top-3 flex gap-2">
               {zones.length > 1 && (<>
-                <button type="button" aria-label="Previous area" onClick={() => prevZone && go(prevZone.id)} className="grid h-11 w-11 place-items-center bg-black/55 hover:bg-black/80"><ChevronLeft size={20} aria-hidden="true" /></button>
-                <button type="button" aria-label="Next area" onClick={() => nextZone && go(nextZone.id)} className="grid h-11 w-11 place-items-center bg-black/55 hover:bg-black/80"><ChevronRight size={20} aria-hidden="true" /></button>
+                <button type="button" aria-label="Previous area" disabled={!prevZone} onClick={() => prevZone && go(prevZone.id)} className="grid h-11 w-11 place-items-center bg-black/55 enabled:hover:bg-black/80 disabled:opacity-45"><ChevronLeft size={20} aria-hidden="true" /></button>
+                <button type="button" aria-label="Next area" disabled={!nextZone} onClick={() => nextZone && go(nextZone.id)} className="grid h-11 w-11 place-items-center bg-black/55 enabled:hover:bg-black/80 disabled:opacity-45"><ChevronRight size={20} aria-hidden="true" /></button>
               </>)}
               <button type="button" aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} onClick={toggleFullscreen} className="grid h-11 w-11 place-items-center bg-black/55 hover:bg-black/80">{fullscreen ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}</button>
             </div>
-            <p className="absolute left-3 top-3 bg-black/55 px-2 py-1 text-xs uppercase tracking-[0.18em]" aria-live="polite" data-zone-label>{zone.label}</p>
+            <div className="absolute bottom-12 left-3 max-w-[85%] bg-black/75 px-3 py-2 sm:bottom-14 sm:left-5">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-[hsl(var(--gold))]">Area {index + 1} of {zones.length}</p>
+              <p className="mt-1 text-sm leading-tight sm:text-lg" style={{ fontFamily: 'var(--font-heading)' }} aria-live="polite" data-zone-label>{zone.label}</p>
+            </div>
           </div>
 
+          )}
+
           {zones.length > 1 && (
-            <ul className="flex gap-2 overflow-x-auto p-3 lg:p-4" aria-label="Cabin areas" data-thumbs>
+            <ul className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] lg:gap-3 lg:p-4" aria-label="Cabin areas" data-thumbs>
               {zones.map((z) => (
-                <li key={z.id} className="shrink-0">
-                  <button type="button" onClick={() => go(z.id)} aria-current={z.id === zone.id} aria-label={z.label} className={`block w-28 border-2 text-left lg:w-36 ${z.id === zone.id ? 'border-[hsl(var(--gold))]' : 'border-transparent opacity-75 hover:opacity-100'}`}>
-                    <img src={z.image} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover" />
-                    <span className="block bg-black/60 px-1.5 py-1 text-[10px] uppercase tracking-wider">{z.label}</span>
+                <li key={z.id} className="min-w-0">
+                  <button type="button" onClick={() => go(z.id)} aria-current={z.id === zone.id} aria-label={z.label}
+                    className={`block h-full w-full overflow-hidden border bg-black/35 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--gold))] ${z.id === zone.id ? 'border-[hsl(var(--gold))] text-[hsl(var(--gold))]' : 'border-white/15 hover:border-white/45'}`}>
+                    <span className="block aspect-[2/1] bg-black/45">
+                      {z.technicalOnly ? (
+                        <span className="grid h-full place-items-center bg-[hsl(var(--navy))]" aria-hidden="true"><Map size={26} /></span>
+                      ) : failedThumbnails.includes(z.image) ? (
+                        <span className="grid h-full place-items-center bg-[hsl(var(--navy))] text-xs text-white/70" aria-hidden="true">Open cabin view</span>
+                      ) : (
+                        <img src={z.image} alt="" decoding="async" className="h-full w-full object-cover" onError={() => setFailedThumbnails((current) => current.includes(z.image) ? current : [...current, z.image])} />
+                      )}
+                    </span>
+                    <span className="block px-2 py-2 text-[11px] leading-tight sm:px-3 sm:text-xs">{z.label}</span>
                   </button>
                 </li>
               ))}
@@ -205,10 +266,10 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
             )}
             {panel === 'plan' && (
               <div>
-                <h3 className="mb-3 text-lg" style={{ fontFamily: 'var(--font-heading)' }}>Floor plan and head clearance</h3>
+                <h3 className="mb-3 text-lg" style={{ fontFamily: 'var(--font-heading)' }}>Floor plan</h3>
                 <CabinFloorPlan plan={plan} activeZone={zone.id} onSelect={go} tall label={`Overhead plan of ${aircraft.fullName}, ${config.label}`} zoneLabels={zoneLabels} />
+                {definition.guided && <a href="#cabin-scene" onClick={() => viewer.current?.focus({ preventScroll: true })} className="mt-3 inline-flex min-h-11 items-center text-sm text-[hsl(var(--gold))] underline underline-offset-4">View {zone.label.toLowerCase()} ↑</a>}
                 <p className="mt-2 text-xs text-[hsl(var(--ivory)/0.7)]">{seatsLine}. Cabin {inchesToFtIn(aircraft.cabinLengthIn)} × {inchesToFtIn(aircraft.cabinWidthIn)} (audited).</p>
-                <div className="mt-8 border-t border-[hsl(var(--ivory)/0.15)] pt-6"><HeadClearance cabinHeightIn={aircraft.cabinHeightIn} cabinWidthIn={aircraft.cabinWidthIn} aircraftName={aircraft.fullName} /></div>
               </div>
             )}
             {panel === 'specs' && (
@@ -231,7 +292,7 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
                 </dl>
                 <p className="mt-3 text-xs text-[hsl(var(--ivory)/0.55)]">Industry estimates, not an appraisal, offer or operator quotation.</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <Link to={ownershipPath(aircraft.id)} className="border border-[hsl(var(--gold))] px-4 py-2 text-xs uppercase tracking-widest text-[hsl(var(--gold))]">Open ownership model</Link>
+                  <Link to={ownershipPath(aircraft.id)} state={mission} className="border border-[hsl(var(--gold))] px-4 py-2 text-xs uppercase tracking-widest text-[hsl(var(--gold))]">Open ownership model</Link>
                   <Link to={charterPath(aircraft.id)} className="border border-[hsl(var(--ivory)/0.4)] px-4 py-2 text-xs uppercase tracking-widest">Charter economics</Link>
                 </div>
               </div>
@@ -254,24 +315,36 @@ export default function CabinTour({ aircraft }: { aircraft: ShowroomAircraft }) 
         </div>
       </div>
 
-      {viewing && (
-        <div role="dialog" aria-modal="true" aria-label="Request a private viewing" className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-4">
-          <div className="w-full max-w-md border border-[hsl(var(--gold)/0.5)] bg-[hsl(var(--navy))] p-6">
-            <div className="flex items-start justify-between"><h3 className="text-xl" style={{ fontFamily: 'var(--font-heading)' }}>Private viewing · {aircraft.model}</h3>
-              <button type="button" aria-label="Close" onClick={() => setViewing(null)}><X size={18} aria-hidden="true" /></button></div>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/70" />
+        <Dialog.Content aria-describedby={undefined} style={sans}
+          onOpenAutoFocus={(event) => {
+            if (viewingName.current) {
+              event.preventDefault();
+              viewingName.current.focus();
+            }
+          }}
+          className="fixed left-1/2 top-1/2 z-[61] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto border border-[hsl(var(--gold)/0.5)] bg-[hsl(var(--navy))] p-6 text-[hsl(var(--ivory))]">
+            <div className="flex items-center justify-between gap-3">
+              <Dialog.Title className="text-xl" style={{ fontFamily: 'var(--font-heading)' }}>Private viewing · {aircraft.model}</Dialog.Title>
+              <Dialog.Close asChild>
+                <button type="button" disabled={sending} aria-label="Close" className="grid size-11 shrink-0 place-items-center border border-white/20 enabled:hover:border-white/50 disabled:opacity-45"><X size={18} aria-hidden="true" /></button>
+              </Dialog.Close>
+            </div>
             {viewing === 'sent' ? (
-              <p role="status" className="mt-4 text-sm leading-relaxed">Request recorded in this browser only. Nothing was sent and no viewing is booked: this is a sandbox, and the {aircraft.fullName} is a model, not an aircraft for sale.</p>
+              <p role="status" className="mt-4 text-sm leading-relaxed">{privateStage ? 'Your request is in the private review inbox. Reference ' + viewingReference.current : 'Request recorded in this browser only. No viewing is booked.'}</p>
             ) : (
               <form onSubmit={submitViewing} className="mt-4 space-y-3 text-sm">
-                <label className="block">Name<input name="name" required className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
-                <label className="block">Email<input name="email" type="email" required className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
+                <label className="block">Name<input ref={viewingName} name="name" autoComplete="name" maxLength={120} required className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
+                <label className="block">Email<input name="email" type="email" autoComplete="email" maxLength={254} required className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
                 <label className="block">Preferred date<input name="date" type="date" className="mt-1 w-full border border-[hsl(var(--ivory)/0.3)] bg-transparent px-3 py-2" /></label>
-                <button type="submit" className="w-full bg-[hsl(var(--gold))] px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--navy))]">Record request (sandbox)</button>
+                {viewing === 'failed' && <p role="alert">{privateStage ? 'Receipt could not be confirmed. Check your details and retry.' : 'This browser could not save your request. Allow site storage or free up space, then try again.'}</p>}
+                <button type="submit" disabled={sending} className="w-full bg-[hsl(var(--gold))] px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--navy))]">{sending ? 'Submitting…' : privateStage ? 'Submit for private review' : 'Record request (sandbox)'}</button>
               </form>
             )}
-          </div>
-        </div>
-      )}
+        </Dialog.Content>
+      </Dialog.Portal>
     </section>
+    </Dialog.Root>
   );
 }

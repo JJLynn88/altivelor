@@ -95,13 +95,20 @@ export function resolveIllustrativeCabinMedia(
   const slot = aircraft.cabinEnvSlot;
   if (!slot || slot !== expectedSlot) return null;
 
-  const media = (mediaManifest as Record<string, { mediaType?: string; currentUrl?: string }>)[slot];
-  if (media?.mediaType !== 'generated' || !media.currentUrl?.startsWith('/airo-assets/uploads/')) {
+  const media = (mediaManifest as Record<string, { mediaType?: string; currentUrl?: string; showroomUrl?: string }>)[slot];
+  const cabinDirectory = `/media/cabins/${aircraft.id}`;
+  const showroomUrl = media?.showroomUrl;
+  const isOwnClub = showroomUrl === `${cabinDirectory}/club.jpg` ||
+    showroomUrl === `${cabinDirectory}/club-lounge.jpg`;
+  const url = isOwnClub
+    ? requirePublicationApproval() ? null : showroomUrl
+    : media?.currentUrl?.startsWith('/airo-assets/uploads/') ? media.currentUrl : null;
+  if (media?.mediaType !== 'generated' || !url) {
     return null;
   }
 
   return {
-    url: media.currentUrl,
+    url,
     label: 'ai-generated',
     provenanceNote: 'Original generated cabin illustration; not verified aircraft photography or listing imagery.',
   };
@@ -110,7 +117,7 @@ export function resolveIllustrativeCabinMedia(
 /** Every catalog aircraft has an original Altivelor concept rendering in public/media/renders/<id>.jpg. */
 export const CONCEPT_RENDER_IDS = [
   'pc-12-ngx', 'phenom-300e', 'citation-latitude', 'challenger-3500', 'g280', 'g500', 'g600', 'g650er', 'g700', 'g800',
-  'global-7500', 'global-8000', 'falcon-8x', 'falcon-10x', 'king-air-360', 'king-air-260', 'king-air-360er', 'tbm-960',
+  'global-7500', 'global-8000', 'falcon-8x', 'falcon-10x', 'king-air-360', 'king-air-260', 'king-air-360er', 'tbm-960', 'tbm-980',
   'vision-jet-sf50', 'piper-m600', 'hondajet-elite-ii', 'citation-cj4-gen2', 'citation-xls-gen2', 'learjet-75-liberty', 'hawker-900xp',
 ] as const;
 

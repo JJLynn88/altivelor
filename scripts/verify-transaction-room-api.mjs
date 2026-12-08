@@ -3,8 +3,25 @@
 // Creates throwaway accounts with random passwords, promotes one to admin in the LOCAL database, and prints no credentials.
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { createConnection } from 'mysql2/promise';
 
-const mysql = (sql) => execFileSync('docker', ['exec', '-e', `MYSQL_PWD=${process.env.MYSQL_ROOT_PASSWORD ?? ''}`, 'altivelor-db-1', 'mysql', '-uroot', '-N', process.env.DB_NAME ?? 'altivelor_dev', '-e', sql], { encoding: 'utf8' });
+const mysql = async (sql) => {
+  if (process.env.TEST_MYSQL_SOCKET) {
+    const connection = await createConnection({
+      socketPath: process.env.TEST_MYSQL_SOCKET,
+      user: 'root',
+      database: process.env.DB_NAME ?? 'altivelor_dev',
+    });
+    try {
+      const [rows] = await connection.query({ sql, rowsAsArray: true });
+      return Array.isArray(rows) ? rows[0]?.[0] ?? '' : '';
+    } finally {
+      await connection.end();
+    }
+  }
+  return execFileSync('docker', ['exec', '-e', `MYSQL_PWD=${process.env.MYSQL_ROOT_PASSWORD ?? ''}`, 'altivelor-db-1', 'mysql', '-uroot', '-N', process.env.DB_NAME ?? 'altivelor_dev', '-e', sql], { encoding: 'utf8' });
+};
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:5173';
 const PASSWORD = `Pw-${randomBytes(9).toString('hex')}`;
@@ -21,7 +38,16 @@ async function account(email, signUp = true) {
     return res;
   };
   const json = (body) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const r = await call(signUp ? '/api/auth/sign-up/email' : '/api/auth/sign-in/email', json({ email, password: PASSWORD, name: 'QA', ...(signUp ? {} : {}) }));
+  const path = signUp ? '/api/auth/sign-up/email' : '/api/auth/sign-in/email';
+  const credentials = json({ email, password: PASSWORD, name: 'QA' });
+  let r = await call(path, credentials);
+  if (r.status === 429) {
+    const retryAfter = Number(r.headers.get('retry-after')) || 11;
+    if (retryAfter <= 30) {
+      await delay((retryAfter + 1) * 1000);
+      r = await call(path, credentials);
+    }
+  }
   if (!r.ok) throw new Error(`auth failed for ${email.split('@')[0]}: ${r.status}`);
   return { email, call, json };
 }
@@ -31,7 +57,7 @@ const owner = await account(`owner-${stamp}@example.com`);
 const stranger = await account(`stranger-${stamp}@example.com`);
 const insurer = await account(`insurer-${stamp}@example.com`);
 const admin = await account(`admin-${stamp}@example.com`);
-mysql(`UPDATE user SET is_admin = 1 WHERE email = 'admin-${stamp}@example.com'`);
+await mysql(`UPDATE user SET is_admin = 1 WHERE email = 'admin-${stamp}@example.com'`);
 const anon = await fetch(`${BASE}/api/transaction-rooms`);
 check(anon.status === 401, 'unauthenticated list is 401');
 
@@ -61,7 +87,7 @@ check(list.some((r) => r.id === id), 'owner lists the room');
 check((await (await stranger.call('/api/transaction-rooms')).json()).length === 0, 'stranger lists nothing');
 
 // Ciphertext at rest: the stored column must not contain the plaintext.
-const hex = mysql(`SELECT HEX(ciphertext) FROM tx_documents WHERE room_id = '${id}' AND id = 'doc-1'`).trim();
+const hex = (await mysql(`SELECT HEX(ciphertext) FROM tx_documents WHERE room_id = '${id}' AND id = 'doc-1'`)).trim();
 check(hex.length > 0 && !Buffer.from(hex, 'hex').includes(Buffer.from('integration-secret')), 'database holds ciphertext, not plaintext');
 
 // Provider flow: administrator assigns, owner consents and shares, provider reads only the shared document.
@@ -81,12 +107,20 @@ check((await admin.call(`/api/transaction-rooms/${id}/documents/doc-1`)).status 
 check((await admin.call(`/api/transaction-rooms/${id}`)).status === 200, 'admin can manage the room metadata');
 check((await insurer.call(`/api/transaction-rooms/${id}/actions`, insurer.json({ action: 'advance', to: 'acknowledged' }))).status === 200, 'provider advances its handoff');
 check((await insurer.call(`/api/transaction-rooms/${id}/actions`, insurer.json({ action: 'consent', target: 'insurance-intake', consented: false }))).status === 403, 'provider cannot change consent');
+const actionPath = `/api/transaction-rooms/${id}/actions`;
+const target = 'insurance-intake';
+const revoke = { action: 'revoke', docId: 'doc-1', target };
+check((await owner.call(actionPath, owner.json({ action: 'share', docId: 'doc-2', target }))).status === 200, 'owner grants a second document');
+check((await insurer.call(actionPath, insurer.json(revoke))).status === 403, 'provider cannot revoke a grant');
+check((await owner.call(actionPath, owner.json(revoke))).status === 200, 'owner revokes the first document');
+check((await insurer.call(`/api/transaction-rooms/${id}/documents/doc-1`)).status === 404, 'first document can no longer be downloaded');
+check((await insurer.call(`/api/transaction-rooms/${id}/documents/doc-2`)).status === 200, 'second document remains available');
 await owner.call(`/api/transaction-rooms/${id}/actions`, owner.json({ action: 'consent', target: 'insurance-intake', consented: false }));
 check((await insurer.call(`/api/transaction-rooms/${id}/documents/doc-1`)).status === 404, 'withdrawal revokes provider access');
 const events = (await (await owner.call(`/api/transaction-rooms/${id}`)).json()).events.map((e) => e.action);
-check(['assigned insurance-intake participant', 'downloaded doc-1', 'withdrew consent for insurance-intake'].every((a) => events.includes(a)), 'audit log records assignment, access and revocation');
+check(['assigned insurance-intake participant', 'downloaded doc-1', 'revoked insurance-intake access to registration (doc-1)', 'withdrew consent for insurance-intake'].every((a) => events.includes(a)), 'audit log records assignment, access and revocation');
 check((await owner.call(`/api/transaction-rooms/${id}`, { method: 'DELETE' })).status === 204, 'owner deletes the room');
 check((await owner.call(`/api/transaction-rooms/${id}`)).status === 404, 'deleted room is gone');
-mysql(`DELETE FROM user WHERE email IN ('owner-${stamp}@example.com','stranger-${stamp}@example.com','insurer-${stamp}@example.com','admin-${stamp}@example.com')`);
+await mysql(`DELETE FROM user WHERE email IN ('owner-${stamp}@example.com','stranger-${stamp}@example.com','insurer-${stamp}@example.com','admin-${stamp}@example.com')`);
 console.log(failed ? `${failed} check(s) FAILED` : 'all checks passed');
 process.exit(failed ? 1 : 0);

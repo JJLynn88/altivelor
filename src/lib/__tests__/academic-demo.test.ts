@@ -60,7 +60,7 @@ describe('synthetic demonstration listings', () => {
     expect(queryDemoListings({ altivelor_verified: 'true' }).pagination.total).toBe(0);
     const page2 = queryDemoListings({ page: '2', limit: '10' });
     expect(page2.data).toHaveLength(10);
-    expect(page2.pagination).toMatchObject({ total: 25, page: 2, pages: 3 });
+    expect(page2.pagination).toMatchObject({ total: DEMO_LISTINGS.length, page: 2, pages: Math.ceil(DEMO_LISTINGS.length / 10) });
     expect(getDemoListing(DEMO_LISTINGS[3]!.id)).toBe(DEMO_LISTINGS[3]);
     expect(getDemoListing(1)).toBeNull();
   });

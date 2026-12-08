@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { resolveAircraftMediaUrl, resolveAircraftMediaZone, resolveFloorPlanUrl, resolveIllustrativeCabinMedia } from '../aircraft-media-resolver';
 import { SHOWROOM_AIRCRAFT, type MediaZone } from '../showroom-data';
 
@@ -52,11 +52,11 @@ describe('public aircraft media', () => {
     }
   });
 
-  it('resolves exact-model local cabin illustrations for all 25 showroom records', () => {
-    expect(SHOWROOM_AIRCRAFT).toHaveLength(25);
+  it('resolves exact-model local cabin illustrations for all 26 showroom records', () => {
+    expect(SHOWROOM_AIRCRAFT).toHaveLength(26);
     for (const aircraft of SHOWROOM_AIRCRAFT) {
       const illustration = resolveIllustrativeCabinMedia(aircraft);
-      expect(illustration?.url).toMatch(/^\/airo-assets\/uploads\//);
+      expect(illustration?.url).toMatch(/^\/(airo-assets\/uploads|media\/cabins)\//);
       expect(illustration?.label).toBe('ai-generated');
       expect(illustration?.provenanceNote).toContain('not verified aircraft photography');
     }
@@ -76,6 +76,17 @@ describe('public aircraft media', () => {
       const aircraft = SHOWROOM_AIRCRAFT.find((entry) => entry.id === id);
       expect(aircraft, `missing priority catalog record ${id}`).toBeDefined();
       expect(resolveIllustrativeCabinMedia(aircraft!), `missing exact cabin illustration for ${id}`).not.toBeNull();
+    }
+  });
+
+  it('uses the PC-12 NGX tour club image and applies publication approval', () => {
+    const aircraft = SHOWROOM_AIRCRAFT.find(entry => entry.id === 'pc-12-ngx')!;
+    expect(resolveIllustrativeCabinMedia(aircraft)?.url).toBe('/media/cabins/pc-12-ngx/club.jpg');
+    vi.stubEnv('VITE_REQUIRE_PUBLICATION_APPROVAL', 'true');
+    try {
+      expect(resolveIllustrativeCabinMedia(aircraft)).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
     }
   });
 

@@ -28,6 +28,7 @@ export interface ExteriorProfile {
 const PROFILES: Record<string, ExteriorProfile> = {
   'pc-12-ngx': { power: 'single-turboprop', tail: 'conventional', sweepDeg: 2, winglets: false, spanRatio: 1.13 },
   'tbm-960': { power: 'single-turboprop', tail: 'conventional', sweepDeg: 3, winglets: false, spanRatio: 1.18 },
+  'tbm-980': { power: 'single-turboprop', tail: 'conventional', sweepDeg: 3, winglets: true, spanRatio: 1.18 },
   'piper-m600': { power: 'single-turboprop', tail: 'conventional', sweepDeg: 2, winglets: false, spanRatio: 1.45 },
   'king-air-360': { power: 'twin-turboprop', tail: 'T-tail', sweepDeg: 3, winglets: false, spanRatio: 1.32 },
   'king-air-260': { power: 'twin-turboprop', tail: 'T-tail', sweepDeg: 3, winglets: false, spanRatio: 1.32 },

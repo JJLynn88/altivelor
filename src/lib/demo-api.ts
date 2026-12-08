@@ -5,9 +5,8 @@ import { SHOWROOM_AIRCRAFT } from './showroom-data';
 /**
  * Local stand-in for the /api surface in academic demonstration mode.
  *
- * Reads return synthetic data derived from the static catalog. Writes are acknowledged locally and are never
- * forwarded, so nothing typed into a demonstration journey can be stored or sent anywhere. Authentication
- * routes are left alone. Installed once from the client entry only when demonstration mode is enabled.
+ * Public demo writes are acknowledged locally. Authentication and the explicitly enabled private
+ * staging viewing inbox use their server endpoints. Installed only in demonstration mode.
  */
 
 const json = (body: unknown, status = 200) =>
@@ -111,6 +110,12 @@ export function demoApiResponse(request: Request): Response | null {
   const url = new URL(request.url, 'http://localhost');
   if (!url.pathname.startsWith('/api/') || url.pathname.startsWith('/api/auth/')) return null;
   const path = url.pathname;
+  if (import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true' && (
+    path === '/api/private-viewings' ||
+    /^\/api\/private-review\/listings(?:\/|$)/.test(path) ||
+    /^\/api\/transaction-rooms(?:\/|$)/.test(path) ||
+    (request.method === 'POST' && ['/api/exchange/sellers', '/api/exchange/listings', '/api/exchange/listings/submit', '/api/exchange/listings/photos'].includes(path))
+  )) return null;
 
   if (request.method === 'GET') {
     if (path === '/api/aircraft') return json(queryDemoListings(Object.fromEntries(url.searchParams)));

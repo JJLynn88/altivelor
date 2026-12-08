@@ -1,13 +1,13 @@
+import './cabin-profile.css';
 import { useState, useCallback } from 'react';
 import { Maximize2, Minimize2, Info } from 'lucide-react';
 import type { ShowroomAircraft } from '@/lib/showroom-data';
 import AircraftCabinCutaway from '@/components/AircraftCabinCutaway';
 import cabinSpecs from '@/lib/flagship-cabin-specs.json';
+import { MIN_HEIGHT_IN, MAX_HEIGHT_IN } from '@/lib/head-clearance';
 import { FLAGSHIP_CABINS } from './FlagshipCabinPlate';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-export const MIN_HEIGHT_IN = 60;     // 5 ft 0 in
-export const MAX_HEIGHT_IN = 80;     // 6 ft 8 in
 export const DEFAULT_HEIGHT_IN = 70; // 5 ft 10 in
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -18,7 +18,7 @@ type UnitSystem = 'imperial' | 'metric';
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function inToFtIn(inches: number): string {
   const ft = Math.floor(inches / 12);
-  const inn = Math.round(inches % 12);
+  const inn = Number((inches % 12).toFixed(2));
   if (ft === 0) return `${inn} in`;
   return inn === 0 ? `${ft} ft` : `${ft} ft ${inn} in`;
 }
@@ -38,11 +38,13 @@ const HEIGHT_PRESETS = [64, 67, 70, 72, 74];
 interface Props {
   aircraft: ShowroomAircraft;
   initialHeightIn?: number;
+  showGalleryLink?: boolean;
+  selectedPlan?: {label: string; href: string};
 }
 
-export default function AltivelorCabinExperience({ aircraft, initialHeightIn = DEFAULT_HEIGHT_IN }: Props) {
+export default function AltivelorCabinExperience({ aircraft, initialHeightIn = DEFAULT_HEIGHT_IN, showGalleryLink = true, selectedPlan }: Props) {
   const [heightIn, setHeightIn] = useState(initialHeightIn);
-  const [gender, setGender] = useState<Gender>('female');
+  const [gender, setGender] = useState<Gender>('male');
   const [unit, setUnit] = useState<UnitSystem>('imperial');
   const [fullscreen, setFullscreen] = useState(false);
 
@@ -52,7 +54,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
 
   const supportsOutsideStanding = FLAGSHIP_CABINS.has(aircraft.id);
   const source = cabinSpecs.models[aircraft.id as keyof typeof cabinSpecs.models]?.source;
-  const defaultPosition: Position = showStandingToggle ? 'standing' : 'seated';
+  const defaultPosition: Position = 'seated';
   const [position, setPosition] = useState<Position>(defaultPosition);
 
   const effectivePosition: Position = (position === 'standing' && !canStand && !supportsOutsideStanding) ? 'seated' : position;
@@ -74,25 +76,82 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
       style={{ borderRadius: '2px' }}
       onKeyDown={(event) => { if (fullscreen && event.key === 'Escape') setFullscreen(false); }}
     >
-      {/* ── Header ── */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-[hsl(var(--gold)/0.12)]">
-        <div className="flex items-center gap-3">
-          <span className="text-[11px] tracking-[0.16em] uppercase text-[hsl(var(--gold))]" style={{ fontFamily: 'var(--font-sans)' }}>
-            Cabin Experience
-          </span>
-          <span className="text-xs text-[hsl(var(--ivory)/0.7)]" style={{ fontFamily: 'var(--font-sans)' }}>
-            {aircraft.fullName}
-          </span>
+      <div className="cabin-experience-header">
+        <div>
+          <p className="cabin-kicker">{aircraft.manufacturer}</p>
+          <h3>{aircraft.fullName}</h3>
         </div>
-        <button
-          onClick={() => setFullscreen((f) => !f)}
-          className="text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--gold))] transition-colors"
-          aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-        >
-          {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+        <button type="button" onClick={() => setFullscreen(!fullscreen)} aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}>
+          {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
         </button>
       </div>
+      {/* ── Main: side-by-side ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-0">
 
+        <div className="min-w-0 flex flex-col">
+          <div className="cabin-view-switch">
+            <span>Passenger scale</span>
+            {selectedPlan && <a href={selectedPlan.href} onClick={() => setFullscreen(false)}>{selectedPlan.label} floor plan ↓</a>}
+            {showGalleryLink && <a href="#cabin-interior-gallery" onClick={() => setFullscreen(false)}>Interior view ↓</a>}
+          </div>
+        <div className="cabin-profile-stage relative flex min-h-[340px] items-center justify-center border-b border-[hsl(var(--gold)/0.12)] px-4 pb-8 pt-16 lg:border-b-0 lg:border-r">
+          <AircraftCabinCutaway
+            aircraft={aircraft}
+            passengerHeightIn={heightIn}
+            gender={gender}
+            position={effectivePosition}
+            unit={unit}
+          />
+
+          {/* Height badge */}
+          <div className="absolute top-4 left-4 pointer-events-none">
+            <div className="bg-black/55 px-3 py-2" style={{ borderRadius: '1px' }}>
+              <p className="text-[8px] tracking-[0.15em] uppercase text-[hsl(var(--gold)/0.8)] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>
+                Your height
+              </p>
+              <p className="text-lg font-normal text-[hsl(var(--ivory))]" style={{ fontFamily: 'var(--font-heading)' }}>
+                {fmt(heightIn, unit)}
+              </p>
+            </div>
+          </div>
+
+          {/* Fit status badge */}
+          <div className="absolute top-4 right-4 max-w-[55%] text-right pointer-events-none">
+            <div
+              className={isOverHeight && effectivePosition === 'standing'
+                ? 'bg-[hsl(var(--fit-over-bg)/0.85)] border border-[hsl(var(--fit-over-border)/0.4)] px-3 py-2'
+                : 'bg-[hsl(var(--fit-ok-bg)/0.85)] border border-[hsl(var(--fit-ok-border)/0.4)] px-3 py-2'}
+              style={{ borderRadius: '1px' }}
+            >
+              <p
+                aria-live="polite"
+                className={isOverHeight && effectivePosition === 'standing'
+                  ? 'text-[8px] tracking-[0.12em] uppercase text-[hsl(var(--fit-over-text))]'
+                  : 'text-[8px] tracking-[0.12em] uppercase text-[hsl(var(--fit-ok-text))]'}
+                style={{ fontFamily: 'var(--font-sans)' }}
+              >
+                {effectivePosition === 'seated'
+                  ? (aircraft.id === 'piper-m600' ? 'Illustrative seated pose' : 'Seated scale reference')
+                  : isOverHeight
+                  ? `${fmt(Math.abs(clearanceIn), unit)} over cabin height`
+                  : `${fmt(clearanceIn, unit)} centerline difference`}
+              </p>
+            </div>
+          </div>
+
+          {/* Illustrative label */}
+          <div className="absolute bottom-3 left-0 right-0 flex justify-center pointer-events-none">
+            <p className="text-[10px] text-[hsl(var(--ivory)/0.67)] flex items-center gap-1" style={{ fontFamily: 'var(--font-sans)' }}>
+              <Info className="w-2.5 h-2.5" />
+              Illustrative cabin with generated passenger imagery
+            </p>
+          </div>
+        </div>
+
+        </div>
+
+        {/* RIGHT — Cross-section + controls */}
+        <div className="flex flex-col">
       {/* ── Controls ── */}
       <div className="flex flex-wrap items-center gap-3 px-5 py-3 border-b border-[hsl(var(--gold)/0.08)]">
         {/* Gender */}
@@ -158,64 +217,6 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
         </div>
       </div>
 
-      {/* ── Main: side-by-side ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-0">
-
-        <div className="relative flex min-h-[340px] items-center justify-center border-b border-[hsl(var(--gold)/0.12)] px-4 pb-8 pt-16 lg:border-b-0 lg:border-r">
-          <AircraftCabinCutaway
-            aircraft={aircraft}
-            passengerHeightIn={heightIn}
-            gender={gender}
-            position={effectivePosition}
-            unit={unit}
-          />
-
-          {/* Height badge */}
-          <div className="absolute top-4 left-4 pointer-events-none">
-            <div className="bg-black/55 px-3 py-2" style={{ borderRadius: '1px' }}>
-              <p className="text-[8px] tracking-[0.15em] uppercase text-[hsl(var(--gold)/0.8)] mb-0.5" style={{ fontFamily: 'var(--font-sans)' }}>
-                Your height
-              </p>
-              <p className="text-lg font-normal text-[hsl(var(--ivory))]" style={{ fontFamily: 'var(--font-heading)' }}>
-                {fmt(heightIn, unit)}
-              </p>
-            </div>
-          </div>
-
-          {/* Fit status badge */}
-          <div className="absolute top-4 right-4 max-w-[55%] text-right pointer-events-none">
-            <div
-              className={isOverHeight
-                ? 'bg-[hsl(var(--fit-over-bg)/0.85)] border border-[hsl(var(--fit-over-border)/0.4)] px-3 py-2'
-                : 'bg-[hsl(var(--fit-ok-bg)/0.85)] border border-[hsl(var(--fit-ok-border)/0.4)] px-3 py-2'}
-              style={{ borderRadius: '1px' }}
-            >
-              <p
-                className={isOverHeight
-                  ? 'text-[8px] tracking-[0.12em] uppercase text-[hsl(var(--fit-over-text))]'
-                  : 'text-[8px] tracking-[0.12em] uppercase text-[hsl(var(--fit-ok-text))]'}
-                style={{ fontFamily: 'var(--font-sans)' }}
-              >
-                {isOverHeight
-                  ? `${fmt(Math.abs(clearanceIn), unit)} over cabin height`
-                  : effectivePosition === 'standing'
-                    ? `${fmt(clearanceIn, unit)} centerline difference`
-                    : 'Seated cabin'}
-              </p>
-            </div>
-          </div>
-
-          {/* Illustrative label */}
-          <div className="absolute bottom-3 left-0 right-0 flex justify-center pointer-events-none">
-            <p className="text-[10px] text-[hsl(var(--ivory)/0.67)] flex items-center gap-1" style={{ fontFamily: 'var(--font-sans)' }}>
-              <Info className="w-2.5 h-2.5" />
-              {supportsOutsideStanding ? 'Illustrative render with generated passenger imagery' : 'Illustrative cabin profile and passenger proportions'}
-            </p>
-          </div>
-        </div>
-
-        {/* RIGHT — Cross-section + controls */}
-        <div className="flex flex-col">
           {/* Height selector */}
           <div className="px-5 py-4 border-t border-[hsl(var(--gold)/0.1)]">
             <div className="flex items-center justify-between mb-3">
@@ -253,6 +254,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
               onChange={(e) => handleHeightChange(Number(e.target.value))}
               className="w-full accent-[hsl(var(--gold))]"
               aria-label="Passenger height"
+              aria-valuetext={fmt(heightIn, unit)}
             />
 
             <div className="flex gap-1.5 mt-3 flex-wrap">
@@ -285,7 +287,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
                 { label: 'Cabin height', value: `${fmt(aircraft.cabinHeightIn, unit)}` },
                 { label: 'Cabin width', value: `${fmt(aircraft.cabinWidthIn, unit)}` },
                 { label: 'Cabin length', value: `${fmt(aircraft.cabinLengthIn, unit)}` },
-                { label: 'Baggage volume', value: unit === 'metric' ? `${(aircraft.baggageVolumeCuFt * 0.028316846592).toFixed(2)} m³` : `${aircraft.baggageVolumeCuFt} cu ft` },
+                { label: 'Baggage volume', value: aircraft.baggageVolumeCuFt === null ? 'Not published' : unit === 'metric' ? `${(aircraft.baggageVolumeCuFt * 0.028316846592).toFixed(2)} m³` : `${aircraft.baggageVolumeCuFt} cu ft` },
               ].map((row) => (
                 <div key={row.label} className="flex flex-col gap-0.5">
                   <span className="text-[11px] text-[hsl(var(--ivory)/0.65)]" style={{ fontFamily: 'var(--font-sans)' }}>{row.label}</span>
@@ -300,7 +302,7 @@ export default function AltivelorCabinExperience({ aircraft, initialHeightIn = D
             <div className="px-5 py-3 border-t border-[hsl(var(--gold)/0.1)] bg-[hsl(var(--navy-deep)/0.3)]">
               <p className="text-[11px] text-[hsl(var(--ivory)/0.65)] flex items-start gap-1.5" style={{ fontFamily: 'var(--font-sans)' }}>
                 <Info className="w-3 h-3 flex-shrink-0 mt-0.5 text-[hsl(var(--gold)/0.5)]" />
-                {effectivePosition === 'standing' ? 'Standing passenger shown beside the cabin at the same scale.' : 'Installed seating and seated headroom vary by configuration.'}
+                {effectivePosition === 'standing' ? 'Standing passenger shown beside the cabin at the same scale.' : aircraft.id === 'piper-m600' ? 'The seated pose illustrates the cabin arrangement. Select Standing to compare your height with the published cabin height.' : 'Installed seating and seated headroom vary by configuration.'}
               </p>
             </div>
           )}

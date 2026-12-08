@@ -1,222 +1,238 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { Link } from 'react-router';
-import { Search, ArrowRight, BarChart2 } from 'lucide-react';
-import { motion } from 'motion/react';
-import { type Aircraft, type AircraftListResponse, type AircraftFilters } from '@/lib/aircraft-types';
+import { Link, useSearchParams } from 'react-router';
+import { ArrowRight, X } from 'lucide-react';
+import type { Aircraft, AircraftListResponse, AircraftFilters } from '@/lib/aircraft-types';
+import { collectionFilterKeys, collectionFilterLabels, collectionParams, readCollectionFilters } from '@/lib/collection-search';
 import { queryDemoListings } from '@/lib/demo-listings';
 import { isAcademicDemo } from '@/lib/demo-mode';
 import { aircraft_exchange } from 'virtual:content';
 import AircraftCard from '@/components/AircraftCard';
 import AircraftFiltersPanel from '@/components/AircraftFilters';
 
+const action = 'inline-flex min-h-11 items-center justify-center border border-current px-3 text-sm font-semibold aria-pressed:bg-[hsl(var(--navy))] aria-pressed:text-white disabled:opacity-50';
+const CollectionMap = lazy(() => import('@/components/CollectionMap'));
+const demo = isAcademicDemo();
+const storageKey = `altivelor.collection.${demo ? 'demo' : 'public'}`;
+
+function useCollectionStorage<T extends string | number>(key: string, initial: T[], validate: (value: unknown) => value is T) {
+  const [values, setValues] = useState(initial);
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+      if (Array.isArray(saved)) setValues(saved.filter(validate).slice(0, 24));
+    } catch {
+      // Storage may be unavailable.
+    }
+  }, [key, validate]);
+  return [values, (next: T[]) => {
+    setValues(next);
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      // Keep the current session usable.
+    }
+  }] as const;
+}
+
+const isId = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+const isQuery = (value: unknown): value is string => typeof value === 'string' && value.length <= 6500;
+
 export default function AircraftExchangePage() {
-  const [filters, setFilters] = useState<AircraftFilters>({ page: '1', limit: '12' });
-  const [search, setSearch] = useState('');
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo(() => readCollectionFilters(params), [params]);
   const [data, setData] = useState<AircraftListResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [compareIds, setCompareIds] = useState<number[]>([]);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [view, setView] = useState<'grid' | 'list' | 'map'>('grid');
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [saved, setSaved] = useCollectionStorage<number>(`${storageKey}.aircraft`, [], isId);
+  const [searches, setSearches] = useCollectionStorage<string>(`${storageKey}.searches`, [], isQuery);
+  const [compareIds, setCompareIds] = useCollectionStorage<number>(`${storageKey}.compare`, [], isId);
+  const [notice, setNotice] = useState('');
+  const savedIds = savedOnly ? saved.join(',') : '';
+  const mapView = view === 'map';
 
-  const fetchAircraft = useCallback(async (f: AircraftFilters) => {
-    setLoading(true);
-    if (isAcademicDemo()) {
-      setData(queryDemoListings(f));
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(false);
+    if (savedOnly && !savedIds) {
+      setData(null);
       setLoading(false);
       return;
     }
-    try {
-      const params = new URLSearchParams();
-      Object.entries(f).forEach(([k, v]) => { if (v) params.set(k, v); });
-      const res = await fetch('/api/aircraft?' + params.toString());
-      const json = await res.json() as AircraftListResponse;
-      setData(json);
-    } catch {
-      // silent
-    } finally {
+    const query = savedOnly ? { page: '1', limit: '24', ids: savedIds } : filters;
+    if (demo) {
+      setData(queryDemoListings(query));
       setLoading(false);
+      return;
     }
-  }, []);
+    setLoading(true);
+    const apiParams = new URLSearchParams();
+    Object.entries(query).forEach(([key, value]) => { if (value) apiParams.set(key, value); });
+    if (mapView) apiParams.set('regions', 'true');
+    void fetch('/api/aircraft?' + apiParams, { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error('Collection request failed');
+      const payload = await response.json() as AircraftListResponse;
+      if (!Array.isArray(payload.data) || !payload.pagination) throw new Error('Invalid collection response');
+      if (!controller.signal.aborted) setData(payload);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError(true);
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [filters, savedOnly, savedIds, retry, mapView]);
 
-  useEffect(() => {
-    void fetchAircraft(filters);
-  }, [filters, fetchAircraft]);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFilters(f => ({ ...f, search: search || undefined, page: '1' }));
-  };
-
-  const toggleCompare = (id: number) => {
-    setCompareIds(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : prev.length < 4 ? [...prev, id] : prev
-    );
-  };
-
+  const update = (next: AircraftFilters) => setParams(collectionParams(next));
+  const active = collectionFilterKeys.filter(key => filters[key]);
+  const savedQuery = collectionParams({ ...filters, page: '1' }).toString();
   const aircraft: Aircraft[] = data?.data ?? [];
   const pagination = data?.pagination;
+
+  function toggleSaved(id: number) {
+    const hasId = saved.includes(id);
+    if (!hasId && saved.length >= 24) {
+      setNotice('Remove a saved aircraft before adding another. This browser can save 24.');
+      return;
+    }
+    setSaved(hasId ? saved.filter(value => value !== id) : [...saved, id]);
+    setNotice(hasId ? 'Aircraft removed from saved aircraft.' : 'Aircraft saved in this browser.');
+  }
 
   return (
     <>
       <Helmet>
-        <title>Aircraft Exchange — Altivelor</title>
-        <meta name="description" content="Browse the Altivelor Aircraft Exchange — a global marketplace for new and pre-owned private jets from Gulfstream, Bombardier, Dassault, Embraer, and more." />
-        <meta property="og:title" content="Aircraft Exchange — Altivelor" />
-        <meta property="og:description" content="Global private aviation marketplace. Search, filter, and compare aircraft from the world's leading manufacturers." />
-        <meta property="og:type" content="website" />
+        <title>The Collection — Altivelor</title>
+        <meta name="description" content={aircraft_exchange.subheading} />
       </Helmet>
-
-      <main>
-        {/* Page header */}
-        <section className="bg-[hsl(var(--navy))] pt-32 pb-16">
-          <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: 'easeOut' as const }}
-            >
-              <p className="text-[10px] tracking-[0.3em] uppercase text-[hsl(var(--gold))] mb-3" style={{ fontFamily: 'var(--font-sans)' }}>
-                {aircraft_exchange.eyebrow}
-              </p>
-              <h1 className="text-4xl md:text-5xl font-normal text-[hsl(var(--ivory))] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>
-                {aircraft_exchange.heading}
-              </h1>
-              <div className="h-px w-24 bg-[hsl(var(--gold))] mb-5" />
-              <p className="text-sm font-light text-[hsl(var(--ivory)/0.6)] max-w-xl leading-relaxed" style={{ fontFamily: 'var(--font-sans)' }}>
-                {isAcademicDemo()
-                  ? 'Browse synthetic demonstration listings across the model catalog, filter and compare them, and follow a sample enquiry. Nothing here is real inventory.'
-                  : aircraft_exchange.subheading}
-              </p>
-            </motion.div>
-
-            {/* Search bar */}
-            <form onSubmit={handleSearch} className="mt-8 flex gap-0 max-w-xl">
-              <input
-                type="text"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                aria-label={aircraft_exchange.searchPlaceholder}
-                placeholder={aircraft_exchange.searchPlaceholder}
-                className="flex-1 px-4 py-3 text-sm bg-white/10 border border-[hsl(var(--gold)/0.3)] text-[hsl(var(--ivory))] placeholder-[hsl(var(--ivory)/0.4)] focus:outline-none focus:border-[hsl(var(--gold))]"
-                style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px 0 0 1px' }}
-              />
-              <button
-                type="submit"
-                className="px-5 py-3 bg-[hsl(var(--gold))] text-[hsl(var(--navy))] hover:bg-[hsl(var(--ivory))] transition-colors duration-200"
-                style={{ borderRadius: '0 1px 1px 0' }}
-              >
-                <Search className="w-4 h-4" />
-              </button>
-            </form>
-
-            {/* Demo disclaimer */}
-            <p className="mt-4 text-[10px] italic text-[hsl(var(--ivory)/0.3)]" style={{ fontFamily: 'var(--font-sans)' }}>
-              {aircraft_exchange.disclaimer}
-            </p>
+      <main className="house-home">
+        <section className="house-dark pb-10 pt-32 lg:pb-16 lg:pt-40">
+          <div className="house-wrap">
+            <p className="house-kicker">{aircraft_exchange.eyebrow}</p>
+            <h1 className="text-6xl leading-none md:text-8xl">{aircraft_exchange.heading}</h1>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed md:text-base">{aircraft_exchange.subheading}</p>
+            {demo && <p className="mt-4 text-xs text-[#dfc9a8]">{aircraft_exchange.disclaimer}</p>}
+            <div className="house-actions">
+              <form className="flex w-full max-w-lg" key={filters.search} onSubmit={event => {
+                event.preventDefault();
+                setSavedOnly(false);
+                update({ ...filters, page: '1', search: String(new FormData(event.currentTarget).get('q') ?? '') });
+              }}>
+                <input type="search" name="q" maxLength={120} defaultValue={filters.search} placeholder={aircraft_exchange.searchPlaceholder}
+                  aria-label="Search by aircraft or location" className="min-w-0 flex-1 border border-[#b49a72] bg-transparent px-3 text-sm" />
+                <button className="house-button" type="submit">Search</button>
+              </form>
+              <Link to="/mission-studio" className="house-link">Find your aircraft fit <ArrowRight size={14} /></Link>
+            </div>
           </div>
         </section>
 
-        {/* Compare bar */}
-        {compareIds.length > 0 && (
-          <div className="sticky top-16 lg:top-20 z-30 bg-[hsl(var(--gold))] border-b border-[hsl(var(--navy)/0.2)]">
-            <div className="max-w-[1440px] mx-auto px-6 lg:px-12 py-2.5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <BarChart2 className="w-4 h-4 text-[hsl(var(--navy))]" />
-                <span className="text-xs font-medium text-[hsl(var(--navy))]" style={{ fontFamily: 'var(--font-sans)' }}>
-                  {compareIds.length} aircraft selected for comparison
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setCompareIds([])}
-                  className="text-xs text-[hsl(var(--navy)/0.6)] hover:text-[hsl(var(--navy))] transition-colors"
-                  style={{ fontFamily: 'var(--font-sans)' }}
-                >
-                  Clear
-                </button>
-                <Link
-                  to={`/aircraft-exchange/compare?ids=${compareIds.join(',')}`}
-                  className="flex items-center gap-1.5 px-4 py-1.5 text-xs tracking-[0.15em] uppercase bg-[hsl(var(--navy))] text-[hsl(var(--ivory))] hover:bg-[hsl(var(--navy)/0.8)] transition-colors"
-                  style={{ fontFamily: 'var(--font-sans)' }}
-                >
-                  Compare <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Main content */}
-        <section className="bg-[hsl(var(--ivory))] py-10">
-          <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-            {/* Filters */}
-            <div className="mb-6">
-              <AircraftFiltersPanel
-                filters={filters}
-                onChange={setFilters}
-                totalCount={pagination?.total ?? 0}
-              />
-            </div>
-
-            {/* Grid */}
-            {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="bg-white border border-[hsl(var(--gold)/0.3)] animate-pulse" style={{ borderRadius: '2px' }}>
-                    <div className="aspect-video bg-[hsl(var(--muted))]" />
-                    <div className="p-5 space-y-3">
-                      <div className="h-4 bg-[hsl(var(--muted))] rounded w-2/3" />
-                      <div className="h-3 bg-[hsl(var(--muted))] rounded w-1/3" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : aircraft.length === 0 ? (
-              <div className="py-20 text-center">
-                <p className="text-lg font-normal text-[hsl(var(--navy)/0.5)]" style={{ fontFamily: 'var(--font-heading)' }}>
-                  {aircraft_exchange.noResultsText}
-                </p>
-                <button
-                  onClick={() => setFilters({ page: '1', limit: '12' })}
-                  className="mt-4 text-xs tracking-[0.15em] uppercase text-[hsl(var(--gold))] border-b border-[hsl(var(--gold)/0.4)] pb-0.5"
-                  style={{ fontFamily: 'var(--font-sans)' }}
-                >
-                  Clear filters
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {aircraft.map(a => (
-                  <AircraftCard
-                    key={a.id}
-                    aircraft={a}
-                    compareIds={compareIds}
-                    onToggleCompare={toggleCompare}
-                  />
-                ))}
-              </div>
+        <section className="house-wrap py-8 lg:py-12" aria-label="Aircraft results">
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <button className={action} aria-pressed={!savedOnly} onClick={() => setSavedOnly(false)}>Browse</button>
+            <button className={action} aria-pressed={savedOnly} onClick={() => { if (mapView) setView('grid'); setSavedOnly(true); }}>Saved aircraft ({saved.length})</button>
+            {compareIds.length > 0 && (
+              <>
+                <Link className={action} to={`/aircraft-exchange/compare?ids=${compareIds.join(',')}`}>Compare ({compareIds.length})</Link>
+                <button className="min-h-11 px-2 text-sm underline" onClick={() => setCompareIds([])}>Clear comparison</button>
+              </>
             )}
-
-            {/* Pagination */}
-            {pagination && pagination.pages > 1 && (
-              <div className="mt-10 flex items-center justify-center gap-2">
-                {Array.from({ length: pagination.pages }, (_, i) => i + 1).map(p => (
-                  <button
-                    key={p}
-                    onClick={() => setFilters(f => ({ ...f, page: String(p) }))}
-                    className={[
-                      'w-8 h-8 text-xs transition-all duration-200',
-                      p === pagination.page
-                        ? 'bg-[hsl(var(--navy))] text-[hsl(var(--ivory))]'
-                        : 'border border-[hsl(var(--gold)/0.4)] text-[hsl(var(--navy)/0.6)] hover:border-[hsl(var(--navy))] hover:text-[hsl(var(--navy))]',
-                    ].join(' ')}
-                    style={{ fontFamily: 'var(--font-sans)' }}
-                  >
-                    {p}
+          </div>
+          {!savedOnly && (
+            <>
+              <AircraftFiltersPanel filters={filters} onChange={update} />
+              <div className="my-3 flex flex-wrap items-center gap-2">
+                {active.map(key => (
+                  <button key={key} className={action} onClick={() => update({ ...filters, [key]: undefined, page: '1' })}>
+                    {collectionFilterLabels[key]} · {key === 'altivelor_verified' ? 'Verified' : filters[key]}
+                    <X className="ml-1 shrink-0" size={14} aria-hidden="true" />
                   </button>
                 ))}
+                {active.length > 0 && <button className="min-h-11 px-2 text-sm underline" onClick={() => update({ sort: filters.sort })}>Clear filters</button>}
+                {savedQuery && !searches.includes(savedQuery) && (
+                  <button className={action} onClick={() => {
+                    setSearches([savedQuery, ...searches].slice(0, 24));
+                    setNotice('Search saved in this browser.');
+                  }}>Save search</button>
+                )}
               </div>
-            )}
+              {searches.length > 0 && (
+                <details className="mb-4 border-b border-[hsl(var(--gold))] pb-2 text-sm">
+                  <summary className="cursor-pointer py-2">Saved searches ({searches.length})</summary>
+                  <ul>{searches.map(query => {
+                    const savedFilters = readCollectionFilters(new URLSearchParams(query));
+                    const label = collectionFilterKeys.filter(key => savedFilters[key])
+                      .map(key => `${collectionFilterLabels[key]} · ${savedFilters[key]}`).join(', ') || 'All aircraft';
+                    return <li key={query} className="flex flex-wrap gap-x-3">
+                      <button className="min-h-11 text-left underline" onClick={() => update(savedFilters)}>
+                        {label}{savedFilters.sort ? ` · Sort by ${savedFilters.sort}` : ''}
+                      </button>
+                      <button className="min-h-11 underline" aria-label={`Remove saved search ${label}`}
+                        onClick={() => setSearches(searches.filter(value => value !== query))}>Remove</button>
+                    </li>;
+                  })}</ul>
+                </details>
+              )}
+            </>
+          )}
+
+          <p className="sr-only" role="status">{notice}</p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p role="status" className="text-sm">
+              {loading ? 'Searching the collection…' : error ? 'Collection unavailable' : `${pagination?.total ?? 0} aircraft`}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {!savedOnly && <label className="text-sm">Sort by{' '}
+                <select className="min-h-11 border border-current bg-transparent px-2" value={filters.sort ?? 'featured'}
+                  onChange={event => update({ ...filters, sort: event.target.value, page: '1' })}>
+                  <option value="featured">Featured</option><option value="newest">Newest year</option>
+                  <option value="range">Longest range</option><option value="price">Lowest price</option>
+                </select>
+              </label>}
+              <button className={action} aria-pressed={view === 'grid'} onClick={() => setView('grid')}>Grid</button>
+              <button className={action} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
+              {!savedOnly && <button className={action} aria-pressed={mapView} onClick={() => setView('map')}>Map</button>}
+            </div>
           </div>
+
+          {!loading && (error ? (
+            <div className="py-8">
+              <p>The collection could not load. Your search is still available.</p>
+              <button className={`${action} mt-3`} onClick={() => setRetry(value => value + 1)}>Try again</button>
+            </div>
+          ) : aircraft.length === 0 ? (
+            <div className="py-8">
+              <p>{savedOnly ? 'No saved aircraft are available in the collection.' : active.length ? aircraft_exchange.noResultsText : 'There are no public listings available today.'}</p>
+              <Link className="house-link" to="/virtual-showroom">Explore aircraft models in the Showroom <ArrowRight size={14} /></Link>
+            </div>
+          ) : (
+            <>
+              {mapView && <Suspense fallback={<p role="status">Loading map…</p>}>
+                <CollectionMap regions={data?.regions ?? []} selected={filters.location_region}
+                  onSelect={region => update({ ...filters, location_region: region, page: '1' })} />
+              </Suspense>}
+              <div className={view === 'list' ? 'grid gap-5' : 'grid gap-5 md:grid-cols-2 xl:grid-cols-3'}>
+                {aircraft.map(item => (
+                  <AircraftCard key={item.id} aircraft={item} compact={view === 'list'}
+                    saved={saved.includes(item.id)} onToggleSaved={() => toggleSaved(item.id)}
+                    compareIds={compareIds} onToggleCompare={id => setCompareIds(compareIds.includes(id)
+                      ? compareIds.filter(value => value !== id) : [...compareIds, id].slice(0, 4))} />
+                ))}
+              </div>
+            </>
+          ))}
+
+          {!loading && !error && !savedOnly && pagination && pagination.pages > 1 && (
+            <nav aria-label="Results pages" className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
+              <button className={action} disabled={pagination.page <= 1}
+                onClick={() => update({ ...filters, page: String(pagination.page - 1) })}>Previous</button>
+              <span>Page {pagination.page} of {pagination.pages}</span>
+              <button className={action} disabled={pagination.page >= pagination.pages}
+                onClick={() => update({ ...filters, page: String(pagination.page + 1) })}>Next</button>
+            </nav>
+          )}
         </section>
       </main>
     </>

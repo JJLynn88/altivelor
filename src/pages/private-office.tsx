@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
+import { Link } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Shield, Landmark, UserCheck, Users, Settings, Plane,
@@ -405,6 +406,11 @@ export default function PrivateOfficePage() {
                 >
                   Explore services
                 </a>
+                {import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true' && (
+                  <Link to="/partner-alliance?from=reserve#member-benefits" className="inline-flex items-center gap-2 px-7 py-3.5 text-[hsl(var(--gold))] text-[10px] tracking-[0.2em] uppercase hover:underline underline-offset-4">
+                    Preview Reserve introductions <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </motion.div>
             {HERO_CABIN && (

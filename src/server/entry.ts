@@ -17,6 +17,7 @@ import admin__media__upload__post from "./api/admin/media/upload/POST";
 import admin__media__assets__get from "./api/admin/media/assets/GET";
 import admin__media__approve__post from "./api/admin/media/approve/POST";
 import admin__media__reject__post from "./api/admin/media/reject/POST";
+import commercialReadiness from "./api/admin/commercial-readiness/GET.js";
 import admin__aviation_completeness__get from "./api/admin/aviation/completeness/GET";
 import aircraft__get from "./api/aircraft/GET";
 import aircraft__compare__get from "./api/aircraft/compare/GET";
@@ -31,7 +32,7 @@ import escrow__consultation__post from "./api/escrow/consultation/POST";
 import escrow__demo_transaction__get from "./api/escrow/demo-transaction/GET";
 import exchange__buyers__post from "./api/exchange/buyers/POST";
 import exchange__listings__post from "./api/exchange/listings/POST";
-import exchange__listings__photos__post from "./api/exchange/listings/photos/POST";
+import exchange__listings__photos__post, { requirePrivateListingMedia } from "./api/exchange/listings/photos/POST";
 import exchange__listings__submit__post from "./api/exchange/listings/submit/POST";
 import exchange__listings__status__post from "./api/exchange/listings/status/POST";
 import verification__reviewer__grants__post from "./api/verification/reviewer/grants/POST";
@@ -75,6 +76,7 @@ import {
 import { loadIndexNowKey } from "./indexnow-key";
 import { isSystemHost } from "./seo-host";
 import { llmsTxtHandler } from "./llms-txt";
+import { recordViewing, reviewViewings, reviewListingIntake, recordListingReview } from './api/private-viewings/handlers.js';
 import { requireAdminKey } from './middleware/adminAuth.js';
 import {
   authRateLimit,
@@ -317,6 +319,8 @@ const app = express();
 // A hop count prevents IP spoofing via X-Forwarded-For header injection.
 app.set("trust proxy", 1);
 
+app.post("/api/exchange/listings/photos", uploadRateLimit, requirePrivateListingMedia, express.json({ limit: "15mb" }), exchange__listings__photos__post);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -334,6 +338,7 @@ app.get("/api/admin/media/assets", requireAdminKey, admin__media__assets__get);
 app.post("/api/admin/media/approve", requireAdminKey, admin__media__approve__post);
 app.post("/api/admin/media/reject", requireAdminKey, admin__media__reject__post);
 app.get("/api/admin/aviation/completeness", requireAdminKey, admin__aviation_completeness__get);
+app.get("/api/admin/commercial-readiness", commercialReadiness);
 app.get("/api/aircraft", aircraft__get);
 app.get("/api/aircraft/compare", aircraft__compare__get);
 app.get("/api/aircraft/:id", aircraft__id__get);
@@ -351,12 +356,15 @@ app.post("/api/exchange/listings/submit", submissionRateLimit, exchange__listing
 app.post("/api/exchange/listings/status", submissionRateLimit, exchange__listings__status__post);
 app.post("/api/verification/reviewer/grants", submissionRateLimit, verification__reviewer__grants__post);
 app.post("/api/verification/reviewer/grants/revoke", submissionRateLimit, verification__reviewer__grants__revoke__post);
-app.post("/api/exchange/listings/photos", uploadRateLimit, exchange__listings__photos__post);
 app.get("/api/exchange/mandates", exchange__mandates__get);
 app.post("/api/exchange/mandates", exchange__mandates__post);
 app.post("/api/exchange/mandates/respond", exchange__mandates__respond__post);
 app.post("/api/exchange/sellers", submissionRateLimit, exchange__sellers__post);
 app.get("/api/health", health__get);
+app.post("/api/private-viewings", submissionRateLimit, recordViewing);
+app.get("/api/private-viewings", reviewViewings);
+app.get("/api/private-review/listings", reviewListingIntake);
+app.post("/api/private-review/listings/:id/events", recordListingReview);
 app.post("/api/inquiries", inquiryRateLimit, inquiries__post);
 app.get("/api/market-intelligence/passport", market_intelligence__passport__get);
 app.post("/api/market-intelligence/passport", market_intelligence__passport__post);

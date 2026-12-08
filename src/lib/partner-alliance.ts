@@ -2,7 +2,7 @@
  * Partner Alliance domain core (Directive 049 / Issue #26).
  *
  * Pure functions over an in-memory store so the same rules can back a server adapter later. Nothing here
- * contacts a partner: every partner is a clearly fictional demonstration partner and no agreement exists.
+ * contacts a partner. The prospective partner configuration supports sandbox rehearsal while onboarding is pending.
  * Rules enforced: server-style identity (callers pass the actor, never trust the payload), partner tenant
  * isolation, field-level consent minimisation, consent withdrawal that blocks further disclosure,
  * idempotent submission, an explicit state machine, audit events, export and deletion.
@@ -10,7 +10,7 @@
 
 export type PartnerCategory = 'hospitality' | 'residence-club' | 'fbo' | 'maintenance' | 'insurance' | 'finance';
 
-export type ConsentField = 'name' | 'email' | 'phone' | 'aircraftModel' | 'tripDetails' | 'notes';
+export type ConsentField = 'name' | 'email' | 'phone' | 'aircraftModel' | 'tripDetails' | 'notes' | 'interest';
 
 export interface Partner {
   id: string;
@@ -18,8 +18,7 @@ export interface Partner {
   category: PartnerCategory;
   summary: string;
   benefit: string;
-  /** Always demo until a written agreement and legal review exist. */
-  agreementStatus: 'demo-no-agreement';
+  agreementStatus: 'demo-no-agreement' | 'prospective-onboarding';
   /** The only fields this partner may ever receive, even with consent. */
   allowedFields: ConsentField[];
   requiredFields: ConsentField[];
@@ -33,6 +32,26 @@ export const DEMO_PARTNERS: readonly Partner[] = [
   { id: 'demo-insurance-broker', name: 'Demo Insurance Broker', category: 'insurance', summary: 'Fictional independent insurance broker; regulated services stay with the broker.', benefit: 'Illustrative: renewal review introduction', agreementStatus: 'demo-no-agreement', allowedFields: ['name', 'email', 'aircraftModel', 'notes'], requiredFields: ['name', 'email'] },
 ];
 
+export const THIRDHOME_INTERESTS = ['Property exchange information', 'Travel planning information'] as const;
+
+export const THIRDHOME_SANDBOX: Partner = {
+  id: 'thirdhome-sandbox',
+  name: 'THIRDHOME',
+  category: 'residence-club',
+  summary: 'Founder-confirmed prospective relationship. Agreements, onboarding and technical integration are pending.',
+  benefit: 'Rehearse an introduction for property exchange or travel planning inquiries.',
+  agreementStatus: 'prospective-onboarding',
+  allowedFields: ['interest'],
+  requiredFields: ['interest'],
+};
+
+export type ReferralSource = 'altivelor-one' | 'reserve' | 'partner-alliance';
+
+export function referralSource(value: string | null): ReferralSource {
+  if (value === 'altivelor-one' || value === 'reserve') return value;
+  return 'partner-alliance';
+}
+
 export const CONSENT_FIELD_LABELS: Record<ConsentField, string> = {
   name: 'Name',
   email: 'Email address',
@@ -40,6 +59,7 @@ export const CONSENT_FIELD_LABELS: Record<ConsentField, string> = {
   aircraftModel: 'Aircraft model',
   tripDetails: 'Trip details',
   notes: 'Message to the partner',
+  interest: 'Introduction interest',
 };
 
 export type ReferralState = 'draft' | 'submitted' | 'acknowledged' | 'fulfilled' | 'declined' | 'withdrawn';
@@ -62,6 +82,7 @@ export interface Referral {
   ownerId: string;
   partnerId: string;
   state: ReferralState;
+  source: ReferralSource;
   idempotencyKey: string;
   consentedFields: ConsentField[];
   /** Private to the owner's tenant; only consentedFields may be shown to the partner. */
@@ -78,7 +99,7 @@ export interface AllianceStore {
 export const createStore = (): AllianceStore => ({ referrals: [], audit: [] });
 
 export class AllianceError extends Error {
-  constructor(public code: 'unknown-partner' | 'consent-required' | 'forbidden' | 'invalid-transition' | 'not-found', message: string) {
+  constructor(public code: 'unknown-partner' | 'invalid-interest' | 'consent-required' | 'forbidden' | 'invalid-transition' | 'not-found', message: string) {
     super(message);
   }
 }
@@ -93,7 +114,9 @@ const TRANSITIONS: Record<ReferralState, { to: ReferralState; by: Actor['role'][
 };
 
 const actorLabel = (actor: Actor) => (actor.role === 'owner' ? `owner:${actor.ownerId}` : actor.role === 'partner' ? `partner:${actor.partnerId}` : 'admin');
-const findPartner = (partnerId: string) => DEMO_PARTNERS.find((partner) => partner.id === partnerId);
+const findPartner = (partnerId: string) => partnerId === THIRDHOME_SANDBOX.id
+  ? THIRDHOME_SANDBOX
+  : DEMO_PARTNERS.find((partner) => partner.id === partnerId);
 
 function record(store: AllianceStore, referral: Referral, actor: Actor, from: ReferralState | null, now: string) {
   store.audit.push({ at: now, referralId: referral.id, actor: actorLabel(actor), from, to: referral.state });
@@ -107,6 +130,7 @@ export interface SubmitInput {
   values: Partial<Record<ConsentField, string>>;
   /** Fields the owner explicitly agreed to share. */
   consent: ConsentField[];
+  source?: ReferralSource;
   now?: string;
 }
 
@@ -123,6 +147,10 @@ export function submitReferral(store: AllianceStore, input: SubmitInput): Referr
   const missing = partner.requiredFields.filter((field) => !consented.includes(field) || !input.values[field]?.trim());
   if (missing.length) throw new AllianceError('consent-required', `Consent and a value are required for: ${missing.join(', ')}.`);
 
+  if (partner.id === THIRDHOME_SANDBOX.id && !THIRDHOME_INTERESTS.some(interest => interest === input.values.interest)) {
+    throw new AllianceError('invalid-interest', 'Choose a listed introduction interest.');
+  }
+
   const payload: Referral['payload'] = {};
   for (const field of consented) {
     const value = input.values[field]?.trim();
@@ -130,10 +158,11 @@ export function submitReferral(store: AllianceStore, input: SubmitInput): Referr
   }
 
   const referral: Referral = {
-    id: `ref-${store.referrals.length + 1}`,
+    id: `ref-${crypto.randomUUID()}`,
     ownerId: input.ownerId,
     partnerId: partner.id,
     state: 'submitted',
+    source: input.source ?? 'partner-alliance',
     idempotencyKey: input.idempotencyKey,
     consentedFields: consented,
     payload,
@@ -171,6 +200,7 @@ export function transitionReferral(store: AllianceStore, referralId: string, act
 
 export interface PartnerReferralView {
   id: string;
+  source: ReferralSource;
   state: ReferralState;
   fields: Partial<Record<ConsentField, string>>;
   updatedAt: string;
@@ -183,6 +213,7 @@ export function partnerView(store: AllianceStore, partnerId: string): PartnerRef
     .filter((r) => r.partnerId === partnerId)
     .map((r) => ({
       id: r.id,
+      source: r.source,
       state: r.state,
       updatedAt: r.updatedAt,
       fields: r.state === 'withdrawn'

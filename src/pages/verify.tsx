@@ -17,6 +17,7 @@ interface VerificationEntry {
 interface StatusResponse {
   subject: string;
   verifications: VerificationEntry[];
+  approval: { approved: boolean; criteriaVersion: string | null; missing: string[] };
   disclaimer: string;
 }
 
@@ -35,12 +36,6 @@ const STATUS_LABELS: Record<GrantStatus, string> = {
 
 const PUBLIC_ID = /^[A-Za-z0-9_-]{8,40}$/;
 
-/** Mirrors the server rule: the Approved mark needs active authority and aircraft identity grants. */
-function isApprovedListing(entries: readonly VerificationEntry[]): boolean {
-  const active = new Set(entries.filter((entry) => entry.status === 'active').map((entry) => entry.dimension));
-  return active.has('authority') && active.has('aircraft_identity');
-}
-
 export default function VerifyPage() {
   const { subjectId = '' } = useParams();
   const [data, setData] = useState<StatusResponse | null>(null);
@@ -49,6 +44,8 @@ export default function VerifyPage() {
   const validId = PUBLIC_ID.test(subjectId);
 
   useEffect(() => {
+    setError(null);
+    setQr(null);
     if (!validId) return;
     let cancelled = false;
     fetch(`/api/verification/status/${encodeURIComponent(subjectId)}`, { cache: 'no-store' })
@@ -66,8 +63,9 @@ export default function VerifyPage() {
     return () => { cancelled = true; };
   }, [subjectId, validId]);
 
-  const entries = data?.verifications ?? [];
-  const approved = isApprovedListing(entries);
+  const current = data?.subject === subjectId ? data : null;
+  const entries = current?.verifications ?? [];
+  const approved = current?.approval?.approved === true;
   const embed = `<a href="https://altivelor.com/verify/${subjectId}">Altivelor verification status</a>`;
 
   return (
@@ -84,7 +82,7 @@ export default function VerifyPage() {
           {!validId && <p role="alert" className="mt-6 text-sm">This verification link is not valid.</p>}
           {error && <p role="alert" className="mt-6 text-sm text-[hsl(var(--destructive))]">{error}</p>}
 
-          {validId && data && (
+          {validId && current && (
             <section aria-live="polite" className="mt-8">
               <p className="border border-[hsl(var(--gold)/0.4)] px-4 py-3 text-sm uppercase tracking-[0.15em]">
                 {approved ? 'Altivelor Approved — current' : 'Not currently Altivelor Approved'}
@@ -95,7 +93,10 @@ export default function VerifyPage() {
                 <ul className="mt-6 divide-y divide-[hsl(var(--gold)/0.2)] border-y border-[hsl(var(--gold)/0.2)]">
                   {entries.map((entry) => (
                     <li key={`${entry.dimension}-${entry.issuedAt}`} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
-                      <span>{DIMENSION_LABELS[entry.dimension] ?? entry.dimension}</span>
+                      <div>
+                        <p>{DIMENSION_LABELS[entry.dimension] ?? entry.dimension}</p>
+                        <p className="text-xs text-[hsl(var(--ivory)/0.75)]">Scope: {entry.scope} · reviewed {entry.issuedAt.slice(0, 10)}</p>
+                      </div>
                       <span className="text-[hsl(var(--ivory)/0.7)]">
                         {STATUS_LABELS[entry.status]} · criteria {entry.criteriaVersion} · expires {entry.expiresAt.slice(0, 10)}
                       </span>
@@ -103,7 +104,10 @@ export default function VerifyPage() {
                   ))}
                 </ul>
               )}
-              <p className="mt-6 text-xs text-[hsl(var(--ivory)/0.6)]">{data.disclaimer}</p>
+              {current.approval?.missing.length > 0 && (
+                <p className="mt-6 text-sm">Required current checks: {current.approval.missing.map(dimension => DIMENSION_LABELS[dimension] ?? dimension).join(', ')}. Approval uses a single criteria version.</p>
+              )}
+              <p className="mt-6 text-xs text-[hsl(var(--ivory)/0.75)]">{current.disclaimer}</p>
 
               <div className="mt-8 flex flex-wrap items-start gap-6">
                 {qr && <img src={qr} alt="QR code linking to this live verification page" width={96} height={96} className="bg-white p-1" />}

@@ -17,13 +17,13 @@
  * validation by a qualified aviation advisor before any acquisition decision.
  */
 
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { aircraftPath, charterPath } from '@/lib/aircraft-assets';
+import { useState, useCallback, useRef, useEffect, useId } from 'react';
+import { aircraftPath, charterPath, comparePath, ownershipPath } from '@/lib/aircraft-assets';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useSearchParams } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Plane, MapPin, Users, Plus, ChevronRight,
+  Plane, MapPin, Users, ChevronRight,
   Search, X, Info, ArrowRight, ChevronDown,
   BarChart2, Clock, Ruler, Star, CheckCircle,
 } from 'lucide-react';
@@ -38,6 +38,7 @@ import {
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import MissionMap from '@/components/MissionMap';
+import { AIRPORT_COORDINATE_SOURCE, DEFAULT_SCREENING_MARGIN_PCT, screeningRange, searchMissionLocations } from '@/lib/mission-screening';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -53,6 +54,8 @@ interface Destination {
 
 interface TravelProfile {
   homeCity: City | null;
+  screeningMarginPct: number;
+  preferredFbo: string;
   destinations: Destination[];
   maxPassengers: number;
   maxBudgetUsdM: number | null;
@@ -77,7 +80,7 @@ interface RouteAnalysis {
 interface ProfileSummary {
   longestRouteNm: number;
   longestRouteCityName: string;
-  /** Screening range = longest route × (1 + SCREENING_MARGIN).
+  /** Screening range = longest route × (1 + selected screening margin).
    *  Used for preliminary range pass/fail only. Mission coverage uses per-route analysis. */
   screeningRangeNm: number;
   totalAnnualHours: number;
@@ -117,8 +120,6 @@ interface AircraftRecommendation {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const SCREENING_MARGIN = 0.10;
-
 function generateId(): string {
   return Math.random().toString(36).slice(2, 9);
 }
@@ -137,7 +138,7 @@ function analyzeProfile(profile: TravelProfile): ProfileSummary | null {
     const distanceNm = Math.round(
       haversineNm(profile.homeCity!.lat, profile.homeCity!.lon, dest.city.lat, dest.city.lon)
     );
-    const distanceWithMarginNm = Math.round(distanceNm * (1 + SCREENING_MARGIN));
+    const distanceWithMarginNm = screeningRange(distanceNm, profile.screeningMarginPct);
     // Profile-level estimate only — uses 400 KTAS as a neutral baseline.
     // Per-aircraft flight hours are computed in recommendAircraft using maxCruiseSpeedKtas.
     const hoursPerLeg = distanceNm / 400 + 0.5;
@@ -163,7 +164,7 @@ function analyzeProfile(profile: TravelProfile): ProfileSummary | null {
     longestRouteNm: longestRoute.distanceNm,
     longestRouteCityName: longestRoute.cityName,
     // P5: consistent formula — required range = route distance × (1 + margin)
-    screeningRangeNm: Math.round(longestRoute.distanceNm * (1 + SCREENING_MARGIN)),
+    screeningRangeNm: screeningRange(longestRoute.distanceNm, profile.screeningMarginPct),
     totalAnnualHours: Math.round(totalAnnualHours * 10) / 10,
     totalAnnualTrips,
     maxPassengers: profile.maxPassengers,
@@ -296,9 +297,11 @@ interface CitySearchProps {
   placeholder?: string;
   label?: string;
   dark?: boolean;
+  unavailableReason?: (city: City) => string | undefined;
 }
 
-function CitySearch({ value, onChange, placeholder = 'Search cities…', label, dark = false }: CitySearchProps) {
+function CitySearch({ value, onChange, placeholder = 'Search cities…', label, dark = false, unavailableReason }: CitySearchProps) {
+  const inputId = useId();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<City[]>([]);
   const [open, setOpen] = useState(false);
@@ -306,7 +309,7 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
 
   useEffect(() => {
     if (query.length >= 2) {
-      setResults(searchCities(query, 8));
+      setResults(searchMissionLocations(query, 8));
       setOpen(true);
     } else {
       setResults([]);
@@ -334,7 +337,7 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
   return (
     <div ref={ref} className="relative">
       {label && (
-        <label className={`block text-[9px] tracking-[0.15em] uppercase mb-1 ${dark ? 'text-[hsl(var(--gold)/0.7)]' : 'text-[hsl(var(--muted-foreground))]'}`}
+        <label htmlFor={value ? undefined : inputId} className={`block text-[9px] tracking-[0.15em] uppercase mb-1 ${dark ? 'text-[hsl(var(--gold)/0.7)]' : 'text-[hsl(var(--muted-foreground))]'}`}
           style={{ fontFamily: 'var(--font-sans)' }}>
           {label}
         </label>
@@ -345,7 +348,7 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
             <MapPin className={`w-3.5 h-3.5 shrink-0 ${dark ? 'text-[hsl(var(--gold))]' : 'text-[hsl(var(--gold))]'}`} />
             <span className="truncate font-medium">{formatCity(value)}</span>
           </div>
-          <button onClick={() => onChange(null)} className={`ml-2 shrink-0 ${dark ? 'text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--ivory))]' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--destructive))]'}`} aria-label="Clear">
+          <button onClick={() => onChange(null)} className={`ml-2 shrink-0 ${dark ? 'text-[hsl(var(--ivory)/0.4)] hover:text-[hsl(var(--ivory))]' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--destructive))]'}`} aria-label={label ? `Clear ${label.toLowerCase()}` : 'Clear'}>
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -353,10 +356,12 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
         <div className="relative">
           <Search className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ${dark ? 'text-[hsl(var(--gold)/0.5)]' : 'text-[hsl(var(--muted-foreground))]'}`} />
           <input
+            id={inputId}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setOpen(true)}
+            onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}
             placeholder={placeholder}
             className={inputBase}
           />
@@ -371,16 +376,20 @@ function CitySearch({ value, onChange, placeholder = 'Search cities…', label, 
             transition={{ duration: 0.12 }}
             className="absolute z-50 top-full mt-1 w-full shadow-lg max-h-52 overflow-y-auto"
             style={{ background: dark ? 'hsl(var(--navy-deep))' : 'white', border: `1px solid ${dark ? 'hsl(var(--gold)/0.3)' : 'hsl(var(--border))'}`, borderRadius: '2px' }}>
-            {results.map((city) => (
-              <button key={city.id} onClick={() => handleSelect(city)}
-                className={`w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors ${dark ? 'text-[hsl(var(--ivory))] hover:bg-[hsl(var(--navy))]' : 'hover:bg-[hsl(var(--muted))]'}`}>
+            {results.map((city) => {
+              const reason = unavailableReason?.(city);
+              return (
+              <button key={city.id} type="button" disabled={Boolean(reason)} onClick={() => handleSelect(city)}
+                className={`w-full text-left px-3 py-2 text-sm flex flex-wrap items-center gap-x-2 gap-y-1 transition-colors disabled:opacity-60 ${dark ? 'text-[hsl(var(--ivory))] enabled:hover:bg-[hsl(var(--navy))]' : 'enabled:hover:bg-[hsl(var(--muted))]'}`}>
                 <MapPin className={`w-3 h-3 shrink-0 ${dark ? 'text-[hsl(var(--gold)/0.6)]' : 'text-[hsl(var(--muted-foreground))]'}`} />
                 <span className="font-medium">{city.name}</span>
                 <span className={`text-xs ${dark ? 'text-[hsl(var(--ivory)/0.45)]' : 'text-[hsl(var(--muted-foreground))]'}`}>
                   {city.state ? `${city.state}, ` : ''}{city.country}
                 </span>
+                {reason && <span className="basis-full pl-5 text-xs">{reason}</span>}
               </button>
-            ))}
+              );
+            })}
           </motion.div>
         )}
         {open && query.length >= 2 && results.length === 0 && !value && (
@@ -452,6 +461,8 @@ export default function MissionStudioPage() {
 
   const [profile, setProfile] = useState<TravelProfile>({
     homeCity: null,
+    screeningMarginPct: DEFAULT_SCREENING_MARGIN_PCT,
+    preferredFbo: '',
     destinations: [],
     maxPassengers: 4,
     maxBudgetUsdM: null,
@@ -464,15 +475,16 @@ export default function MissionStudioPage() {
     if (!fromCity) return;
     const matches = searchCities(fromCity, 1);
     if (matches.length > 0) {
-      setProfile((p) => ({ ...p, homeCity: matches[0] }));
+      const city = matches[0];
+      setProfile((p) => p.destinations.some((dest) => dest.city.id === city.id) ? p : { ...p, homeCity: city });
     }
   }, [fromCity]);
 
+  const [comparison, setComparison] = useState<string[]>([]);
   const [summary, setSummary] = useState<ProfileSummary | null>(null);
   const [recommendations, setRecommendations] = useState<AircraftRecommendation[]>([]);
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
   const [disclaimerExpanded, setDisclaimerExpanded] = useState(false);
-  const [destSearchCity, setDestSearchCity] = useState<City | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   // Live summary updates as profile changes
@@ -524,13 +536,6 @@ export default function MissionStudioPage() {
   const canAnalyze = profile.homeCity !== null && profile.destinations.length > 0;
   const CITIES_COUNT = CITIES.length;
 
-  function handleAddDestination() {
-    if (destSearchCity) {
-      addDestination(destSearchCity);
-      setDestSearchCity(null);
-    }
-  }
-
   // Budget display
   const budgetOptions = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100];
   const ageOptions = [5, 10, 15, 20, null] as const;
@@ -549,13 +554,13 @@ export default function MissionStudioPage() {
         {/* ── Cinematic Header ─────────────────────────────────────────── */}
         <section className="relative overflow-hidden" style={{ height: 'clamp(220px, 30vw, 340px)' }}>
           <img
-            src="/airo-assets/images/pages/mission-studio/hero"
-            alt="Private jet aircraft in hangar at sunset"
+            src="/media/hero/runway-sunset.jpg"
+            alt=""
             className="absolute inset-0 w-full h-full object-cover"
             loading="eager"
             fetchPriority="high"
             width={1920}
-            height={680}
+            height={1280}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[hsl(var(--navy-deep)/0.92)] via-[hsl(var(--navy)/0.75)] to-[hsl(var(--navy)/0.35)] pointer-events-none" />
           <div className="absolute inset-0 flex flex-col justify-end pb-8 px-6 lg:px-12 max-w-[1440px] mx-auto w-full">
@@ -569,6 +574,7 @@ export default function MissionStudioPage() {
               Discover the aircraft that fits your lifestyle, destinations and investment objectives.
             </p>
           </div>
+          <p className="absolute bottom-2 right-4 text-[10px] text-white/75">Altivelor concept image</p>
         </section>
 
 
@@ -631,6 +637,7 @@ export default function MissionStudioPage() {
                   onChange={(city) => setProfile((p) => ({ ...p, homeCity: city }))}
                   placeholder={`Search ${CITIES_COUNT} cities…`}
                   label="Primary home city"
+                  unavailableReason={(city) => profile.destinations.some((dest) => dest.city.id === city.id) ? 'Already a destination' : undefined}
                   dark
                 />
               </div>
@@ -706,24 +713,16 @@ export default function MissionStudioPage() {
                 )}
 
                 {/* Add destination */}
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <CitySearch
-                      value={destSearchCity}
-                      onChange={setDestSearchCity}
-                      placeholder="Add a destination…"
-                      dark
-                    />
-                  </div>
-                  <button
-                    onClick={handleAddDestination}
-                    disabled={!destSearchCity}
-                    className="flex items-center gap-1 px-3 py-2 text-xs font-medium transition-opacity disabled:opacity-30"
-                    style={{ background: 'hsl(var(--gold))', color: 'hsl(var(--navy-deep))', borderRadius: '2px' }}>
-                    <Plus className="w-3.5 h-3.5" />
-                    Add
-                  </button>
-                </div>
+                <CitySearch
+                  value={null}
+                  onChange={(city) => { if (city) addDestination(city); }}
+                  unavailableReason={(city) => {
+                    if (profile.homeCity?.id === city.id) return 'Selected as your home city';
+                    return profile.destinations.some((dest) => dest.city.id === city.id) ? 'Already a destination' : undefined;
+                  }}
+                  placeholder="Add a destination…"
+                  dark
+                />
               </div>
 
               {/* Requirements */}
@@ -826,6 +825,20 @@ export default function MissionStudioPage() {
                 </div>
               </div>
 
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-sm text-[hsl(var(--ivory))]">Preliminary range margin
+                  <select className="mt-1 block w-full bg-[hsl(var(--navy))] p-2" value={profile.screeningMarginPct}
+                    onChange={event => setProfile(current => ({ ...current, screeningMarginPct: Number(event.target.value) }))}>
+                    {[0, 5, 10, 15, 20, 25, 30, 40, 50].map(value => <option key={value} value={value}>{value}%</option>)}
+                  </select>
+                </label>
+                <label className="text-sm text-[hsl(var(--ivory))]">Preferred FBO
+                  <input className="mt-1 block w-full bg-[hsl(var(--navy))] p-2" maxLength={100} value={profile.preferredFbo}
+                    onChange={event => setProfile(current => ({ ...current, preferredFbo: event.target.value }))} />
+                </label>
+              </div>
+              {profile.homeCity?.airportElevationFt != null && <p className="text-xs text-[hsl(var(--ivory))]">Home airport elevation {profile.homeCity.airportElevationFt.toLocaleString()} ft MSL</p>}
+
               {/* Disclaimer (collapsible) */}
               <div style={{ borderTop: '1px solid hsl(var(--gold)/0.12)', paddingTop: '1rem' }}>
                 <button
@@ -845,7 +858,7 @@ export default function MissionStudioPage() {
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden">
                       <p className="mt-2 text-[10px] leading-relaxed" style={{ color: 'hsl(var(--ivory)/0.4)', fontFamily: 'var(--font-sans)' }}>
-                        {mission_studio.disclaimer} Distances are great-circle between city centers. The 10% screening margin is a preliminary acquisition comparison tool, not an operational fuel reserve. Annual hours estimated at 400 ktas average cruise speed plus 0.5 hr overhead per leg.
+                        {mission_studio.disclaimer} Distances use great-circle geometry between the selected airport locations or city centers. Elevation is reference information. The selected {profile.screeningMarginPct}% margin applies only to preliminary range screening. Operational reserves, runway performance and payload require professional validation. <a className="underline" href={AIRPORT_COORDINATE_SOURCE}>Airport data source</a>. Annual hours estimated at 400 ktas average cruise speed plus 0.5 hr overhead per leg.
                       </p>
                     </motion.div>
                   )}
@@ -900,6 +913,16 @@ export default function MissionStudioPage() {
             >
               <div className="max-w-5xl mx-auto px-6 space-y-10">
 
+                {comparison.length > 0 && (
+                  <section className="rounded border border-[hsl(var(--gold))] p-4" aria-label="Selected mission comparisons">
+                    <Link className="house-link" to={comparePath(comparison)}>Compare {comparison.length} selected aircraft</Link>
+                    <ul className="grid gap-2 text-sm md:grid-cols-2">
+                      {recommendations.filter(item => item.showroomId && comparison.includes(item.showroomId)).map(item => (
+                        <li key={item.id}>{item.fullName} · {item.missionCoveragePct}% range and seat screening coverage · {item.annualFlightHours} estimated hours per year</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 {/* Profile summary */}
                 <div>
                   <h2 className="text-2xl font-normal text-[hsl(var(--navy))] mb-6" style={{ fontFamily: 'var(--font-heading)' }}>
@@ -908,7 +931,7 @@ export default function MissionStudioPage() {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     {[
                       { label: 'Longest route', value: `${summary.longestRouteNm.toLocaleString()} NM`, sub: summary.longestRouteCityName, icon: Ruler },
-                      { label: 'Screening range', value: `${summary.screeningRangeNm.toLocaleString()} NM`, sub: '+10% acquisition margin', icon: Plane },
+                      { label: 'Screening range', value: `${summary.screeningRangeNm.toLocaleString()} NM`, sub: `+${profile.screeningMarginPct}% screening margin`, icon: Plane },
                       { label: 'Annual flight hours', value: `~${summary.totalAnnualHours} hrs`, sub: `${summary.totalAnnualTrips} round trips`, icon: Clock },
                       { label: 'Max passengers', value: `${summary.maxPassengers}`, sub: 'across all routes', icon: Users },
                     ].map(({ label, value, sub, icon: Icon }) => (
@@ -922,11 +945,35 @@ export default function MissionStudioPage() {
                   </div>
 
                   {/* Route table */}
-                  <div className="overflow-x-auto">
+                  <ul aria-label="Route breakdown" className="grid gap-2 lg:hidden">
+                    {summary.routes.map((route) => (
+                      <li key={route.destinationId} className="rounded border border-[hsl(var(--border))] bg-[hsl(var(--ivory))] p-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                          <h3 className="font-medium text-[hsl(var(--navy))]">{route.cityName}</h3>
+                          {route.charterCandidate && <span className="text-xs text-[hsl(var(--muted-foreground))]">Charter candidate</span>}
+                        </div>
+                        <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
+                          {[
+                            ['Distance', `${route.distanceNm.toLocaleString()} NM`],
+                            [`With ${profile.screeningMarginPct}% margin`, `${route.distanceWithMarginNm.toLocaleString()} NM`],
+                            ['Round trips per year', route.annualTrips],
+                            ['Passengers', route.passengers],
+                            ['Est. hours per year', route.annualHours],
+                          ].map(([label, value]) => (
+                            <div key={label}>
+                              <dt className="text-[hsl(var(--muted-foreground))]">{label}</dt>
+                              <dd className="mt-0.5 text-sm font-medium tabular-nums text-[hsl(var(--navy))]">{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="hidden overflow-x-auto lg:block">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-[hsl(var(--border))]">
-                          {['Destination', 'Distance', '+10% margin', 'Round trips/yr', 'Pax', 'Est. hrs/yr'].map((h) => (
+                          {['Destination', 'Distance', `+${profile.screeningMarginPct}% margin`, 'Round trips/yr', 'Pax', 'Est. hrs/yr'].map((h) => (
                             <th key={h} className={`py-2 ${h === 'Destination' ? 'text-left pr-4' : 'text-right pr-4'} text-xs font-medium text-[hsl(var(--muted-foreground))] uppercase tracking-wide`}>{h}</th>
                           ))}
                         </tr>
@@ -962,7 +1009,7 @@ export default function MissionStudioPage() {
                     Aircraft recommendations
                   </h2>
                   <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">
-                    Screening {SHOWROOM_AIRCRAFT.length} aircraft against your profile. Screening range: {summary.screeningRangeNm.toLocaleString()} NM (longest route + 10% margin).
+                    Screening {SHOWROOM_AIRCRAFT.length} aircraft against your profile. Screening range: {summary.screeningRangeNm.toLocaleString()} NM (longest route + {profile.screeningMarginPct}% margin).
                   </p>
 
                   <div className="space-y-4">
@@ -1018,13 +1065,22 @@ export default function MissionStudioPage() {
                           {rec.showroomId && (
                             <>
                               <Link to={aircraftPath(rec.showroomId)}
+                                state={{ missionAircraftId: rec.showroomId, missionAnnualHours: rec.annualFlightHours, missionOrigin: profile.homeCity ? formatCity(profile.homeCity) : undefined }}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-[hsl(var(--navy))] text-[hsl(var(--navy))] hover:bg-[hsl(var(--navy))] hover:text-white transition-colors">
                                 <Star className="w-3 h-3" />Explore Aircraft
                               </Link>
-                              <Link to={`/ownership-intelligence?aircraft=${encodeURIComponent(rec.fullName)}`}
+                              <Link to={ownershipPath(rec.showroomId)}
+                                state={{ missionAircraftId: rec.showroomId, missionAnnualHours: rec.annualFlightHours, missionOrigin: profile.homeCity ? formatCity(profile.homeCity) : undefined }}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--navy))] transition-colors">
                                 <BarChart2 className="w-3 h-3" />Ownership Costs
                               </Link>
+                              <button type="button" aria-pressed={comparison.includes(rec.showroomId)}
+                                disabled={comparison.length === 4 && !comparison.includes(rec.showroomId)}
+                                className="rounded border border-current px-3 py-1.5 text-xs aria-pressed:bg-[hsl(var(--navy))] aria-pressed:text-white disabled:opacity-50"
+                                onClick={() => {
+                                  const id = rec.showroomId!;
+                                  setComparison(selected => selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id].slice(0, 4));
+                                }}>Compare aircraft</button>
                               <Link to={charterPath(rec.showroomId)}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--navy))] transition-colors">
                                 <CheckCircle className="w-3 h-3" />Charter Economics

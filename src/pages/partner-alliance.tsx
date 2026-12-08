@@ -1,25 +1,30 @@
 import { useMemo, useState } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, Download, ShieldCheck, Trash2, Undo2 } from 'lucide-react';
 import {
-  CONSENT_FIELD_LABELS, DEMO_PARTNERS, AllianceError, createStore, deleteOwnerData, exportOwnerData, ownerView, partnerView,
-  submitReferral, transitionReferral, type AllianceStore, type ConsentField, type Partner, type ReferralState,
+  CONSENT_FIELD_LABELS, DEMO_PARTNERS, THIRDHOME_INTERESTS, THIRDHOME_SANDBOX, AllianceError, createStore, deleteOwnerData, exportOwnerData, ownerView, partnerView,
+  referralSource, submitReferral, transitionReferral, type AllianceStore, type ConsentField, type Partner, type ReferralState,
 } from '@/lib/partner-alliance';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 
 const OWNER_ID = 'demo-owner';
+const privateStage = import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true';
+const partners = privateStage ? [THIRDHOME_SANDBOX, ...DEMO_PARTNERS] : DEMO_PARTNERS;
+const SOURCE_LABEL = { 'altivelor-one': 'Altivelor One', reserve: 'Altivelor Reserve', 'partner-alliance': 'Partner Alliance' };
 const STATE_LABEL: Record<ReferralState, string> = { draft: 'Draft', submitted: 'Submitted', acknowledged: 'Acknowledged', fulfilled: 'Fulfilled', declined: 'Declined', withdrawn: 'Withdrawn' };
-const FIELD_ORDER: ConsentField[] = ['name', 'email', 'phone', 'aircraftModel', 'tripDetails', 'notes'];
+const FIELD_ORDER: ConsentField[] = ['name', 'email', 'phone', 'aircraftModel', 'tripDetails', 'notes', 'interest'];
 const inputClass = 'w-full border border-[hsl(var(--gold)/0.4)] bg-white px-3 py-2 text-sm text-[hsl(var(--navy))]';
 
 export default function PartnerAlliancePage() {
+  const [params] = useSearchParams();
+  const source = referralSource(params.get('from'));
   const [store, setStore] = useState<AllianceStore>(createStore);
   const [partner, setPartner] = useState<Partner | null>(null);
   const [values, setValues] = useState<Partial<Record<ConsentField, string>>>({});
   const [consent, setConsent] = useState<ConsentField[]>([]);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const [partnerSeat, setPartnerSeat] = useState<string>(DEMO_PARTNERS[0].id);
+  const [partnerSeat, setPartnerSeat] = useState<string>(partners[0].id);
   const [exported, setExported] = useState<string | null>(null);
   // One random key per opened form, so a double submit is idempotent without deriving the key from personal data.
   const [formKey, setFormKey] = useState('');
@@ -41,7 +46,7 @@ export default function PartnerAlliancePage() {
   const choose = (next: Partner) => {
     setPartner(next);
     setFormKey(crypto.randomUUID());
-    setConsent(next.requiredFields);
+    setConsent(next.agreementStatus === 'prospective-onboarding' ? [] : next.requiredFields);
     setValues({});
     setMessage(null);
     document.getElementById('referral-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -51,9 +56,9 @@ export default function PartnerAlliancePage() {
     event.preventDefault();
     if (!partner) return;
     run(() => {
-      submitReferral(store, { ownerId: OWNER_ID, partnerId: partner.id, idempotencyKey: formKey, values, consent });
+      const referral = submitReferral(store, { ownerId: OWNER_ID, partnerId: partner.id, idempotencyKey: formKey, values, consent, source });
       setPartner(null);
-      return `Introduction to ${partner.name} submitted. Only the fields you ticked were shared.`;
+      return `Sandbox introduction recorded for ${partner.name} through ${SOURCE_LABEL[referral.source]}.`;
     });
   };
 
@@ -72,21 +77,20 @@ export default function PartnerAlliancePage() {
           anything they deliver.
         </p>
         <div role="note" className="mt-6 border border-[hsl(var(--gold)/0.6)] bg-white p-4 text-xs leading-relaxed text-[hsl(var(--navy)/0.8)]">
-          <strong className="text-[hsl(var(--navy))]">Private sandbox — no real partners.</strong> Every partner below is fictional and no agreement, endorsement or
-          data sharing exists with any company. Nothing you enter leaves this browser tab. No flight credits, charter availability, billing or reward balances are offered.
+          <strong className="text-[hsl(var(--navy))]">Sandbox introductions.</strong> Requests stay in the browser tab. Demo providers are fictional. Prospective relationships are awaiting onboarding and agreements. Use synthetic information for rehearsals.
         </div>
 
-        <section aria-labelledby="directory" className="mt-12">
+        <section id="member-benefits" aria-labelledby="directory" className="mt-12">
           <h2 id="directory" className="mb-6 text-2xl text-[hsl(var(--navy))]" style={{ fontFamily: 'var(--font-heading)' }}>1 · Discover</h2>
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {DEMO_PARTNERS.map((entry) => (
+            {partners.map((entry) => (
               <article key={entry.id} className="flex flex-col border border-[hsl(var(--gold)/0.4)] bg-white p-5" data-partner={entry.id}>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[hsl(var(--gold))]">{entry.category.replace('-', ' ')} · demo</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[hsl(var(--gold))]">{entry.category.replace('-', ' ')} · {entry.agreementStatus === 'prospective-onboarding' ? 'onboarding pending' : 'demo'}</p>
                 <h3 className="mt-2 text-xl text-[hsl(var(--navy))]" style={{ fontFamily: 'var(--font-heading)' }}>{entry.name}</h3>
                 <p className="mt-2 flex-1 text-sm text-[hsl(var(--navy)/0.7)]">{entry.summary}</p>
                 <p className="mt-3 text-xs text-[hsl(var(--navy)/0.6)]">{entry.benefit}</p>
                 <button type="button" onClick={() => choose(entry)} className="mt-4 inline-flex items-center gap-2 self-start text-xs uppercase tracking-widest text-[hsl(var(--navy))] underline-offset-4 hover:underline">
-                  Request an introduction <ArrowRight size={14} aria-hidden="true" />
+                  {entry.agreementStatus === 'prospective-onboarding' ? 'Rehearse THIRDHOME introduction' : 'Request an introduction'} <ArrowRight size={14} aria-hidden="true" />
                 </button>
               </article>
             ))}
@@ -100,7 +104,7 @@ export default function PartnerAlliancePage() {
           ) : (
             <form onSubmit={submit} className="max-w-2xl border border-[hsl(var(--gold)/0.4)] bg-white p-6">
               <p className="mb-1 text-sm font-medium text-[hsl(var(--navy))]">Introduction to {partner.name}</p>
-              <p className="mb-5 text-xs text-[hsl(var(--navy)/0.65)]">Tick only what you are willing to share. Required fields are marked. You can withdraw at any time and the shared details are erased.</p>
+              <p className="mb-5 text-xs text-[hsl(var(--navy)/0.65)]">Choose which fields the partner preview can display. Required fields are marked. Withdrawal erases the shared details.</p>
               <div className="space-y-4">
                 {FIELD_ORDER.filter((field) => partner.allowedFields.includes(field)).map((field) => {
                   const required = partner.requiredFields.includes(field);
@@ -110,11 +114,16 @@ export default function PartnerAlliancePage() {
                       <div className="mb-1 flex items-center justify-between">
                         <label htmlFor={`field-${field}`} className="text-xs uppercase tracking-[0.12em] text-[hsl(var(--navy)/0.7)]">{CONSENT_FIELD_LABELS[field]}{required && ' *'}</label>
                         <label className="flex items-center gap-2 text-xs text-[hsl(var(--navy)/0.7)]">
-                          <input type="checkbox" checked={shared} disabled={required} onChange={(e) => setConsent((current) => e.target.checked ? [...current, field] : current.filter((item) => item !== field))} />
-                          Share with partner
+                          <input type="checkbox" checked={shared} disabled={required && field !== 'interest'} onChange={(e) => setConsent((current) => e.target.checked ? [...current, field] : current.filter((item) => item !== field))} />
+                          Show in partner preview
                         </label>
                       </div>
-                      {field === 'aircraftModel' ? (
+                      {field === 'interest' ? (
+                        <select id="field-interest" className={inputClass} required value={values.interest ?? ''} onChange={(e) => setValues({ ...values, interest: e.target.value })}>
+                          <option value="">Select an interest</option>
+                          {THIRDHOME_INTERESTS.map((interest) => <option key={interest}>{interest}</option>)}
+                        </select>
+                      ) : field === 'aircraftModel' ? (
                         <select id={`field-${field}`} className={inputClass} value={values[field] ?? ''} onChange={(e) => setValues({ ...values, [field]: e.target.value })}>
                           <option value="">Select a model</option>
                           {SHOWROOM_AIRCRAFT.map((aircraft) => <option key={aircraft.id} value={aircraft.fullName}>{aircraft.fullName}</option>)}
@@ -146,12 +155,12 @@ export default function PartnerAlliancePage() {
           ) : (
             <ul className="space-y-3">
               {mine.map((referral) => {
-                const name = DEMO_PARTNERS.find((entry) => entry.id === referral.partnerId)?.name;
+                const name = partners.find((entry) => entry.id === referral.partnerId)?.name;
                 return (
                   <li key={referral.id} data-referral={referral.id} className="flex flex-wrap items-center justify-between gap-3 border border-[hsl(var(--gold)/0.4)] bg-white p-4 text-sm">
                     <div>
                       <p className="font-medium text-[hsl(var(--navy))]">{name}</p>
-                      <p className="text-xs text-[hsl(var(--navy)/0.65)]">{STATE_LABEL[referral.state]} · shared: {referral.consentedFields.map((f) => CONSENT_FIELD_LABELS[f]).join(', ') || 'nothing'}</p>
+                      <p className="text-xs text-[hsl(var(--navy)/0.65)]">{STATE_LABEL[referral.state]} · {SOURCE_LABEL[referral.source]} · shared: {referral.consentedFields.map((f) => CONSENT_FIELD_LABELS[f]).join(', ') || 'nothing'}</p>
                     </div>
                     {['submitted', 'acknowledged'].includes(referral.state) && (
                       <button type="button" onClick={() => run(() => { transitionReferral(store, referral.id, { role: 'owner', ownerId: OWNER_ID }, 'withdrawn'); return 'Consent withdrawn. Shared details were erased.'; })} className="inline-flex items-center gap-2 border border-[hsl(var(--navy))] px-4 py-2 text-xs uppercase tracking-widest text-[hsl(var(--navy))]"><Undo2 size={14} aria-hidden="true" /> Withdraw consent</button>
@@ -173,13 +182,13 @@ export default function PartnerAlliancePage() {
           <p className="mb-5 max-w-2xl text-sm text-[hsl(var(--navy)/0.7)]">What a partner sees. Each partner sees only its own introductions and only the fields you consented to share.</p>
           <label htmlFor="partner-seat" className="mr-3 text-xs uppercase tracking-[0.12em] text-[hsl(var(--navy)/0.7)]">View as</label>
           <select id="partner-seat" className="border border-[hsl(var(--gold)/0.4)] bg-white px-3 py-2 text-sm" value={partnerSeat} onChange={(e) => setPartnerSeat(e.target.value)}>
-            {DEMO_PARTNERS.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+            {partners.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
           </select>
           <ul className="mt-4 space-y-3" data-partner-console>
             {partnerReferrals.length === 0 && <li className="text-sm text-[hsl(var(--navy)/0.65)]">No introductions for this partner.</li>}
             {partnerReferrals.map((referral) => (
               <li key={referral.id} className="border border-[hsl(var(--gold)/0.4)] bg-white p-4 text-sm">
-                <p className="text-xs uppercase tracking-[0.12em] text-[hsl(var(--gold))]">{STATE_LABEL[referral.state]}</p>
+                <p className="text-xs uppercase tracking-[0.12em] text-[hsl(var(--gold))]">{STATE_LABEL[referral.state]} · {SOURCE_LABEL[referral.source]}</p>
                 {Object.keys(referral.fields).length === 0 ? (
                   <p className="mt-1 text-xs text-[hsl(var(--navy)/0.6)]">No details available{referral.state === 'withdrawn' ? ' — the member withdrew consent.' : '.'}</p>
                 ) : (

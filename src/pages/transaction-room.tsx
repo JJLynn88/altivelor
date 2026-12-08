@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import PrivateTransactionRoom from '@/components/transaction-room/PrivateTransactionRoom';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Download, FileCheck2, ShieldAlert } from 'lucide-react';
 import {
   advanceHandoff, attachDocument, checklistProgress, createRoom, exportRoom, INSURANCE_CHECKLIST, readyForInsuranceIntake, renewalReminders,
-  ROLE_LABEL, RoomError, setConsent, shareDocument, visibleDocuments, type Actor, type HandoffStatus, type HandoffTarget, type RoomRole, type TransactionRoom,
+  revokeDocumentAccess, ROLE_LABEL, RoomError, setConsent, shareDocument, visibleDocuments, type Actor, type HandoffStatus, type HandoffTarget, type RoomRole, type TransactionRoom,
 } from '@/lib/transaction-room';
 
 const OWNER: Actor = { role: 'owner', id: 'demo-owner' };
@@ -16,7 +18,16 @@ const NEXT_ACTION: Partial<Record<HandoffStatus, { to: HandoffStatus; label: str
 const btn = 'border border-[hsl(var(--navy))] px-3 py-1.5 text-xs uppercase tracking-widest text-[hsl(var(--navy))] disabled:opacity-40';
 const kindLabel = (kind: string) => INSURANCE_CHECKLIST.find((item) => item.kind === kind)?.label ?? kind;
 
+const privateStage = import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true';
+
 export default function TransactionRoomPage() {
+  const [params] = useSearchParams();
+  return privateStage && params.get('mode') === 'private'
+    ? <PrivateTransactionRoom />
+    : <TransactionRoomWalkthrough />;
+}
+
+function TransactionRoomWalkthrough() {
   const [room, setRoom] = useState<TransactionRoom>(() => createRoom(OWNER.id, 'Demonstration aircraft (synthetic)'));
   const [viewer, setViewer] = useState<RoomRole>('owner');
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -57,9 +68,17 @@ export default function TransactionRoomPage() {
             Insurance, counsel, escrow and title roles are neutral placeholders: no agreement, endorsement or provider capability is confirmed. Files are not uploaded anywhere; only their names and sizes are kept in this tab.</p>
         </div>
 
+        {privateStage && <Link className="mt-4 inline-block text-sm underline" to="/transaction-room?mode=private">
+          Open authenticated private review
+        </Link>}
+
+        <p className="mt-4 text-sm text-[hsl(var(--navy)/0.8)]">
+          For acquisition planning, see the <a className="underline" href="https://nbaa.org/flight-department-administration/aircraft-registration-transactions/aircraft-transactions-guide/">NBAA Aircraft Transactions Guide</a>.
+        </p>
+
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <label htmlFor="viewer" className="text-xs uppercase tracking-[0.12em] text-[hsl(var(--navy)/0.7)]">View as</label>
-          <select id="viewer" className="border border-[hsl(var(--gold)/0.4)] bg-white px-3 py-2 text-sm" value={viewer} onChange={(e) => setViewer(e.target.value as RoomRole)}>
+          <select id="viewer" className="border border-[hsl(var(--gold)/0.4)] bg-white px-3 py-2 text-sm" value={viewer} onChange={(e) => { setViewer(e.target.value as RoomRole); setExported(null); }}>
             {(['owner', ...TARGETS] as RoomRole[]).map((role) => <option key={role} value={role}>{ROLE_LABEL[role]}</option>)}
           </select>
           <span className="text-xs text-[hsl(var(--navy)/0.6)]">{room.aircraftLabel}</span>
@@ -86,6 +105,12 @@ export default function TransactionRoomPage() {
                     {TARGETS.filter((target) => room.handoffs.find((h) => h.target === target)?.consented && doc.status !== 'requested' && !doc.sharedWith.includes(target)).map((target) => (
                       <button key={target} type="button" className={btn} onClick={() => run(() => { shareDocument(room, OWNER, doc.id, target); return `Shared with ${ROLE_LABEL[target]}.`; })}>Share → {ROLE_LABEL[target].split(' ')[0]}</button>
                     ))}
+                    {TARGETS.filter((target) => doc.sharedWith.includes(target)).map((target) => (
+                      <button key={target} type="button" className={btn} onClick={() => run(() => {
+                        revokeDocumentAccess(room, OWNER, doc.id, target);
+                        return `Access removed for ${ROLE_LABEL[target]}.`;
+                      })}>Revoke access · {ROLE_LABEL[target].split(' (')[0]}</button>
+                    ))}
                   </div>
                 )}
               </li>
@@ -103,7 +128,7 @@ export default function TransactionRoomPage() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {viewer === 'owner' && (
                     <button type="button" className={btn} disabled={handoff.target === 'insurance-intake' && !handoff.consented && !readyForInsuranceIntake(room)}
-                      onClick={() => run(() => { setConsent(room, OWNER, handoff.target, !handoff.consented); return handoff.consented ? 'Consent withdrawn; access removed.' : 'Consent recorded; handoff requested.'; })}>
+                      onClick={() => run(() => { setConsent(room, OWNER, handoff.target, !handoff.consented); return handoff.consented ? 'Consent recorded and handoff requested.' : 'Consent withdrawn and access removed.'; })}>
                       {handoff.consented ? 'Withdraw consent' : handoff.target === 'insurance-intake' && !readyForInsuranceIntake(room) ? 'Complete checklist first' : 'Consent and request'}
                     </button>
                   )}
@@ -135,7 +160,7 @@ export default function TransactionRoomPage() {
         <section aria-labelledby="audit" className="mt-12">
           <h2 id="audit" className="mb-4 text-2xl text-[hsl(var(--navy))]" style={{ fontFamily: 'var(--font-heading)' }}>Audit trail</h2>
           <ol className="space-y-1 text-xs text-[hsl(var(--navy)/0.75)]" data-audit>
-            {room.events.map((event, index) => <li key={index}><span className="text-[hsl(var(--navy)/0.5)]">{event.at.slice(11, 19)}</span> · {event.actor} · {event.action}</li>)}
+            {viewer === 'owner' && room.events.map((event, index) => <li key={index}><span className="text-[hsl(var(--navy)/0.5)]">{event.at.slice(11, 19)}</span> · {event.actor} · {event.action}</li>)}
           </ol>
           {viewer === 'owner' && (
             <button type="button" className={`${btn} mt-5 inline-flex items-center gap-2`} onClick={() => run(() => { setExported(JSON.stringify(exportRoom(room, OWNER), null, 2)); return 'Export ready below.'; })}><Download size={14} aria-hidden="true" /> Export room</button>

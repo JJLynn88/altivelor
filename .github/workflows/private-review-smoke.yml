@@ -1,0 +1,61 @@
+name: Private staging smoke
+on:
+  pull_request:
+    branches: ['integration/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - name: Build isolated stack and test its access boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          export STAGING_VIEWING_REVIEWER=reviewer
+          export RELEASE_ID="$GITHUB_SHA"
+          export STAGING_DB_PASSWORD="$(openssl rand -hex 24)"
+          export STAGING_DB_ROOT_PASSWORD="$(openssl rand -hex 24)"
+          export STAGING_DOCUMENT_ENCRYPTION_KEY="$(openssl rand -hex 32)"
+          export STAGING_AUTH_SECRET="$(openssl rand -hex 32)"
+          export STAGING_HTPASSWD_FILE="$RUNNER_TEMP/review.htpasswd"
+          password="$(openssl rand -hex 24)"
+          printf '%s\n' "$password" | htpasswd -niB reviewer > "$STAGING_HTPASSWD_FILE"
+          chmod 644 "$STAGING_HTPASSWD_FILE"
+          stack=(docker compose -f compose.private.yaml)
+          trap '"${stack[@]}" down --volumes' EXIT
+          if ! "${stack[@]}" up --build -d --wait --wait-timeout 360 gate; then
+            "${stack[@]}" logs --no-color migrate app | tail -80
+            exit 1
+          fi
+          for path in / /api/health /virtual-showroom/g700 /assets/missing.js; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8480$path")" = 401
+          done
+          curl -fsS -u "reviewer:$password" http://127.0.0.1:8480/api/health | jq -e '.database == "connected"'
+          curl -fsS -u "reviewer:$password" http://127.0.0.1:8480/virtual-showroom/g700 -o "$RUNNER_TEMP/showroom.html"
+          test -s "$RUNNER_TEMP/showroom.html"
+          buyer_password="$(openssl rand -hex 24)"
+          printf '%s\n' "$buyer_password" | htpasswd -niB buyer >> "$STAGING_HTPASSWD_FILE"
+          endpoint=http://127.0.0.1:8480/api/private-viewings
+          reference="$(cat /proc/sys/kernel/random/uuid)"
+          payload="$(jq -nc --arg id "$reference" '{requestId:$id,aircraftId:"g700",name:"Staging Buyer",email:"buyer@example.invalid",date:""}')"
+          for attempt in 1 2; do
+            curl -fsS -u "buyer:$buyer_password" -H 'Content-Type: application/json' -d "$payload" "$endpoint" | jq -e --arg id "$reference" '.requestId == $id'
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u "buyer:$buyer_password" -H 'X-Review-Identity: reviewer' "$endpoint")" = 403
+          curl -fsS -u "reviewer:$password" "$endpoint" | jq -e --arg id "$reference" '[.requests[] | select(.request_id == $id and .submitted_by == "buyer" and .received_at != null)] | length == 1'
+          npm ci --no-audit --no-fund
+          export REVIEW_SCREENSHOTS_DIR="$RUNNER_TEMP/reviewer-screenshots"
+          mkdir -p "$REVIEW_SCREENSHOTS_DIR"
+          TEST_BUYER_PASSWORD="$buyer_password" TEST_REVIEWER_PASSWORD="$password" node scripts/verify-private-viewing.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-listing-review-screenshots
+          path: ${{ runner.temp }}/reviewer-screenshots/
+          retention-days: 7

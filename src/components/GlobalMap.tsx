@@ -2,7 +2,7 @@
  * GlobalMap — D3 Geo + Natural Earth TopoJSON world map.
  *
  * Geographic data: Natural Earth 1:110m via world-atlas@2 (public domain).
- * Projection: Mercator (geoMercator) — standard for aviation route maps.
+ * Projection: Natural Earth, fitted to the complete world outline.
  * All hub coordinates are WGS84 decimal degrees.
  * Route arcs use d3-geo great-circle interpolation.
  *
@@ -26,10 +26,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Globe, Plane, Route, X, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router';
 import {
-  geoMercator,
+  geoNaturalEarth1,
   geoPath,
   geoGraticule,
-  geoInterpolate,
 } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
@@ -117,60 +116,52 @@ const CONNECTIONS: [string, string][] = [
   ['dallas', 'mexico-city'], ['miami', 'mexico-city'],
 ];
 
-// ─── Great-circle arc ─────────────────────────────────────────────────────────
-
-function greatCircleArc(
-  a: Hub,
-  b: Hub,
-  project: (coords: [number, number]) => [number, number] | null,
-  steps = 60
-): string {
-  const interp = geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
-  const points: [number, number][] = [];
-  for (let i = 0; i <= steps; i++) {
-    const [lon, lat] = interp(i / steps);
-    const pt = project([lon, lat]);
-    if (pt) points.push(pt);
-  }
-  if (points.length < 2) return '';
-  return points
-    .map((p, i) => (i === 0 ? `M${p[0].toFixed(1)},${p[1].toFixed(1)}` : `L${p[0].toFixed(1)},${p[1].toFixed(1)}`))
-    .join(' ');
-}
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
+// The projection stream clips great-circle routes at the antimeridian.
 const W = 960;
 const H = 500;
 const MIN_SCALE = 1;
 const MAX_SCALE = 8;
+const projection = geoNaturalEarth1().fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' });
+const pathGen = geoPath(projection);
+const graticule = geoGraticule().step([30, 30]);
+const routePaths = CONNECTIONS.map(([aId, bId]) => {
+  const a = hubIndex[aId];
+  const b = hubIndex[bId];
+  return { id: `${aId}-${bId}`, path: pathGen({ type: 'LineString', coordinates: [[a.lon, a.lat], [b.lon, b.lat]] }) };
+});
+
+function mapPoint(svg: SVGSVGElement | null, x: number, y: number) {
+  const matrix = svg?.getScreenCTM();
+  return matrix ? new DOMPoint(x, y).matrixTransform(matrix.inverse()) : null;
+}
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function GlobalMap() {
   const svgRef = useRef<SVGSVGElement>(null);
   const [topoData, setTopoData] = useState<Topology | null>(null);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [view, setView] = useState<ViewState>({ scale: 1, tx: 0, ty: 0 });
   const [selected, setSelected] = useState<Hub | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragStart = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
 
   useEffect(() => {
-    fetch('/data/world-110m.json')
-      .then((r) => r.json())
-      .then((data: Topology) => setTopoData(data))
-      .catch(() => { /* silently degrade */ });
+    const controller = new AbortController();
+    fetch('/data/world-110m.json', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Base map unavailable');
+        return response.json();
+      })
+      .then((data: Topology) => {
+        if (!data.objects?.countries) throw new Error('Base map unavailable');
+        if (!controller.signal.aborted) setTopoData(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setMapUnavailable(true);
+      });
+    return () => controller.abort();
   }, []);
-
-  const projection = geoMercator().scale(153).translate([W / 2, H / 2 + 40]);
-  const pathGen = geoPath(projection);
-  const graticule = geoGraticule().step([30, 30]);
-
-  const project = useCallback(
-    (coords: [number, number]): [number, number] | null => projection(coords),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
 
   const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
 
@@ -190,20 +181,19 @@ export default function GlobalMap() {
   const handleWheel = useCallback(
     (e: WheelEvent<SVGSVGElement>) => {
       e.preventDefault();
-      const rect = svgRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const svgX = ((e.clientX - rect.left) / rect.width) * W;
-      const svgY = ((e.clientY - rect.top) / rect.height) * H;
-      zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, svgX, svgY);
+      const point = mapPoint(svgRef.current, e.clientX, e.clientY);
+      if (point) zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, point.x, point.y);
     },
     [zoomBy]
   );
 
   const handleMouseDown = useCallback((e: ReactMouseEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
+    const point = mapPoint(svgRef.current, e.clientX, e.clientY);
+    if (!point) return;
     setIsDragging(true);
     setView((v) => {
-      dragStart.current = { x: e.clientX, y: e.clientY, tx: v.tx, ty: v.ty };
+      dragStart.current = { x: point.x, y: point.y, tx: v.tx, ty: v.ty };
       return v;
     });
   }, []);
@@ -211,11 +201,10 @@ export default function GlobalMap() {
   const handleMouseMove = useCallback(
     (e: ReactMouseEvent<SVGSVGElement>) => {
       if (!isDragging || !dragStart.current) return;
-      const rect = svgRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const dx = (e.clientX - dragStart.current.x) * (W / rect.width);
-      const dy = (e.clientY - dragStart.current.y) * (H / rect.height);
-      setView((v) => ({ ...v, tx: dragStart.current!.tx + dx, ty: dragStart.current!.ty + dy }));
+      const point = mapPoint(svgRef.current, e.clientX, e.clientY);
+      const start = dragStart.current;
+      if (!point) return;
+      setView((v) => ({ ...v, tx: start.tx + point.x - start.x, ty: start.ty + point.y - start.y }));
     },
     [isDragging]
   );
@@ -227,8 +216,10 @@ export default function GlobalMap() {
   const handleTouchStart = useCallback((e: ReactTouchEvent<SVGSVGElement>) => {
     if (e.touches.length !== 1) return;
     const t = e.touches[0];
+    const point = mapPoint(svgRef.current, t.clientX, t.clientY);
+    if (!point) return;
     setView((v) => {
-      touchStart.current = { x: t.clientX, y: t.clientY, tx: v.tx, ty: v.ty };
+      touchStart.current = { x: point.x, y: point.y, tx: v.tx, ty: v.ty };
       return v;
     });
   }, []);
@@ -236,11 +227,10 @@ export default function GlobalMap() {
   const handleTouchMove = useCallback((e: ReactTouchEvent<SVGSVGElement>) => {
     if (e.touches.length !== 1 || !touchStart.current) return;
     const t = e.touches[0];
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const dx = (t.clientX - touchStart.current.x) * (W / rect.width);
-    const dy = (t.clientY - touchStart.current.y) * (H / rect.height);
-    setView((v) => ({ ...v, tx: touchStart.current!.tx + dx, ty: touchStart.current!.ty + dy }));
+    const point = mapPoint(svgRef.current, t.clientX, t.clientY);
+    const start = touchStart.current;
+    if (!point) return;
+    setView((v) => ({ ...v, tx: start.tx + point.x - start.x, ty: start.ty + point.y - start.y }));
   }, []);
 
   const countries = topoData
@@ -256,18 +246,31 @@ export default function GlobalMap() {
 
   return (
     <div className="w-full">
+      <div className="mb-3 flex flex-wrap items-end gap-3">
+        <label className="grid min-w-0 grow gap-1 text-sm sm:max-w-xs">
+          Starting city
+          <select
+            className="min-h-11 w-full border border-white/30 bg-[hsl(var(--navy))] px-3 text-[hsl(var(--ivory))]"
+            value={selected?.id ?? ''}
+            onChange={(event) => setSelected(HUBS.find((hub) => hub.id === event.target.value) ?? null)}
+          >
+            <option value="">Choose a city</option>
+            {HUBS.map((hub) => <option key={hub.id} value={hub.id}>{hub.name}, {hub.country}</option>)}
+          </select>
+        </label>
+        {selected && <Link to={`/mission-studio?from=${encodeURIComponent(selected.name)}`} className="house-link">Continue to Mission Studio</Link>}
+      </div>
+      <div className="relative">
       <div
-        className="relative w-full overflow-hidden"
+        className="relative aspect-[960/500] w-full overflow-hidden md:aspect-[16/7]"
         style={{
-          aspectRatio: '16/7',
-          minHeight: '280px',
           background: 'hsl(var(--map-ocean))',
           border: '1px solid hsl(var(--gold) / 0.2)',
           borderRadius: '2px',
         }}
       >
         {/* Zoom controls */}
-        <div className="absolute top-3 right-3 z-10 flex flex-col gap-1">
+        <div className="absolute right-2 top-2 z-10 flex gap-1 md:right-3 md:top-3 md:flex-col">
           {(
             [
               { icon: ZoomIn,    label: 'Zoom in',    action: () => zoomBy(1.5) },
@@ -279,7 +282,7 @@ export default function GlobalMap() {
               key={label}
               onClick={action}
               aria-label={label}
-              className="w-7 h-7 flex items-center justify-center"
+              className="size-11 flex items-center justify-center"
               style={{
                 background: 'hsl(var(--navy-deep) / 0.85)',
                 border: '1px solid hsl(var(--gold) / 0.3)',
@@ -353,27 +356,21 @@ export default function GlobalMap() {
                 ))}
 
               {/* Route arcs */}
-              {CONNECTIONS.map(([aId, bId], idx) => {
-                const a = hubIndex[aId];
-                const b = hubIndex[bId];
-                if (!a || !b) return null;
-                const d = greatCircleArc(a, b, project);
-                if (!d) return null;
-                return (
-                  <path
-                    key={idx}
-                    d={d}
-                    fill="none"
-                    stroke="hsl(var(--gold) / 0.3)"
-                    strokeWidth={0.8 / view.scale}
-                    filter="url(#routeGlow)"
-                  />
-                );
-              })}
+              {routePaths.map(({ id, path }) => path && (
+                <path
+                  key={id}
+                  data-route={id}
+                  d={path}
+                  fill="none"
+                  stroke="hsl(var(--gold) / 0.3)"
+                  strokeWidth={0.8 / view.scale}
+                  filter="url(#routeGlow)"
+                />
+              ))}
 
               {/* Hub markers */}
               {HUBS.map((hub) => {
-                const pt = project([hub.lon, hub.lat]);
+                const pt = projection([hub.lon, hub.lat]);
                 if (!pt) return null;
                 const [x, y] = pt;
                 const isActive = selected?.id === hub.id;
@@ -401,7 +398,7 @@ export default function GlobalMap() {
                         textAnchor="middle"
                         fontSize={10 / view.scale}
                         fill={isActive ? 'hsl(var(--gold))' : 'hsl(var(--gold) / 0.65)'}
-                        fontFamily="Inter, sans-serif"
+                      fontFamily="var(--font-sans)"
                         style={{ pointerEvents: 'none', userSelect: 'none' }}
                       >
                         {hub.name}
@@ -414,6 +411,16 @@ export default function GlobalMap() {
           </g>
         </svg>
 
+        {!topoData && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <p className="text-[10px] tracking-[0.2em] uppercase"
+              style={{ fontFamily: 'var(--font-sans)', color: 'hsl(var(--gold) / 0.4)' }}>
+              {mapUnavailable ? 'Map outlines unavailable. Choose a city above to start a mission.' : 'Loading map…'}
+            </p>
+          </div>
+        )}
+      </div>
+
         {/* City info panel */}
         <AnimatePresence>
           {selected && (
@@ -423,7 +430,7 @@ export default function GlobalMap() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.18 }}
-              className="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-72 pointer-events-auto"
+              className="relative mt-3 md:absolute md:bottom-4 md:right-4 md:mt-0 md:w-72"
               style={{
                 background: 'hsl(var(--navy-deep) / 0.97)',
                 border: '1px solid hsl(var(--gold) / 0.35)',
@@ -448,7 +455,7 @@ export default function GlobalMap() {
                     </p>
                   </div>
                   <button onClick={() => setSelected(null)} className="mt-1"
-                    style={{ color: 'hsl(var(--ivory) / 0.4)' }} aria-label="Close">
+                    style={{ color: 'hsl(var(--ivory) / 0.4)' }} aria-label="Close city details">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -482,14 +489,6 @@ export default function GlobalMap() {
           )}
         </AnimatePresence>
 
-        {!topoData && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <p className="text-[10px] tracking-[0.2em] uppercase"
-              style={{ fontFamily: 'var(--font-sans)', color: 'hsl(var(--gold) / 0.4)' }}>
-              Loading map…
-            </p>
-          </div>
-        )}
       </div>
 
       {/* CTA row */}

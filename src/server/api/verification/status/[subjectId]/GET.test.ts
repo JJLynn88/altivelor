@@ -57,6 +57,19 @@ describe('public verification status', () => {
     expect(statuses).toEqual(['revoked', 'expired']);
   });
 
+  it('requires matching criteria and excludes future grants from the public result', async () => {
+    queryReturning([
+      { ...base, dimension: 'authority', expiresAt: future },
+      { ...base, dimension: 'aircraft_identity', criteriaVersion: '2026.2', expiresAt: future },
+      { ...base, dimension: 'aircraft_identity', issuedAt: future, expiresAt: new Date(future.getTime() + 1000) },
+    ]);
+    const response = responseMock();
+    await handler({ params: { subjectId: 'lst_abcdef123' } } as unknown as Request, response);
+    const body = (response.json as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(body.verifications).toHaveLength(2);
+    expect(body.approval.approved).toBe(false);
+  });
+
   it('treats an unknown subject like one with no grants', async () => {
     queryReturning([]);
     const response = responseMock();

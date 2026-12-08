@@ -84,7 +84,16 @@ export default function MyAltivelorPage() {
             {isPending ? (
               <div role="status" className="py-12 text-sm text-[hsl(var(--muted-foreground))]">Checking your private account session…</div>
             ) : isAuthenticated && user ? (
-              <MemberPreferencesPanel displayName={user.name || 'Member'} />
+              <>
+                {import.meta.env.VITE_PRIVATE_VIEWING_STAGE === 'true' && (
+                  <section aria-labelledby="reserve-benefits" className="mb-8 border border-[hsl(var(--gold)/0.4)] bg-white p-5">
+                    <h2 id="reserve-benefits" className="text-xl text-[hsl(var(--navy))]">Altivelor One · Reserve introductions</h2>
+                    <p className="mt-2 text-sm text-[hsl(var(--navy)/0.75)]">Explore the sandbox introduction for the prospective THIRDHOME relationship.</p>
+                    <Link to="/partner-alliance?from=altivelor-one#member-benefits" className="mt-3 inline-block text-sm text-[hsl(var(--navy))] underline">Explore Reserve introductions</Link>
+                  </section>
+                )}
+                <MemberPreferencesPanel displayName={user.name || 'Member'} />
+              </>
             ) : <>
 
             {/* Sign-in prompt */}
