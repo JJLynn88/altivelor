@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ALT-0039",
+    "label": "Challenger 3500 taxiing",
+    "attribution": "ZLEA, \"Bombardier BD-100-1A10 Challenger 3500 (N339CM, cn 20940) (3-18-2023).jpg\", via Wikimedia Commons, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bombardier_BD-100-1A10_Challenger_3500_(N339CM,_cn_20940)_(3-18-2023).jpg",
+    "width": 6000,
+    "height": 4000,
+    "adjacent": false
+  },
+  {
+    "id": "ALT-0040",
+    "label": "Challenger 3500 landing",
+    "attribution": "ZLEA, \"Bombardier BD-100-1A10 Challenger 3500 (N511FX, cn 20964) (2-10-2026).jpg\", via Wikimedia Commons, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bombardier_BD-100-1A10_Challenger_3500_(N511FX,_cn_20964)_(2-10-2026).jpg",
+    "width": 4729,
+    "height": 3153,
+    "adjacent": false
+  },
+  {
+    "id": "ALT-0041",
+    "label": "Challenger 3500 side profile",
+    "attribution": "kitmasterbloke, \"HB-JLM - Bombardier Challenger 3500 (21042) DND 140526.jpg\", via Wikimedia Commons, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)",
+    "source": "https://commons.wikimedia.org/wiki/File:HB-JLM_-_Bombardier_Challenger_3500_(21042)_DND_140526.jpg",
+    "width": 4704,
+    "height": 2094,
+    "adjacent": false
+  },
+  {
+    "id": "ALT-0042",
+    "label": "Challenger 300 passenger cabin",
+    "attribution": "JetRequest.com, \"Bombardier Challenger 300 interior.JPG\", via Wikimedia Commons, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bombardier_Challenger_300_interior.JPG",
+    "width": 3000,
+    "height": 4000,
+    "adjacent": true
+  },
+  {
+    "id": "ALT-0043",
+    "label": "Challenger 300 galley",
+    "attribution": "JetRequest.com, \"Bombardier Challenger 300 galley.JPG\", via Wikimedia Commons, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bombardier_Challenger_300_galley.JPG",
+    "width": 4000,
+    "height": 3000,
+    "adjacent": true
+  },
+  {
+    "id": "ALT-0044",
+    "label": "Challenger 300 lavatory",
+    "attribution": "JetRequest.com, \"Bombardier Challenger 300 lavatory.JPG\", via Wikimedia Commons, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bombardier_Challenger_300_lavatory.JPG",
+    "width": 3000,
+    "height": 4000,
+    "adjacent": true
+  }
+]

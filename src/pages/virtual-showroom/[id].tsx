@@ -4,6 +4,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useParams, useNavigate, useLocation, useSearchParams } from 'react-router';
 import { resolveTour, normaliseSelection } from '@/lib/cabin-tour';
 import CabinTour from '@/components/CabinTour';
+import Challenger3500Photos from '@/components/Challenger3500Photos';
 import { getShortlist, toggleShortlist } from '@/lib/shortlist';
 import { aircraftPath, charterPath, comparePath, ownershipPath } from '@/lib/aircraft-assets';
 import {
@@ -551,6 +552,7 @@ export default function ShowroomDetailPage() {
           </div>
         </section>
         <CabinTour aircraft={aircraft} />
+        {aircraft.id === 'challenger-3500' && <Challenger3500Photos />}
         {/* 10-tab detail section */}
         <section className="bg-[hsl(var(--ivory))] py-12">
           <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
