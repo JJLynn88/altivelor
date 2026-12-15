@@ -90,6 +90,20 @@ describe('public aircraft media', () => {
     }
   });
 
+  it('hides every generated cabin source under strict publication policy', () => {
+    expect(SHOWROOM_AIRCRAFT.some(aircraft =>
+      resolveIllustrativeCabinMedia(aircraft)?.url.startsWith('/airo-assets/uploads/'),
+    )).toBe(true);
+    vi.stubEnv('VITE_REQUIRE_PUBLICATION_APPROVAL', 'true');
+    try {
+      for (const aircraft of SHOWROOM_AIRCRAFT) {
+        expect(resolveIllustrativeCabinMedia(aircraft), aircraft.id).toBeNull();
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('rejects a cabin slot mapped to a different aircraft', () => {
     expect(resolveIllustrativeCabinMedia({
       ...kingAir,
