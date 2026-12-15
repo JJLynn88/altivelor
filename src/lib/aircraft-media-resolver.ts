@@ -100,8 +100,9 @@ export function resolveIllustrativeCabinMedia(
   const showroomUrl = media?.showroomUrl;
   const isOwnClub = showroomUrl === `${cabinDirectory}/club.jpg` ||
     showroomUrl === `${cabinDirectory}/club-lounge.jpg`;
+  if (requirePublicationApproval()) return null;
   const url = isOwnClub
-    ? requirePublicationApproval() ? null : showroomUrl
+    ? showroomUrl
     : media?.currentUrl?.startsWith('/airo-assets/uploads/') ? media.currentUrl : null;
   if (media?.mediaType !== 'generated' || !url) {
     return null;
