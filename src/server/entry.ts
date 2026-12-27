@@ -19,6 +19,7 @@ import admin__media__approve__post from "./api/admin/media/approve/POST";
 import admin__media__reject__post from "./api/admin/media/reject/POST";
 import commercialReadiness from "./api/admin/commercial-readiness/GET.js";
 import { createMediaAssetsMiddleware } from "../../export-plugins/media-assets-plugin";
+import { scopeMediaAssets } from "./middleware/mediaAssetsScope";
 import admin__aviation_completeness__get from "./api/admin/aviation/completeness/GET";
 import aircraft__get from "./api/aircraft/GET";
 import aircraft__compare__get from "./api/aircraft/compare/GET";
@@ -513,10 +514,11 @@ if (import.meta.env.PROD) {
 		});
 	}
 
-	// /airo-assets/* (logo slot, generated cabin illustrations) is resolved by this middleware in the
-	// Vite dev server only. Without it here every built deployment 404s on the logo and cabin images.
+	// The logo slot and generated cabin illustrations under /airo-assets are resolved by this middleware in
+	// the Vite dev server only. Without it here every built deployment 404s on them. The scope limits
+	// production to those two prefixes so the other manifest slots (third-party redirects) are not exposed.
 	// dist/server.bundle.mjs sits one level below the project root that holds airo-media.json and public/.
-	app.use(createMediaAssetsMiddleware(() => join(__dirname, "..")));
+	app.use(scopeMediaAssets(createMediaAssetsMiddleware(() => join(__dirname, ".."))));
 
 	app.use(
 		express.static(clientDir, {
