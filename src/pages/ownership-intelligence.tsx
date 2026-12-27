@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Info,
@@ -308,10 +308,10 @@ function IllustrativeCalculator() {
                     <p className="text-[9px] text-[hsl(var(--navy)/0.6)] leading-relaxed" style={{ fontFamily: 'var(--font-sans)' }}>
                       Insurance rates vary significantly based on pilot qualifications, aircraft age, usage, and coverage limits. Request competitive quotes through Altivelor's preferred licensed insurance partners.
                     </p>
-                    <button className="mt-2 flex items-center gap-1.5 text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
+                    <Link to="/private-office#services" className="mt-2 flex items-center gap-1.5 text-[9px] tracking-[0.1em] uppercase text-[hsl(var(--gold))] hover:text-[hsl(var(--navy))] transition-colors" style={{ fontFamily: 'var(--font-sans)' }}>
                       <Mail className="w-3 h-3" />
                       Request insurance quotes
-                    </button>
+                    </Link>
                   </div>
                 </SectionPanel>
 
@@ -839,13 +839,14 @@ function IllustrativeCalculator() {
                     <Download className="w-3.5 h-3.5" />
                     {ownership_intelligence.downloadLabel}
                   </button>
-                  <button
+                  <Link
+                    to="/private-office#consultation"
                     className="flex items-center gap-2 px-5 py-3 border border-[hsl(var(--gold)/0.5)] text-[hsl(var(--navy))] text-[10px] tracking-[0.15em] uppercase hover:border-[hsl(var(--navy))] transition-all duration-200"
                     style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}
                   >
                     <Mail className="w-3.5 h-3.5" />
                     {ownership_intelligence.advisorLabel}
-                  </button>
+                  </Link>
                 </div>
               </div>
             </div>

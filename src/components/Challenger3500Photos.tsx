@@ -25,7 +25,7 @@ export default function Challenger3500Photos() {
       <div className="mx-auto max-w-[1344px]">
         <h2 id="challenger-photos" className="mb-5 font-heading text-3xl">Challenger 3500 photography</h2>
         <PhotoGrid adjacent={false} />
-        <p className="mt-8 text-sm text-white/80">Challenger 3500 interior · Photography coming soon</p>
+        <p className="mt-8 text-sm text-white/80">No licensed Challenger 3500 interior photograph is on file yet. Related-model photography follows for scale reference only.</p>
         <h3 className="mb-4 mt-6 font-heading text-2xl">Related model · Challenger 300 interiors</h3>
         <PhotoGrid adjacent />
       </div>
