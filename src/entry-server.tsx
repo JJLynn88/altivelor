@@ -15,7 +15,11 @@ import RootLayout from './layouts/RootLayout';
 import Spinner from './components/Spinner';
 import { JsonLdSiteUrlProvider } from './lib/json-ld-site-url-context';
 import { siteMeta } from './lib/site-meta';
+import { hasPendingLazyLoads, settleLazyLoads } from './lib/lazy-with-retry';
 import { routes } from './routes';
+
+// A route renders in one pass once its chunk is loaded; a second pass covers the cold start.
+const MAX_LAZY_RENDER_PASSES = 3;
 
 export interface RenderResult {
   html: string;
@@ -79,7 +83,7 @@ export async function render(url: string, siteOrigin?: string, socialPreviewImag
     },
   });
 
-  const html = renderToString(
+  const renderPass = () => renderToString(
     <StrictMode>
       <HelmetProvider context={helmetContext}>
         <QueryClientProvider client={queryClient}>
@@ -90,6 +94,15 @@ export async function render(url: string, siteOrigin?: string, socialPreviewImag
       </HelmetProvider>
     </StrictMode>
   );
+
+  // renderToString cannot await a suspended lazy route. The first request for a route after server start
+  // would ship the spinner fallback and the client would log React error 419, so wait for the route chunk
+  // and render again. Warm requests finish in one pass.
+  let html = renderPass();
+  for (let pass = 1; pass < MAX_LAZY_RENDER_PASSES && hasPendingLazyLoads(); pass += 1) {
+    await settleLazyLoads();
+    html = renderPass();
+  }
 
   const h = helmetContext.helmet;
   // Helmet emits an empty <title> when no page sets one; drop it so the default can fill it.
