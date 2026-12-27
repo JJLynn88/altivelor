@@ -38,7 +38,7 @@ import {
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import MissionMap from '@/components/MissionMap';
-import { AIRPORT_COORDINATE_SOURCE, DEFAULT_SCREENING_MARGIN_PCT, screeningRange, searchMissionLocations } from '@/lib/mission-screening';
+import { AIRPORT_COORDINATE_SOURCE, DEFAULT_SCREENING_MARGIN_PCT, screeningRange, searchMissionLocations, seatsCoverRoute } from '@/lib/mission-screening';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -204,7 +204,7 @@ function recommendAircraft(profile: TravelProfile, summary: ProfileSummary): Air
       // A trip is served when: aircraft range ≥ route distance × (1 + margin) AND seats ≥ passengers.
       const coveredRoutes = summary.routes.filter((r) => {
         const rangeOk = a.maxRangeNm >= r.distanceWithMarginNm;
-        const seatsOk = a.maxSeats >= r.passengers;
+        const seatsOk = seatsCoverRoute(a.maxSeats, r.passengers, summary.maxPassengers);
         return rangeOk && seatsOk;
       });
       const servedTrips = coveredRoutes.reduce((sum, route) => sum + route.annualTrips, 0);
