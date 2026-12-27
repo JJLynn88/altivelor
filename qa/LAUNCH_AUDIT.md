@@ -1,7 +1,7 @@
 # Altivelor launch audit (private demonstration)
 
 Branch `integration/launch-demo`, draft PR #49, base `cto/cabin-publication-gate`.
-Code head audited: `9e087ee3924bffd02af98b38325be7636aa5a166`. This document is committed on top of that commit, so the PR head is one commit later. Nothing was merged to `main` and nothing was deployed.
+Code head audited: `9e087ee3924bffd02af98b38325be7636aa5a166`. The audit document and the screenshot set are committed on top of that commit, so the PR head is later and differs only by documentation and images. Nothing was merged to `main` and nothing was deployed.
 
 Every score below comes from behavior I observed in the built application or in CI runs, not from code that compiles. Where I only read source, the text says so. Scores are my judgment, not independently validated results.
 
