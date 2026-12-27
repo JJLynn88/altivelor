@@ -180,5 +180,6 @@ for (const [viewportName, size] of phase === 'crawl' ? [] : Object.entries(viewp
 }
 
 await browser.close();
+await mkdir(outDir, { recursive: true });
 await writeFile(`${outDir}/results-${phase}.json`, JSON.stringify(results, null, 2));
 console.log(`pages=${results.pages.length} ctas=${results.ctas.length}`);
