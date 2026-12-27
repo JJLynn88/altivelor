@@ -18,6 +18,7 @@ import admin__media__assets__get from "./api/admin/media/assets/GET";
 import admin__media__approve__post from "./api/admin/media/approve/POST";
 import admin__media__reject__post from "./api/admin/media/reject/POST";
 import commercialReadiness from "./api/admin/commercial-readiness/GET.js";
+import { createMediaAssetsMiddleware } from "../../export-plugins/media-assets-plugin";
 import admin__aviation_completeness__get from "./api/admin/aviation/completeness/GET";
 import aircraft__get from "./api/aircraft/GET";
 import aircraft__compare__get from "./api/aircraft/compare/GET";
@@ -511,6 +512,11 @@ if (import.meta.env.PROD) {
 			res.type("text/plain").set("Cache-Control", "public, max-age=86400").send(indexNowKey);
 		});
 	}
+
+	// /airo-assets/* (logo slot, generated cabin illustrations) is resolved by this middleware in the
+	// Vite dev server only. Without it here every built deployment 404s on the logo and cabin images.
+	// dist/server.bundle.mjs sits one level below the project root that holds airo-media.json and public/.
+	app.use(createMediaAssetsMiddleware(() => join(__dirname, "..")));
 
 	app.use(
 		express.static(clientDir, {
