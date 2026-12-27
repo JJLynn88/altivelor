@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Outlet, isRouteErrorResponse, useRouteError, type RouteObject } from 'react-router';
 
 import AiroErrorBoundary from '../export-plugins/AiroErrorBoundary';
@@ -103,6 +103,11 @@ router.subscribe((state) => {
 });
 
 export default function App() {
+  // The server renders only the route tree (plus React Router's hydration script), so the
+  // banner must mount after hydration. Rendering it on the first client pass adds a Suspense
+  // boundary the server HTML does not contain and forces React to discard the server markup.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   return (
     <>
       <AiroRouterProvider router={router} />
@@ -111,11 +116,13 @@ export default function App() {
         App.tsx is client-only (entry-server.tsx renders the route tree
         directly without importing App), so no SSR gate is needed here.
       */}
-      <CookieBannerErrorBoundary>
-        <Suspense fallback={null}>
-          <CookieBanner />
-        </Suspense>
-      </CookieBannerErrorBoundary>
+      {hydrated && (
+        <CookieBannerErrorBoundary>
+          <Suspense fallback={null}>
+            <CookieBanner />
+          </Suspense>
+        </CookieBannerErrorBoundary>
+      )}
     </>
   );
 }
