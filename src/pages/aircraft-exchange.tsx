@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, X } from 'lucide-react';
@@ -6,6 +6,7 @@ import type { Aircraft, AircraftListResponse, AircraftFilters } from '@/lib/airc
 import { collectionFilterKeys, collectionFilterLabels, collectionParams, readCollectionFilters } from '@/lib/collection-search';
 import { queryDemoListings } from '@/lib/demo-listings';
 import { isAcademicDemo } from '@/lib/demo-mode';
+import { lazyWithRetry as lazy } from '@/lib/lazy-with-retry';
 import { aircraft_exchange } from 'virtual:content';
 import AircraftCard from '@/components/AircraftCard';
 import AircraftFiltersPanel from '@/components/AircraftFilters';
