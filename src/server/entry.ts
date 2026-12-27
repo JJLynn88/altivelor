@@ -18,6 +18,8 @@ import admin__media__assets__get from "./api/admin/media/assets/GET";
 import admin__media__approve__post from "./api/admin/media/approve/POST";
 import admin__media__reject__post from "./api/admin/media/reject/POST";
 import commercialReadiness from "./api/admin/commercial-readiness/GET.js";
+import { createMediaAssetsMiddleware } from "../../export-plugins/media-assets-plugin";
+import { scopeMediaAssets } from "./middleware/mediaAssetsScope";
 import admin__aviation_completeness__get from "./api/admin/aviation/completeness/GET";
 import aircraft__get from "./api/aircraft/GET";
 import aircraft__compare__get from "./api/aircraft/compare/GET";
@@ -80,6 +82,7 @@ import { recordViewing, reviewViewings, reviewListingIntake, recordListingReview
 import { requireAdminKey } from './middleware/adminAuth.js';
 import {
   authRateLimit,
+  sessionReadRateLimit,
   submissionRateLimit,
   inquiryRateLimit,
   uploadRateLimit,
@@ -342,7 +345,7 @@ app.get("/api/admin/commercial-readiness", commercialReadiness);
 app.get("/api/aircraft", aircraft__get);
 app.get("/api/aircraft/compare", aircraft__compare__get);
 app.get("/api/aircraft/:id", aircraft__id__get);
-app.get("/api/auth/:action", authRateLimit, auth__action__get);
+app.get("/api/auth/:action", sessionReadRateLimit, authRateLimit, auth__action__get);
 app.post("/api/auth/:action", authRateLimit, auth__action__post);
 app.get("/api/auth/:action/:detail", authRateLimit, auth__action__detail__get);
 app.post("/api/auth/:action/:detail", authRateLimit, auth__action__detail__post);
@@ -511,6 +514,12 @@ if (import.meta.env.PROD) {
 			res.type("text/plain").set("Cache-Control", "public, max-age=86400").send(indexNowKey);
 		});
 	}
+
+	// The logo slot and generated cabin illustrations under /airo-assets are resolved by this middleware in
+	// the Vite dev server only. Without it here every built deployment 404s on them. The scope limits
+	// production to those two prefixes so the other manifest slots (third-party redirects) are not exposed.
+	// dist/server.bundle.mjs sits one level below the project root that holds airo-media.json and public/.
+	app.use(scopeMediaAssets(createMediaAssetsMiddleware(() => join(__dirname, ".."))));
 
 	app.use(
 		express.static(clientDir, {

@@ -1,6 +1,6 @@
 import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import { useState, useMemo, useCallback, useId } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { Info, Download, Mail, AlertTriangle, CheckCircle, ChevronRight, Building2 } from 'lucide-react';
@@ -817,10 +817,10 @@ export default function CharterNetworkPage() {
                         <p className="text-[9px] text-[hsl(var(--ivory)/0.5)] mb-3 leading-relaxed" style={{ fontFamily: 'var(--font-sans)' }}>
                           Are you a qualified charter management operator interested in the Altivelor network?
                         </p>
-                        <button className="flex items-center gap-2 mx-auto px-4 py-2 border border-[hsl(var(--gold)/0.5)] text-[hsl(var(--gold))] text-[9px] tracking-[0.1em] uppercase hover:bg-[hsl(var(--gold)/0.1)] transition-all" style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}>
+                        <Link to="/private-office#consultation" className="flex items-center gap-2 mx-auto px-4 py-2 border border-[hsl(var(--gold)/0.5)] text-[hsl(var(--gold))] text-[9px] tracking-[0.1em] uppercase no-underline hover:bg-[hsl(var(--gold)/0.1)] transition-all" style={{ fontFamily: 'var(--font-sans)', borderRadius: '1px' }}>
                           <Mail className="w-3 h-3" />
                           Operator inquiry
-                        </button>
+                        </Link>
                       </div>
                     </div>
                   </div>

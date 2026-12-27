@@ -160,7 +160,7 @@ function TransactionRoomWalkthrough() {
         <section aria-labelledby="audit" className="mt-12">
           <h2 id="audit" className="mb-4 text-2xl text-[hsl(var(--navy))]" style={{ fontFamily: 'var(--font-heading)' }}>Audit trail</h2>
           <ol className="space-y-1 text-xs text-[hsl(var(--navy)/0.75)]" data-audit>
-            {viewer === 'owner' && room.events.map((event, index) => <li key={index}><span className="text-[hsl(var(--navy)/0.5)]">{event.at.slice(11, 19)}</span> · {event.actor} · {event.action}</li>)}
+            {viewer === 'owner' && room.events.map((event, index) => <li key={index}><span className="text-[hsl(var(--navy)/0.5)]" suppressHydrationWarning>{event.at.slice(11, 19)}</span> · {event.actor} · {event.action}</li>)}
           </ol>
           {viewer === 'owner' && (
             <button type="button" className={`${btn} mt-5 inline-flex items-center gap-2`} onClick={() => run(() => { setExported(JSON.stringify(exportRoom(room, OWNER), null, 2)); return 'Export ready below.'; })}><Download size={14} aria-hidden="true" /> Export room</button>

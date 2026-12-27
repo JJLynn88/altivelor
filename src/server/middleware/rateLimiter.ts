@@ -27,7 +27,25 @@ export const authRateLimit = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many authentication attempts. Please try again in 15 minutes.' },
   skipSuccessfulRequests: false,
+  // Session reads run on every page load. Counting them here locks a signed-in visitor out
+  // (and shows them as signed out) after about ten page views; sessionReadRateLimit covers them.
+  skip: (req) => isSessionRead(req),
   // Suppress ERR_ERL_PERMISSIVE_TRUST_PROXY — trust proxy is set to 1 (safe).
+  validate: { trustProxy: false },
+});
+
+/** True for the read-only session lookup the client makes on page load, not a credential attempt. */
+export function isSessionRead(req: { method: string; path: string }): boolean {
+  return req.method === 'GET' && req.path === '/api/auth/get-session';
+}
+
+/** Generous cap for session reads: they carry no password, so only abuse-level volume is limited. */
+export const sessionReadRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 600,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please slow down.' },
   validate: { trustProxy: false },
 });
 

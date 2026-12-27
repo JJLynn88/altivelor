@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
 import AircraftExteriorMedia from '@/components/AircraftExteriorMedia';
 import { aircraftPath, exteriorAsset, ownershipPath } from '@/lib/aircraft-assets';
 import { requirePublicationApproval } from '@/lib/demo-mode';
+import { lazyWithRetry as lazy } from '@/lib/lazy-with-retry';
 import { SHOWROOM_AIRCRAFT } from '@/lib/showroom-data';
 import { home } from 'virtual:content';
 

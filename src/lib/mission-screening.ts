@@ -9,6 +9,14 @@ export function screeningRange(distanceNm: number, marginPct: number) {
   return distanceNm * (1 + marginPct / 100);
 }
 
+/**
+ * Whether an aircraft can seat a route. The profile-level "maximum passengers" is a seat floor
+ * for every route, so raising it after destinations were added still changes the ranking.
+ */
+export function seatsCoverRoute(aircraftMaxSeats: number, routePassengers: number, requiredPassengers: number) {
+  return aircraftMaxSeats >= Math.max(routePassengers, requiredPassengers);
+}
+
 export function searchMissionLocations(query: string, limit = 8): City[] {
   const text = query.trim().toLowerCase();
   if (text.length < 2) return [];

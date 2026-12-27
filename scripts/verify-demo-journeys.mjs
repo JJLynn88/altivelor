@@ -28,7 +28,7 @@ async function fillRequired(scope) {
 
 // 1. Exchange search -> listing -> inquiry
 await page.goto(`${base}/aircraft-exchange`, { waitUntil: 'domcontentloaded' }); await decline();
-await page.getByPlaceholder(/Search by manufacturer/).fill('G700'); await page.keyboard.press('Enter');
+await page.getByPlaceholder(/Model, manufacturer or location/).fill('G700'); await page.keyboard.press('Enter');
 await page.waitForTimeout(500);
 ok('search filters to G700', (await page.locator('article').count()) === 1, `${await page.locator('article').count()} cards`);
 await page.getByRole('link', { name: 'View Listing' }).first().click(); await page.waitForURL(/aircraft-exchange\/\d+/);
@@ -47,6 +47,11 @@ for (const [name, path, button, success] of [
 ]) {
   await page.goto(base + path, { waitUntil: 'domcontentloaded' }); await decline();
   await fillRequired(page.locator('main'));
+  // The listing form also needs a location country and a price (or price on request), which are not HTML-required.
+  if (path === '/exchange/seller') {
+    await page.getByLabel('Current location country').fill('United States');
+    await page.getByLabel(/price on request|confidential/i).first().check().catch(() => {});
+  }
   await page.locator('main form button[type=submit]').last().click({ timeout: 4000 }).catch(() => {});
   await page.waitForTimeout(900);
   const body = await page.locator('main').innerText();
