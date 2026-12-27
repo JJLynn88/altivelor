@@ -82,6 +82,7 @@ import { recordViewing, reviewViewings, reviewListingIntake, recordListingReview
 import { requireAdminKey } from './middleware/adminAuth.js';
 import {
   authRateLimit,
+  sessionReadRateLimit,
   submissionRateLimit,
   inquiryRateLimit,
   uploadRateLimit,
@@ -344,7 +345,7 @@ app.get("/api/admin/commercial-readiness", commercialReadiness);
 app.get("/api/aircraft", aircraft__get);
 app.get("/api/aircraft/compare", aircraft__compare__get);
 app.get("/api/aircraft/:id", aircraft__id__get);
-app.get("/api/auth/:action", authRateLimit, auth__action__get);
+app.get("/api/auth/:action", sessionReadRateLimit, authRateLimit, auth__action__get);
 app.post("/api/auth/:action", authRateLimit, auth__action__post);
 app.get("/api/auth/:action/:detail", authRateLimit, auth__action__detail__get);
 app.post("/api/auth/:action/:detail", authRateLimit, auth__action__detail__post);
